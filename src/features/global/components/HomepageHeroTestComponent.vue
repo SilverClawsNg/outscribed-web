@@ -25,7 +25,8 @@ function handleJoinClick() {
     <!-- Left Column: Editorial Copy & CTAs -->
     <div class="hero__content">
 
-        <p class="hero__byline">The Facts, The Fiction, <span>& Everything In-Between</span></p>
+       <!--  <p class="hero__byline">The Facts, The Fiction, <span>& Everything In-Between</span></p> -->
+
       <h1 class="hero__title">
         The reality you know is <span>just one version.</span>
       </h1>

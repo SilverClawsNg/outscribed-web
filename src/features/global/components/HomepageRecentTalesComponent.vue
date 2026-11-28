@@ -25,7 +25,7 @@ const recentTales = computed(() => homepageStore.recentTales ?? null)        // 
 >
  <header class="section-header section-header--max">
       <h2 id="use-cases-heading" class="section-header__title">
-        Hot This Week
+        Recent Tales
       </h2>
       <div class="section-header__lines">
         <p class="section-header__lines--item"></p>

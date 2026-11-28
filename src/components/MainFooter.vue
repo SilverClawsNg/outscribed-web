@@ -138,7 +138,7 @@ function handleSavedDraftsClick() {
 
 .site-footer {
   
-  padding-top: 58px;
+  //padding-top: 58px;
   font-size: 0.9rem;
   position:relative;
   z-index: 5000;

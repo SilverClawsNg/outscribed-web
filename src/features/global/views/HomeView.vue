@@ -25,6 +25,7 @@ import HomepageUseCasesComponent from '../components/HomepageUseCasesComponent.v
 import HomepageCategoriesComponent from '../components/HomepageCategoriesComponent.vue';
 import HomepageCountriesComponent from '../components/HomepageCountriesComponent.vue';
 import HomepageWritersComponent from '../components/HomepageWritersComponent.vue';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // 1. Setup Services & State
 const homepageStore = useHomeStore();
@@ -129,6 +130,8 @@ const countriesTales = computed(() => {
   <HomepageCountriesComponent />
 
   <HomepageWritersComponent />
+
+  <OutScribedBanner/>
 
 </template>
 
