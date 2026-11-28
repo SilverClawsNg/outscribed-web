@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import BrandLogo from '@/components/common/BrandLogo.vue' // replace with your existing inline SVG logo component
 import SvgIcons from './SvgIcons.vue';
 
 withDefaults(
