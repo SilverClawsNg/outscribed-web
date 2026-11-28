@@ -45,7 +45,7 @@ function handleSavedDraftsClick() {
            <h1 class="logo">
              <SvgIcons name="logo" />
            </h1>
-             <p class="brand-block__tagline">The Facts, The Fiction, <br /> &amp; Everything In-between</p>
+             <p class="brand-block__byline">The Facts, The Fiction, <br /> &amp; Everything In-between</p>
           </div>
         
         </div>
@@ -254,9 +254,11 @@ function handleSavedDraftsClick() {
       margin-bottom: 0.5rem;
       }
 
-    &__tagline {
+    &__byline {
       font-size: 1.15rem;
        text-align:center;
+        color: #dbeafe;
+        font-style: italic;
     }
   }
 
@@ -304,6 +306,7 @@ function handleSavedDraftsClick() {
         font-weight: 400;
         text-decoration: underline;
         color:@white-color;
+        color: #9dd2ff;
 
         &:hover,
         &:focus {
