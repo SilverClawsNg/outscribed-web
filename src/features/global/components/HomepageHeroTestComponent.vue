@@ -32,7 +32,7 @@ function handleJoinClick() {
       </h1>
 
       <p class="hero__explainer">
-        Blending logic and artistic freedoms, our stories re-imagine the past,
+        Blending logic and artistic freedoms, our tales re-imagine the past,
         reframe the present, and sculpt futures.
       </p>
 
@@ -41,7 +41,7 @@ function handleJoinClick() {
           How it works!
         </router-link>
           <router-link to="/tales" class="btn hero__actions--secondary">
-          Read Stories
+          Start Reading
         </router-link>
        
       </div>
