@@ -13,7 +13,7 @@ const toggleScenario = (index: number) => {
 </script>
 
 <template>
-    
+
   <section class="use-cases-section" aria-labelledby="use-cases-heading">
     <header class="section-header section-header--max">
       <h2 id="use-cases-heading" class="section-header__title">
@@ -23,8 +23,8 @@ const toggleScenario = (index: number) => {
         <p class="section-header__lines--item"></p>
         <p class="section-header__lines--item"></p>
       </div>
-      <RouterLink to="/use-cases" class="btn btn--primary">
-        See All
+      <RouterLink to="/use-cases" class="btn btn--secondary">
+        Explore All
       </RouterLink>
     </header>
 
@@ -90,4 +90,62 @@ const toggleScenario = (index: number) => {
 
 <style lang="less" scoped>
 @import "@/assets/css/use-case.less";
+
+// -------------------------------------------------------------
+// Desktop (>= 992px): Full 3-Column Broadsheet Portrait Cards
+// -------------------------------------------------------------
+@media (min-width: 992px) {
+  .use-cases-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .use-case-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+
+    &__header {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0;
+      cursor: default;
+      pointer-events: none; // Static card header on desktop
+    }
+
+    &__avatar {
+      padding: 1.5rem 1rem 1.25rem;
+
+      img {
+        width: 136px;
+        height: 136px;
+        border: 0;
+      }
+    }
+
+    &__title-row {
+      justify-content: center;
+      padding: 0.9rem 1rem;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    &__title {
+      text-align: center;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+    }
+
+    &__toggle {
+      display: none;
+    }
+
+    &__panel {
+      display: block; // Always expanded on desktop
+      border-top: 0;
+      padding: 1.25rem 1.35rem 1.5rem;
+    }
+  }
+}
 </style>

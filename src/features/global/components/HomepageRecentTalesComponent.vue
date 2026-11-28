@@ -23,14 +23,19 @@ const recentTales = computed(() => homepageStore.recentTales ?? null)        // 
   class="recent-tales"
   aria-labelledby="recent-tales-heading"
 >
-  <header class="recent-tales__header">
-    <h2 id="recent-tales-heading" class="recent-tales__title">
-      Recent tales
-    </h2>
-    <RouterLink to="/tales?sort=recent" class="recent-tales__more">
-      View all recent tales &rarr;
-    </RouterLink>
-  </header>
+ <header class="section-header section-header--max">
+      <h2 id="use-cases-heading" class="section-header__title">
+        Hot This Week
+      </h2>
+      <div class="section-header__lines">
+        <p class="section-header__lines--item"></p>
+        <p class="section-header__lines--item"></p>
+      </div>
+      <RouterLink to="/tales?sort=MostRecent" class="btn btn--secondary">
+        Explore All
+      </RouterLink>
+    </header>
+ 
 
  <div v-if="recentTales.length" class="tale-grid">
   <TaleCardComponent v-for="tale in recentTales" :key="tale.taleId" :tale="tale" />

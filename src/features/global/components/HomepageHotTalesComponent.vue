@@ -22,15 +22,20 @@ const bronzeTale = computed(() => homepageStore.recentTales[2] ?? null)
     class="hot-tales"
     aria-labelledby="hot-tales-heading"
   >
-    <header class="hot-tales__header">
-      <h2 id="hot-tales-heading" class="hot-tales__title">
-        Hot this week
+
+    <header class="section-header section-header--max">
+      <h2 id="use-cases-heading" class="section-header__title">
+        Hot This Week
       </h2>
-      <RouterLink to="/tales?sort=hot" class="hot-tales__more">
-        View all hot tales &rarr;
+      <div class="section-header__lines">
+        <p class="section-header__lines--item"></p>
+        <p class="section-header__lines--item"></p>
+      </div>
+      <RouterLink to="/tales?sort=MostPopular" class="btn btn--secondary">
+        Explore All
       </RouterLink>
     </header>
-
+   
     <div class="hot-podium">
       <!-- #1 GOLD: Left Lead Column -->
       <article class="hot-podium__gold">

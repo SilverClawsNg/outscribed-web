@@ -97,87 +97,12 @@ const toggleScenario = (index: number) => {
 </template>
 
 <style scoped lang="less">
-@import "@/assets/css/variables.less";
+@import "@/assets/css/use-case.less";
 
-.use-cases-page {
+.use-cases-page{
   width: @mid-width;
-  max-width: calc(100% - 20px);
-  margin: 0 auto;
-
-   &__jump {
-    margin: 1.25rem 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    column-gap: 0.5rem;
-    
-
-    & a{
-
-      text-decoration: underline;
-      font-weight: 400;
-    }
-    
-
-      & svg{
-        fill: var(--text-color);
-        vertical-align: middle;
-      }
-
-    &:hover{
-     
-      & a{
-         text-decoration: none;
-      }
-       & svg{
-        fill: @link-color;
-      }
-    }
-  }
-  
-   &__faq {
-    scroll-margin-top: 80px; // Native CSS fallback for hash navigation
-    outline: none; // Prevents focus ring when programmatically focused via tabindex="-1"
-  }
+ max-width: calc(100% - 20px);
+ margin: 0 auto;
 }
-
-  // Self-Service FAQ Box
-  .faq-banner {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-    background-color: var(--light-background-color);
-    border: 1px solid var(--border-color);
-    border-left: 4px solid @link-color;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2.5rem;
-
-    &__icon {
-      color: @link-color;
-      flex-shrink: 0;
-      margin-top: 0.2rem;
-
-      & svg{
-        stroke-width: 2;
-      }
-
-
-    }
-
-    &__content {
-      h2 {
-        font-size: 1.2rem;
-        font-weight: 600;
-        margin: 0 0 0.5rem 0;
-      }
-
-      p {
-        font-size: 0.925rem;
-        line-height: 1.5;
-        margin-bottom: 1rem;
-      }
-    }
-  }
 
   </style>

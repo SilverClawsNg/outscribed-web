@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
                     <button 
                         type="button" 
                         class="btn btn--outscribe"
-                        :class="[type === 'focus' ? 'btn--secondary' : 'btn--primary']"
+                        :class="[type === 'focus' ? 'btn--primary' : 'btn--secondary']"
                         @click="modalStore.push('CreateTale', 'Create Tale', { country: country.country })"
                         title="OutScribe a new tale"
                       >
@@ -50,7 +50,7 @@ const props = withDefaults(defineProps<Props>(), {
                     title="Filter Tales"
                   >
                     <span class="discovery-card__metric-value">{{ formatCounts(country.talesCounter) }}</span>
-                    <span class="discovery-card__metric-label">Tales&rarr;</span>
+                    <span class="discovery-card__metric-label">Tales &rarr;</span>
                   </RouterLink>
 
               </div>

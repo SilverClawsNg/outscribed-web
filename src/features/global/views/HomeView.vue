@@ -22,6 +22,9 @@ import HomepageTrendingTagsComponent from '../components/HomepageTrendingTagsCom
 import HomepageHotTalesComponent from '../components/HomepageHotTalesComponent.vue';
 import HomepageRecentTalesComponent from '../components/HomepageRecentTalesComponent.vue';
 import HomepageUseCasesComponent from '../components/HomepageUseCasesComponent.vue';
+import HomepageCategoriesComponent from '../components/HomepageCategoriesComponent.vue';
+import HomepageCountriesComponent from '../components/HomepageCountriesComponent.vue';
+import HomepageWritersComponent from '../components/HomepageWritersComponent.vue';
 
 // 1. Setup Services & State
 const homepageStore = useHomeStore();
@@ -120,6 +123,12 @@ const countriesTales = computed(() => {
   <HomepageRecentTalesComponent />
 
   <HomepageUseCasesComponent />
+
+  <HomepageCategoriesComponent/>
+
+  <HomepageCountriesComponent />
+
+  <HomepageWritersComponent />
 
 </template>
 

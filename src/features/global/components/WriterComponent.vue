@@ -34,7 +34,7 @@ const uiMeta = computed(() => getEngagementMetadata(props.writer.creator.engagem
 
           <button 
             type="button"
-            class="discovery-card__title--username at" 
+            class="discovery-card__title at" 
             @click="modalStore.push('Profile', 'Profile', writer.creator.accountId)"
           >
             {{ writer.creator.username }}
@@ -48,7 +48,7 @@ const uiMeta = computed(() => getEngagementMetadata(props.writer.creator.engagem
 
                     <button 
                         type="button" 
-                        class="btn btn--primary"
+                        class="btn btn--secondary"
                         :title="writer.creator.engagement.isFavorite ? 'Remove From Favorites' : 'Add To Favorites'"
                         :disabled="uiMeta.isFavoriteDisabled"
                         @click="engage.favorite(writer.creator.engagement)"
@@ -62,7 +62,7 @@ const uiMeta = computed(() => getEngagementMetadata(props.writer.creator.engagem
                         title="Filter Tales"
                       >
                         <span class="discovery-card__metric-value">{{ formatCounts(writer.creator.talesCount) }}</span>
-                        <span class="discovery-card__metric-label">Tales&rarr;</span>
+                        <span class="discovery-card__metric-label">Tales &rarr;</span>
                       </RouterLink>
 
               </div>

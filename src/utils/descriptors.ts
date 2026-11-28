@@ -149,6 +149,11 @@ export const AccountStatusClass: Record<AccountStatus, string> = {
   Miscellaneous : 'miscellaneous'
 } as const;
 
+// Ensure the relative path below matches where THIS file lives relative to src/assets/images/categories/
+export function resolveCategoryBackground(category: string): string {
+  return new URL(`../assets/images/categories/${category}.jpg`, import.meta.url).href
+}
+
 export const CategorySummaries: Record<Category, string> = {
   Tributuary:
     'Write a honoring narrative or commentary celebrating a living person’s character, achievements, and impact while they can still read and share it.',
