@@ -1,88 +1,83 @@
 @import "variables";
 
-.discovery-top-container{
-   
-    max-width: calc(100% - 20px);
-    margin: 0 auto;
-    display: flex;
-    gap: 2rem;
+/* =============================================================
+- DISCOVERY CONTAINERS (Top Split + 4-Column Lower Grid)
+- ============================================================= */
 
-    @media @phone{
+.discovery-top-container {
+  max-width: calc(100% - 20px);
+  margin: 0 auto;
+  display: flex;
+  gap: 2rem;
+
+  @media @phone {
     width: @min-width;
     flex-direction: column;
-    }
-  
-    @media @phablet{
+  }
+
+  @media @phablet {
     width: @mod-width;
     flex-direction: column;
-    }
+  }
 
-    @media @tablet{
+  @media @tablet {
     width: @mid-width;
     flex-direction: column;
-    }
-    
-    @media @desktop, @laptop{
+  }
+
+  @media @desktop, @laptop {
     width: @max-width;
+  }
+
+  &__focus {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface-background-color);
+    border: 1px solid var(--surface-border-color);
+    border-left-width: 5px;
+    border-radius: 21px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    @media @tablet, @phablet, @phone {
+      width: 100%;
     }
 
-     &__focus{
-  position: relative;
-  overflow: hidden;
-  background-color: var(--surface-background-color);
-  border: 1px solid var(--surface-border-color);
-   border-left-width: 5px;
-   border-radius: 21px;
-         display: flex;
-        flex-direction: column;
-        justify-content: center;
-
-        
-    @media @tablet, @phablet, @phone{
-  width: 100%;
+    @media @desktop, @laptop {
+      width: 35%;
+    }
   }
 
-  @media @desktop, @laptop{
- width: 35%;
-  }
+  &__pills {
+    gap: 1rem;
+    display: grid;
 
+    @media @phone {
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+
+    @media @tablet, @phablet {
+      width: 100%;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media @desktop, @laptop {
+      width: 65%;
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 }
 
-     &__pills{
-      
-      gap: 1rem;
-      display: grid;
-      
-      @media @tablet, @phablet{
-  width: 100%;
-  grid-template-columns: 1fr;
-
-  }
-      
-    @media @tablet, @phablet{
-  width: 100%;
-  grid-template-columns: 1fr 1fr;
-
-  }
-
-       @media @desktop, @laptop{
-    width: 65%;
-    grid-template-columns: 1fr 1fr;
-
-       }
-     }
-
-}
-
-/* Secondary Grid: 4 Equal Columns (1fr 1fr 1fr 1fr) */
+/* Secondary Grid: 4 Equal Columns (Countries, Categories, Writers, Tales Listings) */
 .discovery-lower-container {
   max-width: calc(100% - 20px);
   margin: 0 auto;
   display: grid;
-  
   gap: 1rem;
 
-  @media @desktop, @laptop{
+  @media @desktop, @laptop {
     grid-template-columns: repeat(4, 1fr);
     width: @max-width;
   }
@@ -92,13 +87,13 @@
     width: @mid-width;
   }
 
-   @media @phablet {
+  @media @phablet {
     grid-template-columns: repeat(2, 1fr);
     width: @mod-width;
   }
 
   @media @phone {
     grid-template-columns: 1fr;
-     width: @min-width;
+    width: @min-width;
   }
 }

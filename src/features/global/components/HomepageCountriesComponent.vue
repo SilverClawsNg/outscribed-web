@@ -23,13 +23,16 @@ const countriesTales = computed(() => {
   return { focusCountry, pillCountries };
 });
 
-
-
 </script>
 
 <template>
 
- <header class="section-header section-header--max">
+   <section
+    v-if="countriesTales.focusCountry && countriesTales.pillCountries.length"
+    class="countries-section"
+    aria-labelledby="top-countries-heading"
+  >
+     <header class="section-header section-header--max">
     <h2 class="section-header__title">
       Top Countries
     </h2>
@@ -67,7 +70,7 @@ const countriesTales = computed(() => {
   </div>
  
 </div>
-
+  </section>
 
 </template>
 

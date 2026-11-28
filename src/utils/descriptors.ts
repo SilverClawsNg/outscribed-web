@@ -156,55 +156,55 @@ export function resolveCategoryBackground(category: string): string {
 
 export const CategorySummaries: Record<Category, string> = {
   Tributuary:
-    'Write a honoring narrative or commentary celebrating a living person’s character, achievements, and impact while they can still read and share it.',
+    'Write a tale to honor a living person with the kind of praise, recognition, and legacy reflections usually reserved for people after they pass.',
 
   Reflections:
-    'Share a genuine life lesson, personal mistake, or hard-earned wisdom packaged as a narrative or advice to guide others through similar real-world choices.',
+    'Write a tale inspired by a personal experience, life lesson, mistake, or turning point that may help others navigate similar situations.',
 
   DoomsDay:
-    'Construct a cautionary story or scenario analyzing systemic failures, crises, or worst-case breakdowns to highlight how to build more resilient real-world systems.',
+    'Write a tale that explores how a policy, decision, trend, or system could fail if warning signs are ignored.',
 
   PoliticsGovernance:
-    'Analyze or fictionalize political structures, policy decisions, and leadership dynamics to demonstrate practical ways to reform public systems and exercise civic power.',
+    'Write a tale that explores political decisions, leadership choices, public policy, or alternative ways societies can be governed.',
 
   SportsGaming:
-    'Explore competitive sports, esports, or gaming culture by proposing alternate rulebooks, fairer governance models, or new ethical standards for competition.',
+    'Write a tale that reimagines the rules, culture, strategy, or future of sports, esports, and competitive games.',
 
   ScienceTechnology:
-    'Publish speculative or grounded commentary on AI, space exploration, and breakthrough technologies, focusing on practical societal impact and ethical safeguards.',
+    'Write a tale that explores emerging technologies, scientific theories, future inventions, or their impact on society.',
 
   Education:
-    'Propose alternative learning models, modern teaching techniques, or novel institutional rules to fix outdated schooling methods and skill development.',
+    'Write a tale that explores new ways of learning, teaching, developing talent, or improving educational systems.',
 
   BusinessEconomy:
-    'Examine workplace culture, market mechanics, or corporate models by detailing practical strategies for fairer trade, sustainable labor, and economic innovation.',
+    'Write a tale that explores workplaces, markets, trade, entrepreneurship, or alternative economic systems.',
 
   ArtsEntertainment:
-    'Deconstruct media, pop culture, film, or music distribution, exploring how creative industries can operate, monetize, or evolve in changing cultural landscapes.',
+    'Write a tale that explores creative industries, media, popular culture, entertainment, or new ways art can be experienced and shared.',
 
   MedicineHealthcare:
-    'Evaluate healthcare systems, clinical ethics, or medical breakthroughs through narratives that explore better patient care, hospital management, and wellness access.',
+    'Write a tale that explores healthcare, medical breakthroughs, patient experiences, public health, or the future of medicine.',
 
   LawOrder:
-    'Draft legal satire or narrative commentary dissecting statutes, court proceedings, and law enforcement to expose legal loopholes and advocate for legal clarity.',
+    'Write a tale that explores legal disputes, court rulings, justice systems, public safety, or alternative interpretations of the law.',
 
   SocietalNormsValues:
-    'Challenge contemporary social customs, cultural expectations, or behavioral habits through scenarios that examine how everyday community standards evolve.',
+    'Write a tale that challenges social conventions, cultural expectations, traditions, or commonly accepted ways of thinking.',
 
   HistoryCulture:
-    'Write alternate-history scenarios or historical re-evaluations to explore how pivotal past events reshape present-day laws, cultures, and national identities.',
+    'Write a tale that reimagines historical events, connects missing pieces of the past, or explores unanswered historical mysteries.',
 
   EnvironmentClimate:
-    'Detail actionable solutions, conservation models, or speculative climate scenarios focused on environmental recovery, energy transition, and ecological policy.',
+    'Write a tale that explores environmental challenges, climate solutions, conservation efforts, or the future of the planet.',
 
   ReligionSpirituality:
-    'Examine faith traditions, moral frameworks, and communal spiritual practices, focusing on how beliefs shape ethics, purpose, and social cohesion.',
+    'Write a tale that explores faith, spirituality, morality, purpose, or the role beliefs play in people\'s lives.',
 
   FamilyRelationships:
-    'Deconstruct dynamics between partners, parents, children, or chosen families, offering realistic insights on communication, boundary-setting, and conflict resolution.',
+    'Write a tale that explores friendships, romance, family dynamics, personal boundaries, or the relationships that shape our lives.',
 
   Miscellaneous:
-    'Submit unconventional, cross-disciplinary, or highly experimental pieces that do not fit standard categories but offer sharp, provocative legal or social commentary.',
+    'Write a tale that does not comfortably fit any category but explores an interesting idea, perspective, question, or possibility.',
 } as const;
 
 export const ContentTypeDescriptions: Record<ContentType, string> = {
