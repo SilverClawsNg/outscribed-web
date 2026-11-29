@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUseCases } from '@/composables/useUseCases'
+import OutScribedBanner from '@/components/OutScribedBanner.vue'
 
 const { allUseCases, resolveAvatarUrl } = useUseCases()
 
@@ -27,8 +28,8 @@ const toggleScenario = (index: number) => {
 
   <template v-if="allUseCases.length > 0">
 
-  
-    <div class="use-cases-grid">
+      <div class="use-cases-grid">
+
       <article
         v-for="(item, index) in allUseCases"
         :key="item.id"
@@ -80,6 +81,7 @@ const toggleScenario = (index: number) => {
           </div>
         </div>
       </article>
+      
     </div>
 
   </template>
@@ -94,6 +96,7 @@ const toggleScenario = (index: number) => {
   </template>
    
   </section>
+   <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">

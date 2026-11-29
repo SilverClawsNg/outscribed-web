@@ -43,7 +43,6 @@ function handleSearchClick() {
 
     <!-- 1. Isolated Brand Section (Left Anchor) -->
     <section class="main-header__brand-section">
-    
 
       <router-link to="/" class="main-header__brand-link" title="OutScribed Home" @click="isMenuOpen = false">
         <img src="@/assets/images/icon.png" alt="OutScribed Icon" /> <SvgIcons name="logo" />
@@ -437,12 +436,7 @@ function handleSearchClick() {
     font-family: inherit;
     cursor: pointer;
     transition: color 0.15s ease;
-
-    &.router-link-active {
-      text-decoration: underline;
-      text-underline-offset: 6px;
-      text-decoration-thickness: 1px;
-    }
+    
 
     @media @phone, @phablet, @tablet {
       width: 100%;
@@ -450,6 +444,8 @@ function handleSearchClick() {
       padding: 0.65rem 0.25rem;
       line-height: 1.3;
       font-size: 1.15rem;
+      border-right: 3px solid transparent;
+    padding-right: 5px;
 
       svg {
       width: 24px !important;
@@ -458,8 +454,16 @@ function handleSearchClick() {
     }
 
       &.router-link-active {
-        text-decoration: none;
-        font-weight: 700;
+         border-right-color: @link-color;
+      }
+    }
+
+    @media @laptop, @desktop{
+      border-bottom: 3px solid transparent;
+    padding-bottom: 5px;
+
+    &.router-link-active {
+         border-bottom-color: @link-color;
       }
     }
   }

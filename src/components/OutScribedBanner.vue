@@ -5,9 +5,11 @@ import SvgIcons from './SvgIcons.vue';
 withDefaults(
   defineProps<{
     placement?: 'section' | 'top' | 'bottom'
+    omitHow?: boolean
   }>(),
   {
     placement: 'section',
+    omitHow:false
   }
 )
 
@@ -29,14 +31,18 @@ withDefaults(
 
         <span class="os-promo-banner__divider" aria-hidden="true"></span>
 
-        <p class="os-promo-banner__byline">
+        <p class="os-promo-banner__byline" v-if="placement !== 'top'">
           The Facts, The Fiction, &amp; Everything In-between
         </p>
+          <h1 class="logo os-promo-banner__logo" v-else>
+             <SvgIcons name="logo" />
+           </h1>
       </div>
 
       <!-- RIGHT: How It Works + OutScribe CTA -->
       <div class="os-promo-banner__actions">
-        <RouterLink to="/how-it-works" class="os-promo-banner__how">
+
+        <RouterLink v-if="!omitHow" to="/how-it-works" class="os-promo-banner__how">
           How it works
         </RouterLink>
 
@@ -56,9 +62,8 @@ withDefaults(
 - ============================================================= */
 
 .os-promo-banner {
-  width: 100%;
-  max-width: @max-width; // 1300px
-  margin: 3.5rem auto 0;
+  
+  max-width: calc(100% - 20px); // 1300px
   border-radius: 8px;
   border: 1px solid #0b3c58;
   background: linear-gradient(
@@ -73,10 +78,18 @@ withDefaults(
 
   &--top {
     margin: 1.25rem auto 2rem;
+    width: @min-width
+
+  }
+
+  &--section{
+    margin: 3rem auto 1.5rem;
+    width: @mid-width;
   }
 
   &--bottom {
     margin: 3rem auto 1.5rem;
+    width: @mid-width;
   }
 
   &__inner {
@@ -95,6 +108,23 @@ withDefaults(
     min-width: 0;
   }
 
+  
+   
+    &__logo{
+      
+          & svg{
+           
+            fill: @white-color;
+
+            @media @smallDevice{
+ height: 22px;
+            }
+
+             @media @largeDevice{
+               height: 26px;
+            }
+          }
+    }
   &__icon{
     width: 25px;
     height: auto;

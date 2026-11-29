@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
+
+</script>
+
 <template>
   <div class="legal-document">
     <h1 class="page-title">Writers' Structural Guidelines</h1>
@@ -31,6 +36,7 @@
 </ol>
    
   </div>
+   <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">

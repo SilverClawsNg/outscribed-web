@@ -14,6 +14,7 @@ import SvgIcons from '@/components/SvgIcons.vue'
 import type { SortType } from '@/utils/enumHelper.ts';
 import { mediaHelper } from '@/utils/mediaHelper'
 import TaleTextComponent from '../components/TaleTextComponent.vue';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // --- INITIALIZE STORES & ROUTER ---
 const taleStore = useTaleListStore();
@@ -215,6 +216,8 @@ onUnmounted(() => {
           Tales are re-imaginative, interpretative, and predictive stories that aims to break down complex issues through fiction.
         </p>
       </header>
+
+        <OutScribedBanner placement="top"/>
 
        <InfiniteScroller
         :has-next="taleStore.hasNext"

@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
+
+</script>
+
 <template>
   <div class="legal-document">
     <h1 class="page-title">DMCA &amp; Copyright Policy</h1>
@@ -31,6 +36,8 @@
       OutScribed will terminate platform access for users determined to be repeat infringers of third-party intellectual property rights.
     </p>
   </div>
+
+   <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">

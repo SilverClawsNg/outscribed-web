@@ -156,55 +156,55 @@ export function resolveCategoryBackground(category: string): string {
 
 export const CategorySummaries: Record<Category, string> = {
   Tributuary:
-    'Write a tale to honor a living person with the kind of praise, recognition, and legacy reflections usually reserved for people after they pass.',
+    'Write a tale that imagines how a living person may be remembered generations from now, celebrating their achievements, character, and legacy.',
 
   Reflections:
-    'Write a tale inspired by a personal experience, life lesson, mistake, or turning point that may help others navigate similar situations.',
+    'Write a tale that reimagines a personal experience, lesson, mistake, or turning point through characters, alternate outcomes, or new perspectives.',
 
   DoomsDay:
-    'Write a tale that explores how a policy, decision, trend, or system could fail if warning signs are ignored.',
+    'Write a tale that imagines what could happen if a policy, decision, trend, or system is taken to its extreme conclusion.',
 
   PoliticsGovernance:
-    'Write a tale that explores political decisions, leadership choices, public policy, or alternative ways societies can be governed.',
+    'Write a tale that explores alternative political decisions, leadership choices, public policies, or ways a society might be governed.',
 
   SportsGaming:
     'Write a tale that reimagines the rules, culture, strategy, or future of sports, esports, and competitive games.',
 
   ScienceTechnology:
-    'Write a tale that explores emerging technologies, scientific theories, future inventions, or their impact on society.',
+    'Write a tale that explores alternative technologies, scientific theories, discoveries, or futures shaped by innovation.',
 
   Education:
-    'Write a tale that explores new ways of learning, teaching, developing talent, or improving educational systems.',
+    'Write a tale that imagines alternative ways people learn, teach, discover talent, and prepare for life.',
 
   BusinessEconomy:
-    'Write a tale that explores workplaces, markets, trade, entrepreneurship, or alternative economic systems.',
+    'Write a tale that explores alternative workplaces, markets, economic systems, or approaches to trade and entrepreneurship.',
 
   ArtsEntertainment:
-    'Write a tale that explores creative industries, media, popular culture, entertainment, or new ways art can be experienced and shared.',
+    'Write a tale that reimagines how art, media, entertainment, and culture could be created, distributed, or experienced.',
 
   MedicineHealthcare:
-    'Write a tale that explores healthcare, medical breakthroughs, patient experiences, public health, or the future of medicine.',
+    'Write a tale that explores alternative healthcare systems, medical breakthroughs, patient experiences, or futures shaped by medicine.',
 
   LawOrder:
-    'Write a tale that explores legal disputes, court rulings, justice systems, public safety, or alternative interpretations of the law.',
+    'Write a tale that imagines alternative court rulings, legal interpretations, justice systems, or approaches to public safety.',
 
   SocietalNormsValues:
-    'Write a tale that challenges social conventions, cultural expectations, traditions, or commonly accepted ways of thinking.',
+    'Write a tale that challenges social conventions by imagining alternative cultural values, traditions, or ways of living.',
 
   HistoryCulture:
-    'Write a tale that reimagines historical events, connects missing pieces of the past, or explores unanswered historical mysteries.',
+    'Write a tale that connects the dots between historical mysteries, reimagines pivotal events, or explores what might have happened differently.',
 
   EnvironmentClimate:
-    'Write a tale that explores environmental challenges, climate solutions, conservation efforts, or the future of the planet.',
+    'Write a tale that imagines alternative environmental futures, climate outcomes, conservation efforts, or approaches to sustainability.',
 
   ReligionSpirituality:
-    'Write a tale that explores faith, spirituality, morality, purpose, or the role beliefs play in people\'s lives.',
+    'Write a tale that explores alternative spiritual journeys, interpretations of faith, moral questions, or visions of purpose.',
 
   FamilyRelationships:
-    'Write a tale that explores friendships, romance, family dynamics, personal boundaries, or the relationships that shape our lives.',
+    'Write a tale that reimagines friendships, romances, family dynamics, or the choices that shape relationships.',
 
   Miscellaneous:
-    'Write a tale that does not comfortably fit any category but explores an interesting idea, perspective, question, or possibility.',
+    'Write a tale that explores an unusual idea, alternative reality, unanswered question, or possibility that does not fit another category.',
 } as const;
 
 export const ContentTypeDescriptions: Record<ContentType, string> = {

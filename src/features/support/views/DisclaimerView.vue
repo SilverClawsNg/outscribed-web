@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
+
+</script>
+
 <template>
   <div class="legal-document">
     <h1 class="page-title">Editorial, Satire &amp; Liability Disclaimer</h1>
@@ -178,6 +183,7 @@ They are not declarations of absolute truth.
 
 
   </div>
+   <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">

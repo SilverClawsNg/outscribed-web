@@ -12,6 +12,7 @@ import type { TagSortType } from '@/utils/enumHelper.ts';
 import { CountryDescriptions } from '@/utils/descriptors.ts';
 import { CountrySelectItems } from '@/utils/selectItemHelper.ts';
 import SvgIcons from '@/components/SvgIcons.vue';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // 1. Setup Services & State
 const countryStore = useCountryStore();
@@ -155,6 +156,8 @@ const countryTales = computed(() => {
       OutScribed stories may raise global issues as well as focus on specific countries.
     </p>
   </header>
+
+        <OutScribedBanner placement="top"/>
 
   <!-- TOP CONTAINER (Focus Card + 4 Pill Cards) -->
   <div class="discovery-top-container" v-if="countryTales && countryTales.focusCountry">

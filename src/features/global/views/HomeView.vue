@@ -131,7 +131,7 @@ const countriesTales = computed(() => {
 
   <HomepageWritersComponent />
 
-  <OutScribedBanner/>
+  <OutScribedBanner placement="bottom"/>
 
 </template>
 

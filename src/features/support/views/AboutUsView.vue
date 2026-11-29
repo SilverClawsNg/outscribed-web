@@ -6,6 +6,7 @@ import { ref, onMounted } from 'vue'
 import { useModalStore } from '@/stores/modalStore'
 import SvgIcons from '@/components/SvgIcons.vue'
 import { useRoute } from 'vue-router';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // --- INITIALIZE STORES ---
 const modalStore = useModalStore()
@@ -181,6 +182,8 @@ Stories allow us to test possibilities before embracing them, examine consequenc
         </div>
       </div>
 </div>
+
+        <OutScribedBanner placement="bottom" :omit-how="true"/>
 
 </template>
 

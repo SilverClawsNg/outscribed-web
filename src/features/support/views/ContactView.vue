@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 import SvgIcons from '@/components/SvgIcons.vue'
 </script>
 <template>
@@ -81,6 +82,10 @@ import SvgIcons from '@/components/SvgIcons.vue'
 
     </div>
   </div>
+
+  
+        <OutScribedBanner placement="bottom"/>
+
 </template>
 
 <style scoped lang="less">

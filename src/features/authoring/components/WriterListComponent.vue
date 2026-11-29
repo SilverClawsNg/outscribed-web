@@ -118,6 +118,7 @@ height: auto;
  display: flex;
  flex-direction: column;
   border: 1px solid var(--surface-border-color);
+  
 
   .user-card{
       background-color: var(--surface-background-color);
@@ -182,7 +183,10 @@ height: auto;
   padding: 1rem 0.5rem;
   border-radius: 0 0 21px 21px;
   flex-grow: 1;
- 
+         min-height: 250px;
+         display: flex;
+  flex-direction: column;
+
 
   &__title{
     font-weight:700;
@@ -215,6 +219,7 @@ height: auto;
     margin-top: 1rem;
     font-weight: normal;
      font-size: 0.9rem;
+     margin-top: auto;
     
   &--read {
      background-color: var(--background-color);

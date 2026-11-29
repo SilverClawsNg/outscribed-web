@@ -6,21 +6,21 @@ import { ref } from 'vue'
 import FaqListComponent from '../components/FaqListComponent.vue'
 import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import faqData from '../data/faqs.json'
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
+import { sanitizeHtml } from '@/utils/markupHelper';
 
 
-// Track the single open ID (using the item's unique id)
-const openId = ref<number | null>();
+const openIndex = ref<number | null>(0)
 
-function handleToggle(id: number) {
-  // If the clicked item is already open, close it. Otherwise, open it (closing any other open card).
-  openId.value = openId.value === id ? null : id;
+const toggleFaq = (index: number) => {
+  openIndex.value = openIndex.value === index ? null : index
 }
 
 </script>
 
 <template>
 
-  <div class="about-page">
+  <div class="faq-page">
       
       <!-- Header Section -->
       <div class="page-header">
@@ -33,12 +33,40 @@ function handleToggle(id: number) {
  
   <template v-if="faqData.length > 0">
 
-        <FaqListComponent 
-         v-for="item in faqData" 
-        :key="item.id" 
-        :faq="item"
-        :is-open="openId === item.id"
-        @toggle="handleToggle"/>
+
+      <div class="faqs-grid">
+
+      <article
+        v-for="(item, index) in faqData"
+        :key="item.id"
+        class="faq-card"
+        :class="{ 'is-open': openIndex === index }"
+      >
+        <button
+          type="button"
+          class="faq-card__header"
+          :aria-expanded="openIndex === index"
+          :aria-controls="`faq-panel-${item.question}`"
+          @click="toggleFaq(index)"
+        >
+       
+          <span class="faq-card__title-row">
+            <h3 class="faq-card__title">{{ item.question }}</h3>
+            <span class="faq-card__toggle" aria-hidden="true">
+              {{ openIndex === index ? '−' : '+' }}
+            </span>
+          </span>
+        </button>
+
+        <div
+          :id="`faq-panel-${item.id}`"
+          class="faq-card__panel"
+        >
+         <div class="rich-text rich-text--faq" v-html="sanitizeHtml(item.answer)"></div>
+        </div>
+      </article>
+      
+    </div>
 
   </template>
 
@@ -53,90 +81,105 @@ function handleToggle(id: number) {
 
 </div>
 
+ <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">
 @import "@/assets/css/variables.less";
+@import "@/assets/css/rich-text.less";
 
-.about-page {
+.faq-page {
   width: @mid-width;
   max-width: calc(100% - 20px);
   margin: 0 auto;
-
-   &__jump {
-    margin: 1.25rem 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    column-gap: 0.5rem;
-    
-
-    & a{
-
-      text-decoration: underline;
-      font-weight: 400;
-    }
-    
-
-      & svg{
-        fill: var(--text-color);
-        vertical-align: middle;
-      }
-
-    &:hover{
-     
-      & a{
-         text-decoration: none;
-      }
-       & svg{
-        fill: @link-color;
-      }
-    }
-  }
-  
-   &__faq {
-    scroll-margin-top: 80px; // Native CSS fallback for hash navigation
-    outline: none; // Prevents focus ring when programmatically focused via tabindex="-1"
-  }
 }
 
-  // Self-Service FAQ Box
-  .faq-banner {
+.faqs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.faq-card {
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background-color: var(--background-color);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--heading-text-color);
+  }
+
+  &__header {
+    width: 100%;
     display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-    background-color: var(--light-background-color);
-    border: 1px solid var(--border-color);
-    border-left: 4px solid @link-color;
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2.5rem;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    color: var(--heading-text-color);
+  }
 
-    &__icon {
-      color: @link-color;
-      flex-shrink: 0;
-      margin-top: 0.2rem;
+  &__avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-      & svg{
-        stroke-width: 2;
-      }
-
-
-    }
-
-    &__content {
-      h2 {
-        font-size: 1.2rem;
-        font-weight: 600;
-        margin: 0 0 0.5rem 0;
-      }
-
-      p {
-        font-size: 0.925rem;
-        line-height: 1.5;
-        margin-bottom: 1rem;
-      }
+    img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
     }
   }
+
+  &__title-row {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--heading-text-color);
+  }
+
+  &__toggle {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--heading-text-color);
+  }
+
+  &__panel {
+    display: none;
+    padding: 1rem 1.15rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  &.is-open &__panel {
+    display: block;
+  }
+
+}
+
 
   </style>

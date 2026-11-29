@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
+
+</script>
+
 <template>
   <div class="legal-document">
     <h1 class="page-title">Terms of Use</h1>
@@ -45,6 +50,7 @@
       These Terms shall be governed by and construed in accordance with applicable governing contract laws, without regard to conflict of law principles.
     </p>
   </div>
+   <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">

@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
+
+</script>
+
 <template>
   <div class="legal-document">
     <h1 class="page-title">Privacy Policy</h1>
@@ -36,6 +41,7 @@
       Depending on your jurisdiction, you have the right to access, update, or request the deletion of your personal account data. You may exercise these rights inside your profile settings or by contacting support.
     </p>
   </div>
+   <OutScribedBanner placement="bottom"/>
 </template>
 
 <style scoped lang="less">

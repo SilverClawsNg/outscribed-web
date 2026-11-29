@@ -8,6 +8,7 @@ import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import CategoryComponent from '../components/CategoryComponent.vue';
 import { toLongDate, toRelativeTime } from '@/utils/dateExtensions'
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // 1. Setup Services & State
 const categoryStore = useCategoryStore();
@@ -122,6 +123,8 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
         </p>
       </header>
 
+        <OutScribedBanner placement="top"/>
+
  <div class="discovery-top-container" v-if="categorizedTales && categorizedTales.focusCategory">
   
   <!-- 1. FOCUS CATEGORY (Most tales - styled prominently) -->
@@ -183,4 +186,8 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
 
 <style lang="less" scoped>
 @import "@/assets/css/discovery-container.less";
+
+.discovery-top-container__focus{
+    border: none;
+}
 </style>

@@ -12,6 +12,7 @@ import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
 import SvgIcons from '@/components/SvgIcons.vue'
 import type { SortType } from '@/utils/enumHelper.ts';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // --- INITIALIZE STORES ---
 const writerStore = useWriterListStore();
@@ -168,9 +169,7 @@ async function setSort(sort: SortType) {
 
     </template>
 
-
   <template v-if="writerStore.writers && writerStore.writers.length > 0">
-
     
      <header class="page-header">
         <h1 class="page-header__title">Meet OutScribed's Writers</h1>
@@ -180,6 +179,7 @@ async function setSort(sort: SortType) {
         </p>
       </header>
       
+        <OutScribedBanner placement="top"/>
 
        <InfiniteScroller
         :has-next="writerStore.hasNext"
@@ -257,5 +257,34 @@ async function setSort(sort: SortType) {
 
 
 <style lang="less" scoped>
-@import "@/assets/css/grid-container.less";
-</style>
+@import "@/assets/css/variables.less";
+
+
+/* Secondary Grid: 4 Equal Columns (1fr 1fr 1fr 1fr) */
+.grid-container {
+  max-width: calc(100% - 20px);
+  margin: 0 auto;
+  display: grid;
+  gap: 2rem 1rem;
+  position: relative;
+
+  @media @desktop, @laptop{
+    grid-template-columns: repeat(3, 1fr);
+    width: @max-width;
+  }
+
+  @media @tablet {
+    grid-template-columns: repeat(2, 1fr);
+    width: @mid-width;
+  }
+
+   @media @phablet {
+    grid-template-columns: repeat(2, 1fr);
+    width: @mod-width;
+  }
+
+  @media @phone {
+    grid-template-columns: 1fr;
+     width: @min-width;
+  }
+}</style>
