@@ -473,6 +473,7 @@ function handleSearchClick() {
       &.router-link-active {
          background-color: #e5e5e5;
          color: @site-background-color;
+         opacity:1;
       }
     }
 
@@ -491,7 +492,7 @@ function handleSearchClick() {
     display: inline-flex;
     align-items: center;
     column-gap: 0.7rem;
-    color:@white-color;
+    //color:@white-color;
 
     svg {
       flex-shrink: 0;
