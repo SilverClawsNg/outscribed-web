@@ -31,18 +31,16 @@ withDefaults(
 
         <span class="os-promo-banner__divider" aria-hidden="true"></span>
 
-        <p class="os-promo-banner__byline" v-if="placement !== 'top'">
+        <p class="os-promo-banner__byline">
           The Facts, The Fiction, &amp; Everything In-between
         </p>
-          <h1 class="logo os-promo-banner__logo" v-else>
-             <SvgIcons name="logo" />
-           </h1>
+        
       </div>
 
       <!-- RIGHT: How It Works + OutScribe CTA -->
       <div class="os-promo-banner__actions">
 
-        <RouterLink v-if="!omitHow" to="/how-it-works" class="os-promo-banner__how">
+        <RouterLink v-if="!omitHow" to="/about-us" class="os-promo-banner__how">
           How it works
         </RouterLink>
 
