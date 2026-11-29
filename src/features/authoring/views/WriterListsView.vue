@@ -179,8 +179,6 @@ async function setSort(sort: SortType) {
         </p>
       </header>
       
-        <OutScribedBanner placement="top"/>
-
        <InfiniteScroller
         :has-next="writerStore.hasNext"
         :is-fetching="writerStore.isFetchingMore"
@@ -235,6 +233,9 @@ async function setSort(sort: SortType) {
         </button>
       </div>
     </footer>
+
+        <OutScribedBanner placement="bottom"/>
+
 
   </template>
 

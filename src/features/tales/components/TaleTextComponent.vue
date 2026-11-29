@@ -112,6 +112,7 @@ const formattedSummary = computed(() => {
   width: 100%;
   display: flex;
   flex-direction: column;
+   min-height: 250px;
 
   &__category {
     margin: 0 0 0.65rem;

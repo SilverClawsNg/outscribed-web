@@ -43,7 +43,7 @@ withDefaults(
         <RouterLink v-if="!omitHow" to="/about-us" class="os-promo-banner__how">
           How it works
         </RouterLink>
-         <RouterLink else to="/faqs" class="os-promo-banner__how">
+         <RouterLink v-else to="/faqs" class="os-promo-banner__how">
           FAQs
         </RouterLink>
 

@@ -56,7 +56,9 @@ function handleSearchClick() {
       aria-label="Primary Navigation"
     >
       <div class="main-header__inner-nav">
+
         <section class="main-header__section main-header__features-section">
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
           <router-link to="/tales" class="main-header__link" @click="isMenuOpen = false">
             <span class="web-only">Tales</span>
             <span class="mobile-only main-header__mobile-label">
@@ -124,6 +126,9 @@ function handleSearchClick() {
           <button type="button" class="main-header__link web-only" @click="handleSearchClick">
             Search
           </button>
+
+          <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
+
         </section>
 
         <section class="main-header__section main-header__account-section">
@@ -170,6 +175,8 @@ function handleSearchClick() {
               </span>
             </router-link>
           </template>
+
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
         </section>
 
         <!-- Mobile-only discovery & search group inside expandable drawer -->
@@ -205,8 +212,9 @@ function handleSearchClick() {
               <span>Trending Tags</span>
             </span>
           </router-link>
-        </section>
 
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
+        </section>
 
         <!-- Desktop write action pills -->
         <section class="main-header__section main-header__write-section web-only">
@@ -228,6 +236,8 @@ function handleSearchClick() {
           >
             OutScribe
           </button>
+
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
         </section>
       </div>
     </nav>
@@ -377,7 +387,7 @@ function handleSearchClick() {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding: 0.5rem 12px 1.5rem;
-      border-bottom: 1.6px solid @white-color;
+      //border-bottom: 1.6px solid @white-color;
     }
   }
 
@@ -419,11 +429,7 @@ function handleSearchClick() {
         align-items: stretch;
         row-gap: 0.15rem;
 
-        + .main-header__section {
-          margin-top: 0.5rem;
-          padding-top: 0.5rem;
-          border-top: 1.6px solid var(--border-color);
-        }
+       
       }
     }
   }
@@ -451,16 +457,16 @@ function handleSearchClick() {
     cursor: pointer;
     transition: color 0.15s ease;
     
-
     @media @phone, @phablet, @tablet {
       width: 100%;
       text-align: left;
       padding: 0.65rem 0.25rem;
       line-height: 1.3;
-      font-size: 1.15rem;
-      border-right: 3px solid transparent;
-    padding-right: 5px;
-
+      font-size: 1.05rem;
+     
+ border-radius: 8px;
+     background-color: @site-link-color;
+    border: 2px solid @site-border-color;
       svg {
       width: 24px !important;
       height: 24px !important;
@@ -468,7 +474,8 @@ function handleSearchClick() {
     }
 
       &.router-link-active {
-         border-right-color: @link-color;
+         background-color: #e5e5e5;
+         color: @site-background-color;
       }
     }
 

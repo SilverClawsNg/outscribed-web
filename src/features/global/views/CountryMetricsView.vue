@@ -157,8 +157,6 @@ const countryTales = computed(() => {
     </p>
   </header>
 
-        <OutScribedBanner placement="top"/>
-
   <!-- TOP CONTAINER (Focus Card + 4 Pill Cards) -->
   <div class="discovery-top-container" v-if="countryTales && countryTales.focusCountry">
 

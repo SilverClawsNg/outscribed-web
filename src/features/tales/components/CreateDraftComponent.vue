@@ -134,7 +134,7 @@ async function handleFormSubmission() {
         <div class="button-holder">
           <button 
             type="submit" 
-            class="btn btn--secondary"  
+            class="btn btn--primary"  
             :disabled="progressState.type === 'Loading'"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Create Draft' }}
@@ -147,4 +147,9 @@ async function handleFormSubmission() {
 
 <style lang="less" scoped>
 @import "@/assets/css/form-input.less";
+
+  .btn.btn--primary{
+  background-color: @site-link-color;
+    border: 2px solid @site-border-color;
+  }
 </style>

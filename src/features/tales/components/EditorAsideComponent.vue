@@ -273,6 +273,7 @@ function navigateToAside(section: AsideView) {
   //border-bottom: 1px solid @link-color;
    //box-shadow: var(--box-shadow);
       background-color: @link-background-color;
+      
 
   z-index: 5;
 
@@ -291,8 +292,8 @@ function navigateToAside(section: AsideView) {
 
   &__btn-primary{
     border-radius: 8px;
-    background-color: @link-color;
-    border: 2px solid @link-border-color;
+    background-color: @site-link-color;
+    border: 2px solid @site-border-color;
     display: flex;
     align-items:center;
     justify-content:center;
@@ -301,11 +302,7 @@ function navigateToAside(section: AsideView) {
     column-gap: 0.5rem;
       width: 33.33%;
      height: 100%;
-
-    &:hover {
-      background-color: #273e63;
-      color: @white-color;
-    }
+color:#e5e5e5;
 
     & svg{
       stroke-width: 2;
@@ -316,7 +313,7 @@ function navigateToAside(section: AsideView) {
   
 &__btn-outscribe{
       background-color: #D99B00; // Swap to #2e4a75 or #f26522 if preferred
-      border: 2px solid @link-border-color;
+      border: 2px solid @site-border-color;
       
       font-weight: 700;
     display: flex;
@@ -324,9 +321,9 @@ function navigateToAside(section: AsideView) {
     justify-content: center;
     padding: 0 0.75rem;
     
-    color: @link-border-color;
-    color: @white-color;
-    column-gap: 0.5rem;
+    color: @site-border-color;
+    //color: @white-color;
+    column-gap: 0.25rem;
      border-radius: 8px;
      width: 33.33%;
      height: 100%;

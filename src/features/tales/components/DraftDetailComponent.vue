@@ -297,7 +297,7 @@ const activeTale = computed(() => taleStore.activeTale as TaleDraftListDto)
   width: 100%;
   height: auto;
   transition: background-color 0.15s ease, border-color 0.15s ease;
-  background-color: @link-background-color;
+  //background-color: @link-background-color;
   color: @white-color;
 
  &__header-meta {
@@ -342,8 +342,8 @@ const activeTale = computed(() => taleStore.activeTale as TaleDraftListDto)
 
   &__item{
     border-radius: 8px;
-    background-color: @link-color;
-    border: 2px solid @link-border-color;
+     background-color: @site-link-color;
+    border: 2px solid @site-border-color;
     display: flex;
     align-items:center;
     justify-content: space-between;
@@ -353,6 +353,7 @@ const activeTale = computed(() => taleStore.activeTale as TaleDraftListDto)
     
     padding: 0 0.75rem;
     color: @white-color;
+    color:#e5e5e5;
     
     &:hover {
      opacity: 0.65;
@@ -360,11 +361,11 @@ const activeTale = computed(() => taleStore.activeTale as TaleDraftListDto)
 
       &--active {
      background-color: @white-color;
-     color: @link-color;
+     color: @site-link-color;
       pointer-events:none;
 
       .draft-detail__item-title{
-         color: @link-color;
+         color: @site-link-color;
       }
       }
 

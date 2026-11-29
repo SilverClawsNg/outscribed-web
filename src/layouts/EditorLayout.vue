@@ -106,6 +106,7 @@ onUnmounted(() => {
 
 <style lang="less" scoped>
 @import "@/assets/css/variables.less";
+@max-width: 1920px;
 
 /* Centered Max-Width Outer Frame */
 .editor-workspace-wrapper {
@@ -162,7 +163,8 @@ onUnmounted(() => {
    
     z-index: 1;
     //border-right: 1px solid @link-border-color;
-    background-color: @link-background-color;
+    background-color: @site-background-color;
+     
     overflow-y: auto;
 
     @media @phone, @phablet, @tablet{

@@ -123,8 +123,6 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
         </p>
       </header>
 
-        <OutScribedBanner placement="top"/>
-
  <div class="discovery-top-container" v-if="categorizedTales && categorizedTales.focusCategory">
   
   <!-- 1. FOCUS CATEGORY (Most tales - styled prominently) -->

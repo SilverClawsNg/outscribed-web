@@ -342,7 +342,7 @@ function navigateHome() {
     &:hover,
     &--active {
       background-color: @white-color;
-      color: @link-color;
+      color: @site-link-color;
     }
 
       &--active {

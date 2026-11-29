@@ -15,6 +15,7 @@ import type { SortType } from '@/utils/enumHelper.ts';
 import { mediaHelper } from '@/utils/mediaHelper'
 import TaleTextComponent from '../components/TaleTextComponent.vue';
 import OutScribedBanner from '@/components/OutScribedBanner.vue';
+import TaleCardComponent from '../components/TaleCardComponent.vue';
 
 // --- INITIALIZE STORES & ROUTER ---
 const taleStore = useTaleListStore();
@@ -217,8 +218,6 @@ onUnmounted(() => {
         </p>
       </header>
 
-        <OutScribedBanner placement="top"/>
-
        <InfiniteScroller
         :has-next="taleStore.hasNext"
         :is-fetching="taleStore.isFetchingMore"
@@ -227,38 +226,9 @@ onUnmounted(() => {
         @retry="taleStore.loadMoreTales">
 
          <div class="content-container">
-  <article 
-   v-for="tale in taleStore.tales" 
-            :key="tale.taleId" 
-  class="tale-card">
 
-   <div class="tale-card__media"  :class="{ 'no-media': !tale.photo }">
-     
-    <template  v-if="tale.photo">
-       <div class="tale-card__media">
-           <RouterLink  class="image" :to="`/tale/${tale.slug}`">
-               <img :src="mediaHelper.getUrl(tale.photo, 'tales', 'thumb')" :alt="tale.title" />
-          </RouterLink>
-  </div>
-    </template>
-  
-     <template v-else>
-       <div class="tale-card__media--empty">
-     <p> <SvgIcons name="nophoto" :size="60" /></p>
-    </div>
-    </template>
-  </div>
-   
-      <div class="tale-card__content">
+           <TaleCardComponent v-for="tale in taleStore.tales" :key="tale.taleId" :tale="tale" />
 
-      <TaleTextComponent 
-              :tale="tale" 
-              type="pill" 
-            />
-
-        </div>
-
-      </article>
 
     </div>
 
@@ -298,6 +268,11 @@ onUnmounted(() => {
         </button>
       </div>
     </footer>
+
+
+        <OutScribedBanner placement="bottom"/>
+
+
   </template>
 
   <template v-else>

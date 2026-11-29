@@ -55,8 +55,8 @@ const props = defineProps<Props>()
 
   .draft-list-card{
     border-radius: 8px;
-    background-color: @link-color;
-    border: 2px solid @link-border-color;
+  background-color: @site-link-color;
+    border: 2px solid @site-border-color;
     padding: 0.5rem;
     width: 100%;
     color: @white-color;
@@ -76,13 +76,13 @@ const props = defineProps<Props>()
 
       &--active {
      background-color: @white-color;
-     color: @link-color;
-      box-shadow: var(--box-shadow);
+     color: @site-link-color;
+      //box-shadow: var(--box-shadow);
 
       .draft-list-card__title, 
       .draft-list-card__meta-date, 
       .draft-list-card__meta-status{
-         color: @link-color;
+         color: @site-link-color;
       }
 
     

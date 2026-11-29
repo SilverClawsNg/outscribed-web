@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import { CategoryDescriptions } from '@/utils/descriptors.ts'
+import { CategoryClasses, CategoryDescriptions } from '@/utils/descriptors.ts'
 import { mediaHelper } from '@/utils/mediaHelper'
 import { type TaleListDto } from '../types/TalesTypes';
 import TaleTextComponent from './TaleTextComponent.vue';
+import { resolveCategoryBackground } from '@/utils/descriptors.ts'
 
-defineProps<{
+import { computed } from 'vue'
+import type { Category } from '@/utils/enumHelper.ts';
+
+const props = defineProps<{
   tale: TaleListDto
 }>()
+
+const fallbackSrc = computed(() => {
+  const slug = CategoryClasses[props.tale.category as Category]
+  return slug ? resolveCategoryBackground(slug) : ''
+})
+
+
 </script>
 
 <template>
@@ -16,15 +27,24 @@ defineProps<{
       class="tale-card__media"
       :aria-label="`Read ${tale.title}`"
     >
-         <img 
-          v-if="tale.photo"
-          :src="mediaHelper.getUrl(tale.photo, 'tales', 'thumb')" 
-          :alt="tale.title"
-          loading="lazy"
+        <img
+            v-if="tale.photo"
+            :src="mediaHelper.getUrl(tale.photo, 'tales', 'thumb')"
+            :alt="tale.title"
+            width="450"
+            height="337"
+            loading="lazy"
         />
-      <div v-else class="tale-card__fallback" aria-hidden="true">
-        <span>{{ CategoryDescriptions[tale.category] }}</span>
-      </div>
+        <template v-else-if="fallbackSrc">
+            <img
+            :src="fallbackSrc"
+            :alt="`${CategoryDescriptions[tale.category]} category illustration`"
+            class="tale-card__fallback-img"
+            width="450"
+            height="337"
+            loading="lazy"
+            />
+        </template>
     </RouterLink>
 
     <div class="tale-card__body">
@@ -44,6 +64,7 @@ defineProps<{
   overflow: hidden;
   background-color: var(--background-color);
   transition: border-color 0.2s ease;
+ 
 
   &:hover {
     border-color: var(--heading-text-color);
@@ -54,8 +75,7 @@ defineProps<{
     width: 100%;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-bottom: 1px solid var(--border-color);
-    background-color: var(--surface-background-color, #f4f4f5);
+    background-color: var(--surface-background-color);
     text-decoration: none;
 
     img {
@@ -71,27 +91,12 @@ defineProps<{
     }
   }
 
-  &__fallback {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    background: linear-gradient(135deg, #10203a 0%, #1f3250 100%);
-    color: #f5f5f5;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-align: center;
-  }
-
   &__body {
     flex: 1 1 auto;
     padding: 1.15rem 1.2rem 1.25rem;
     display: flex;
     flex-direction: column;
+    
   }
 }
 
