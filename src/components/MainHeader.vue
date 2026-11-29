@@ -107,6 +107,20 @@ function handleSearchClick() {
             </span>
           </router-link>
 
+           <router-link to="/faqs" class="main-header__link mobile-only" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="help" :size="20" />
+              <span>Frequently Asked Questions</span>
+            </span>
+          </router-link>
+
+            <router-link to="/use-cases" class="main-header__link mobile-only" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="usecase" :size="20" />
+              <span>Use Cases</span>
+            </span>
+          </router-link>
+
           <button type="button" class="main-header__link web-only" @click="handleSearchClick">
             Search
           </button>
