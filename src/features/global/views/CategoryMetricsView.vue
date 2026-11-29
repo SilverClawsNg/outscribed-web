@@ -129,7 +129,7 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
   <div class="discovery-top-container__focus">
 
     <CategoryComponent 
-        :category="categorizedTales.focusCategory" 
+        :item="categorizedTales.focusCategory" 
         type="focus" 
       />
     
@@ -140,7 +140,7 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
     <CategoryComponent 
         v-for="category in categorizedTales.pillCategories" 
         :key="category.category"
-        :category="category" 
+        :item="category" 
         type="pill" 
       />
 
@@ -160,7 +160,7 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
    <CategoryComponent 
         v-for="category in categorizedTales.remainingCategories" 
         :key="category.category"
-        :category="category" 
+        :item="category" 
         type="pill" 
       />
 
