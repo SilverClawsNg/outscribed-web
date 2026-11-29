@@ -367,9 +367,6 @@ function handleSearchClick() {
         pointer-events: auto;
       }
 
-       & svg{
-        fill: @white-color;
-      }
 
     }
   }
@@ -462,7 +459,7 @@ function handleSearchClick() {
       text-align: left;
       padding: 0.65rem 0.25rem;
       line-height: 1.3;
-      font-size: 1.05rem;
+      font-size: 1rem;
      
  border-radius: 8px;
      background-color: @site-link-color;
@@ -494,10 +491,11 @@ function handleSearchClick() {
     display: inline-flex;
     align-items: center;
     column-gap: 0.7rem;
+    color:@white-color;
 
     svg {
       flex-shrink: 0;
-      color: var(--heading-text-color);
+     stroke-width: 1.5;
     }
   }
 

@@ -43,9 +43,15 @@ withDefaults(
         <RouterLink v-if="!omitHow" to="/about-us" class="os-promo-banner__how">
           How it works
         </RouterLink>
-         <RouterLink v-else to="/faqs" class="os-promo-banner__how">
+        <template  v-else>
+             <RouterLink to="/faqs" class="os-promo-banner__how">
           FAQs
         </RouterLink>
+            <router-link to="/use-cases" class="os-promo-banner__how">
+            Use Cases
+          </router-link>
+        </template>
+      
 
         <RouterLink to="/outscribe" class="os-promo-banner__cta">
           OutScribe
