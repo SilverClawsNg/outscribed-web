@@ -367,10 +367,11 @@ const activeTale = computed(() => taleStore.activeTale as TaleDraftListDto)
       .draft-detail__item-title{
          color: @site-link-color;
       }
+
       }
 
     & svg{
-      stroke-width: 2;
+      stroke-width: 1.6;
     }
 
   }
@@ -387,7 +388,7 @@ const activeTale = computed(() => taleStore.activeTale as TaleDraftListDto)
   }
 
   .form-message-icon{
-     color: @white-color;
+     color: inherit;
   }
 
 

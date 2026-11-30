@@ -18,8 +18,11 @@ function handleJoinClick() {
   }
 }
 </script>
+
 <template>
+
 <section class="hero">
+    
   <div class="hero__inner">
 
     <!-- Left Column: Editorial Copy & CTAs -->

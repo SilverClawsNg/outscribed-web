@@ -273,7 +273,7 @@ async function handleFormSubmission() {
   <button 
     type="submit" 
     form="basic-info-form" 
-    class="btn btn--secondary"  
+    class="btn btn--primary"  
     :disabled="progressState.type === 'Loading' || lockSubmission"
   >
     {{ progressState.type === 'Loading' ? 'Saving...' : 'Save' }}

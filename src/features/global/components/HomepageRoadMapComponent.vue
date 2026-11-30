@@ -27,24 +27,24 @@ function handleCreateDraftClick() {
         <h3 class="roadmap-card__heading">1. Sign Up</h3>
         <ul class="roadmap-card__content">
           <li>Create an account via Google, Microsoft, Apple, or email token.</li>
-          <li>Choose your unique OutScribed handle and password.</li>
+          <li>Choose your unique OutScribed's handle and password.</li>
           <li>Accept the platform's legal &amp; structural statements in one click.</li>
         </ul>
       </article>
 
       <article class="roadmap-card roadmap-card--step2">
-        <h3 class="roadmap-card__heading">2. Build Story</h3>
+        <h3 class="roadmap-card__heading">2. Build Tale</h3>
         <ul class="roadmap-card__content">
           <li>Start a draft with a title and category.</li>
           <li>Open the <strong>Write Studio</strong> to craft your narrative.</li>
-          <li>Complete reality checks, optional photo, and tags.</li>
+          <li>Complete summary, reality checks, optional photo, and tags.</li>
         </ul>
       </article>
 
       <article class="roadmap-card roadmap-card--step3">
         <h3 class="roadmap-card__heading">3. Go Live</h3>
         <ul class="roadmap-card__content">
-          <li>Preview your story to ensure all Ts are crossed and Is dotted.</li>
+          <li>Preview your tale to ensure all Ts are crossed and Is dotted.</li>
           <li>Publish to the world with a single click.</li>
           <li>Invite readers to rate and join discussion threads.</li>
         </ul>

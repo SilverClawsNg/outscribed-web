@@ -54,7 +54,7 @@ withDefaults(
           </router-link>
         </template>
 
-        <button type="button" @click="modalStore.push('CreateTale', 'Create Tale')" class="os-promo-banner__cta">
+        <button type="button" @click="modalStore.push('CreateTale', 'Create Tale')" class="os-promo-banner__outscribe">
           OutScribe
         </button>
 
@@ -194,12 +194,13 @@ withDefaults(
     }
   }
 
-  &__cta {
+  &__outscribe {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0.38rem 0.95rem;
     border-radius: 99999px;
+    column-gap: 0.25rem;
     background-color: #d99b00;
     color: #111111;
     font-size: 0.82rem;
@@ -220,6 +221,7 @@ withDefaults(
       color: inherit;
     }
 
+    
     &:hover {
       filter: brightness(1.06);
       transform: translateY(-1px);

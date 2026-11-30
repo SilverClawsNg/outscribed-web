@@ -10,8 +10,8 @@ const homepageStore = useHomeStore();
 
 
 const goldTale = computed(() => homepageStore.hotTales[0] ?? null)
-const silverTale = computed(() => homepageStore.recentTales[1] ?? null)
-const bronzeTale = computed(() => homepageStore.recentTales[2] ?? null)
+const silverTale = computed(() => homepageStore.hotTales[1] ?? null)
+const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 
 </script>
 

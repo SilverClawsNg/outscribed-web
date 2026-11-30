@@ -22,30 +22,37 @@ const fallbackSrc = computed(() => {
 
 <template>
   <article class="tale-card">
-    <RouterLink
-      :to="`/tale/${tale.slug}`"
-      class="tale-card__media"
-      :aria-label="`Read ${tale.title}`"
-    >
-        <img
-            v-if="tale.photo"
-            :src="mediaHelper.getUrl(tale.photo, 'tales', 'thumb')"
-            :alt="tale.title"
-            width="450"
-            height="337"
-            loading="lazy"
-        />
-        <template v-else-if="fallbackSrc">
-            <img
-            :src="fallbackSrc"
-            :alt="`${CategoryDescriptions[tale.category]} category illustration`"
-            class="tale-card__fallback-img"
-            width="450"
-            height="337"
-            loading="lazy"
-            />
-        </template>
-    </RouterLink>
+   <RouterLink
+  :to="`/tale/${tale.slug}`"
+  class="tale-card__media"
+  :class="{ 'tale-card__media--fallback-desktop': !tale.photo && Boolean(fallbackSrc) }"
+  :aria-label="`Read ${tale.title}`"
+>
+  <img
+    v-if="tale.photo"
+    :src="mediaHelper.getUrl(tale.photo, 'tales', 'thumb')"
+    :alt="tale.title"
+    width="450"
+    height="337"
+    loading="lazy"
+  />
+  <template v-else-if="fallbackSrc">
+    <img
+      :src="fallbackSrc"
+      :alt="`${CategoryDescriptions[tale.category]} category illustration`"
+      class="tale-card__fallback-img"
+      width="450"
+      height="337"
+      loading="lazy"
+    />
+    <span class="tale-card__category-tag">
+      {{ CategoryDescriptions[tale.category] }}
+    </span>
+  </template>
+  <div v-else class="tale-card__fallback" aria-hidden="true">
+    <span>{{ CategoryDescriptions[tale.category] }}</span>
+  </div>
+</RouterLink>
 
     <div class="tale-card__body">
       <TaleTextComponent :tale="tale" type="pill" />
@@ -89,6 +96,14 @@ const fallbackSrc = computed(() => {
     &:hover img {
       transform: scale(1.03);
     }
+
+    
+&--fallback-desktop {
+  @media @phone, @phablet {
+    display: none;
+  }
+}
+
   }
 
   &__body {

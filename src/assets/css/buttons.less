@@ -15,23 +15,25 @@
     position: relative;
     text-transform: capitalize;
     font-size: 0.9rem;
+    opacity: 1;
    
     &:hover{
-          opacity: 0.65;
+     opacity: 0.65;
     }
-    
-/* Secondary Button */
-&--secondary {
-    color: var(--primary-button-text-color);
-    border: 1px solid var(--border-color);
 
     & svg{
         stroke-width: 1.5;
         margin-right: 0.25rem;
     }
    
+    
+/* Secondary Button */
+&--secondary {
+    color: var(--primary-button-text-color);
+    border: 1px solid var(--border-color);
+ 
     &:hover{
-        border: 1px solid var(--surface-border-color);
+        border-color: var(--surface-border-color);
     }
 
 }
@@ -61,7 +63,15 @@
         background: darken(@success-background-color, 10%);
     }
 }
-
+  &--warning {
+     color: @warning-text-color;
+    background: @warning-background-color;
+    border-color:@warning-border-color;
+ 
+    &:hover {
+        background: darken(@warning-background-color, 10%);
+    }
+  }
 
   &--outscribe{
     border-radius: 9999px;
@@ -92,23 +102,7 @@
             display: none;
         }
     }
-    &--warning {
-    background-color: @warning-color;
-    color: #ffffff;
-
-    &:hover:not(:disabled) {
-      background-color: @warning-hover-color;
-    }
-  }
-
-  &--danger {
-    background-color: @danger-color;
-    color: #ffffff;
-
-    &:hover:not(:disabled) {
-      background-color: @danger-hover-color;
-    }
-  }
+  
 }
 
 .btn-group {

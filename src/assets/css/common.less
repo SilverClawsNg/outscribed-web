@@ -570,9 +570,9 @@ main {
     width: auto;
     padding: 0.5rem;
     border-radius: 4px 0 0 4px;
-    border-right: 1px solid var(--border-color);
     background-color: @link-light-color;
-    color: @black-color;
+    background-color: #1f1928;
+    color: @white-color;
   }
 
   // Element: Status value on the right
@@ -580,18 +580,20 @@ main {
     width: auto;
     padding: 0.5rem;
     border-radius: 0 4px 4px 0;
-   color: @black-color;
+   
 
    &--info{
-      background-color: @success-background-color;
+      background-color: @logo-green;
+      color: @white-color;
    }
 
    &--warning{
-      background-color: @warning-background-color;
+      background-color: @logo-yellow;
    }
 
    &--danger{
-      background-color: @danger-background-color;
+      background-color: @logo-red;
+      color: @black-color;
    }
   }
 }
