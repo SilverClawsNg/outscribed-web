@@ -173,7 +173,7 @@ onUnmounted(() => {
       @click="engage.favorite(profileStore.profile.user.engagement)"
                   :title="profileStore.profile.user.engagement.isFavorite ? 'Unfollow User' : 'Follow User'"
                   :disabled="uiMeta.isFavoriteDisabled"
-                  class="btn btn--secondary"
+                  class="btn btn--primary"
     >
      {{ uiMeta.favoriteAltText }}
     </button>

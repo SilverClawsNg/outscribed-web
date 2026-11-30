@@ -26,7 +26,7 @@ const homepageStore = useHomeStore();
         </h2>
 
         <p class="trending-feature__subtitle">
-          For every breaking news, there is an OutScribed story.
+          For every breaking story, there is an OutScribed tale.
         </p>
       </div>
     </div>

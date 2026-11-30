@@ -29,7 +29,7 @@ const toggleScenario = (index: number) => {
     </header>
 
     <p class="use-cases-intro">
-      OutScribed focuses on the use of short stories as a means of expression. Here are some practical real-world scenarios where OutScribed stories excel.
+      OutScribed focuses on the use of short stories as a means of expression. Here are some practical real-world scenarios where OutScribed tales excel.
     </p>
 
     <div class="use-cases-grid">

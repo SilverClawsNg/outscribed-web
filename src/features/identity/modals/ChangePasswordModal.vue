@@ -138,7 +138,7 @@ onMounted(() => {
         v-model="formData.oldPassword" 
         :type="oldPasswordVisible ? 'text' : 'password'" 
         class="form-field" 
-        placeholder="Password" 
+        placeholder="Old Password" 
       />
     </fieldset>
 
@@ -158,7 +158,7 @@ onMounted(() => {
         v-model="formData.newPassword" 
         :type="newPasswordVisible ? 'text' : 'password'" 
         class="form-field" 
-        placeholder="Password" 
+        placeholder="New Password" 
       />
     </fieldset>
 
@@ -186,7 +186,7 @@ onMounted(() => {
         <div class="button-holder">
           <button 
             type="submit" 
-            class="btn btn--secondary"  
+            class="btn btn--primary"  
             :disabled="progressState.type === 'Loading'"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Change' }}

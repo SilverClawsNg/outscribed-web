@@ -81,7 +81,7 @@ function executeSearch() {
    <div class="button-holder">
           <button 
             type="submit" 
-            class="btn btn--secondary"  
+            class="btn btn--primary"  
               :disabled="isLoading"
             :class="{ active:isLoading }"
           >

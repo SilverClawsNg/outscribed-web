@@ -125,8 +125,8 @@ async function handleFormSubmission() {
       icon="warning"
       :is-standalone="true">
       <template #actions>
-        <button class="btn btn--primary"  @click="modalStore.push('LoginUser', 'Login')">Login</button>
-         <button class="btn btn--primary"  @click="modalStore.push('RegisterUser', 'Register')">Become An OutScriber</button>
+        <button class="btn btn--secondary"  @click="modalStore.push('LoginUser', 'Login')">Login</button>
+         <button class="btn btn--primary"  @click="modalStore.push('RegisterUser', 'Register')">Sign Up</button>
       </template>
     </PageStatusMessage>
 
@@ -170,7 +170,6 @@ async function handleFormSubmission() {
       </div>
     </form>
   </div>
-
 
 </template>
 

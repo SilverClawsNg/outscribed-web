@@ -136,10 +136,10 @@ const { success, error } = await draftStore.updateCommentDetails(formData.value.
           icon="warning"
           :is-standalone="true">
            <template #actions>
-          <button class="btn btn--primary"  @click="modalStore.replace('UpdateCommentAddendum', 'Addendum')">
+          <button class="btn btn--secondary"  @click="modalStore.replace('UpdateCommentAddendum', 'Addendum')">
               Add Addendum
             </button>
-            <button class="btn btn--secondary"  @click="modalStore.replace('ArchiveComment', 'Archive Comment')">
+            <button class="btn btn--primary"  @click="modalStore.replace('ArchiveComment', 'Archive Comment')">
               Archive
             </button>
       </template>

@@ -151,7 +151,7 @@ async function handleFinalOnboardingSubmit() {
 
     <div class="action-footer">
       <button 
-        class="btn btn--secondary"  
+        class="btn btn--primary"  
         :disabled="!authoringStore.isFullyCertified || progressState.type === 'Loading'"
         @click="handleFinalOnboardingSubmit"
       >

@@ -189,7 +189,7 @@ async function upload() {
             height: 120px;
             position: relative;
             background-color: var(--surface-background-color);
-            border: 1px solid var(--border-color);
+            border: 2px solid var(--background-color);
             border-radius: 100%;
 
             & img {
