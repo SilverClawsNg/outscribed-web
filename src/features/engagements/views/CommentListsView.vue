@@ -248,8 +248,8 @@ async function setSort(sort: SortType) {
         <button 
           type="button" 
           class="footer-filter-btn link-background" 
-          :class="{ active: commentFilterStore.sort === 'MostUpvoted' }"
-          @click="setSort('MostUpvoted')"
+          :class="{ active: commentFilterStore.sort === 'MostRecommended' }"
+          @click="setSort('MostRecommended')"
         >
           Most Popular
         </button>

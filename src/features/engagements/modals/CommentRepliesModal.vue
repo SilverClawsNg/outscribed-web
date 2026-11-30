@@ -268,8 +268,8 @@ onMounted(async () => {
                 Oldest
               </button>
                 <button 
-                @click="applySort('MostUpvoted')" 
-                :class="{ active: currentSort === 'MostUpvoted' }"
+                @click="applySort('MostRecommended')" 
+                :class="{ active: currentSort === 'MostRecommended' }"
               >
                 Popular
               </button>

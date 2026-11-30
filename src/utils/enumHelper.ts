@@ -383,7 +383,7 @@ export type SortType =
   | 'MostRecent'
   | 'LeastRecent'
   | 'MostViewed'
-  | 'MostUpvoted'
+  | 'MostRecommended'
   | 'MostFavorited'
   | 'MostCommented'
   | 'MostShared'

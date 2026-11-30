@@ -20,7 +20,7 @@ TagSortType
   MostViewed: 'By Views',
   MostCommented: 'By Comments/Replies',
   MostFlagged: 'By Flags',
-  MostUpvoted: 'By Votes',
+  MostRecommended: 'By Votes',
   MostFavorited: 'By Saves',
   MostShared: 'By Shares'
 } as const;

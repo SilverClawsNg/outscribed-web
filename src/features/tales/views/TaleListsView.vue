@@ -251,8 +251,8 @@ onUnmounted(() => {
         <button 
           type="button" 
           class="footer-filter-btn link-background" 
-          :class="{ active: taleFilterStore.sort === 'MostUpvoted' }"
-          @click="setSort('MostUpvoted')"
+          :class="{ active: taleFilterStore.sort === 'MostRecommended' }"
+          @click="setSort('MostRecommended')"
         >
          Most Popular
         </button>
