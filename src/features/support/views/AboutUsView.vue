@@ -49,7 +49,7 @@ onMounted(() => {
       <div class="page-header">
         <h1 class="page-header__title">About Us</h1>
         <p class="page-header__subtitle">
-          A quick guide to our storytelling philosophy, the anatomy of tales, opening & managing accounts, and publishing guidelines.
+          A quick guide to our storytelling philosophy, the anatomy of tales, and ethos of publishing.
         </p>
       </div>
       <!-- FAQ Self-Service Banner -->

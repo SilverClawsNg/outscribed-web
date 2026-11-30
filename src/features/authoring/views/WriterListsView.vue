@@ -172,10 +172,9 @@ async function setSort(sort: SortType) {
   <template v-if="writerStore.writers && writerStore.writers.length > 0">
     
      <header class="page-header">
-        <h1 class="page-header__title">Meet OutScribed's Writers</h1>
+        <h1 class="page-header__title">Meet The Writers</h1>
         <p class="page-header__subtitle">
           Our writers utilize artistic tools such as allegory, satire, etc. and logical trends to re-imagine. reframe, and predict.
-          <br /> Begin your own OuScribed journey now. <router-link to="/register">Sign Up</router-link>
         </p>
       </header>
       

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import SvgIcons from './SvgIcons.vue';
+import { useModalStore } from '@/stores/modalStore'
+const modalStore = useModalStore()
 
 withDefaults(
   defineProps<{
@@ -51,11 +53,11 @@ withDefaults(
             Use Cases
           </router-link>
         </template>
-      
 
-        <RouterLink to="/outscribe" class="os-promo-banner__cta">
+        <button type="button" @click="modalStore.push('CreateTale', 'Create Tale')" class="os-promo-banner__cta">
           OutScribe
-        </RouterLink>
+        </button>
+
       </div>
     </div>
   </aside>

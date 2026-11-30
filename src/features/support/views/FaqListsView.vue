@@ -29,10 +29,8 @@ const toggleFaq = (index: number) => {
           Help topics to get you started on OutScribed including opening & managing account, creating tales, etc. 
         </p>
       </div>
-     
- 
-  <template v-if="faqData.length > 0">
 
+  <template v-if="faqData.length > 0">
 
       <div class="faqs-grid">
 
