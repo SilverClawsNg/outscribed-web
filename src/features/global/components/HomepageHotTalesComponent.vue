@@ -15,8 +15,8 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 
 </script>
 
-
 <template>
+    
   <section
     v-if="goldTale"
     class="hot-tales"
