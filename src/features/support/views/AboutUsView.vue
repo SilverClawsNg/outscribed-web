@@ -82,7 +82,7 @@ Whether you are questioning a policy, reimagining a system, simplifying a comple
 
 
 <blockquote>
-    The story is the vehicle. The idea is the destination.
+    The tale is the vehicle. The idea is the destination.
 </blockquote>
 
 

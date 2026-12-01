@@ -16,7 +16,7 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 </script>
 
 <template>
-    
+
   <section
     v-if="goldTale"
     class="hot-tales"
@@ -127,12 +127,27 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 - ============================================================= */
 
 .hot-tales {
-  width: 100%;
-  max-width: @max-width; // 1300px
+ max-width: calc(100% - 20px);
   margin: 2.5rem auto 0;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+
+     @media @desktop, @laptop{
+            width: @max-width;
+        }
+
+        @media @tablet{
+           width: @mid-width;
+        }
+
+        @media @phablet{
+            width: @mod-width;
+        }
+
+        @media @phone{
+            width: 100%;
+        }
 
   &__header {
     display: flex;
@@ -242,12 +257,6 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
   }
 }
 
-@media (max-width: 1320px) {
-  .hot-tales {
-    width: calc(100% - 20px);
-    max-width: calc(100% - 20px);
-  }
-}
 
 // Tablet (600px - 991px): Keep Gold full-width on top, Silver & Bronze side-by-side below
 @media @tablet {
@@ -259,7 +268,7 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 }
 
 // Desktop (>= 992px): Broadsheet Gold (Left) + Silver & Bronze (Right) with Hairline Dividers
-@media (min-width: 992px) {
+@media @desktop, @laptop {
   .hot-podium {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 2rem;

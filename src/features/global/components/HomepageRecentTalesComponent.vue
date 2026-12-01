@@ -54,12 +54,27 @@ const recentTales = computed(() => homepageStore.recentTales ?? null)        // 
 - ============================================================= */
 
 .recent-tales {
-  width: 100%;
-  max-width: @max-width; // 1300px
-  margin: 3rem auto 0;
+ max-width: calc(100% - 20px);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+
+    @media @desktop, @laptop{
+            width: @max-width;
+        }
+
+        @media @tablet{
+           width: @mid-width;
+        }
+
+        @media @phablet{
+            width: @mod-width;
+        }
+
+        @media @phone{
+            width: 100%;
+        }
 
   &__header {
     display: flex;
@@ -98,13 +113,6 @@ const recentTales = computed(() => homepageStore.recentTales ?? null)        // 
     grid-template-columns: 1fr;
     gap: 1.25rem;
     align-items: stretch;
-  }
-}
-
-@media (max-width: 1320px) {
-  .recent-tales {
-    width: calc(100% - 20px);
-    max-width: calc(100% - 20px);
   }
 }
 

@@ -141,7 +141,7 @@ const countryTales = computed(() => {
       icon="warning"
       :is-standalone="true">
         <template v-if="loadingError.definition" #actions>
-           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+           <button class="btn btn--secondary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
             More Details
           </button>
         </template>
@@ -153,7 +153,7 @@ const countryTales = computed(() => {
   <header class="page-header">
     <h1 class="page-header__title">Browse Countries</h1>
     <p class="page-header__subtitle">
-      OutScribed stories may raise global issues as well as focus on specific countries.
+      OutScribed tales may raise global issues as well as focus on specific countries.
     </p>
   </header>
 

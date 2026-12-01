@@ -94,6 +94,26 @@ const toggleScenario = (index: number) => {
 // -------------------------------------------------------------
 // Desktop (>= 992px): Full 3-Column Broadsheet Portrait Cards
 // -------------------------------------------------------------
+.use-cases-grid {
+    max-width: calc(100% - 20px);
+    margin: 0 auto;
+    
+    @media @desktop, @laptop{
+            width: @max-width;
+        }
+
+        @media @tablet{
+           width: @mid-width;
+        }
+
+        @media @phablet{
+            width: @mod-width;
+        }
+
+        @media @phone{
+            width: 100%;
+        }
+}
 @media (min-width: 992px) {
   .use-cases-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
