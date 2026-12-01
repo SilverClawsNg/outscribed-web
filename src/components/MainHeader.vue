@@ -402,7 +402,7 @@ function handleSearchClick() {
     // Vertical hairline dividers on desktop (> 992px)
     @media @laptop, @desktop {
       + .main-header__section {
-        border-left: 1.6px solid var(--border-color);
+        border-left: 1.6px solid @white-color;
       }
     }
 

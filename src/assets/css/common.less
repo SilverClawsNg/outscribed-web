@@ -16,6 +16,7 @@ body {
   font-family: @font-family; // UI defaults to clean sans-serif
   line-height: @line-height-ui;
   background-color: var(--background-color);
+  color: var(--body-text-color);
   position: relative;
   margin: 0;
   
@@ -336,13 +337,6 @@ main {
       font-size: 1.05rem;
       line-height: 1.5;
 
-      & a{
-        text-decoration: underline;
-
-        &:hover{
-          text-decoration: none;
-        }
-      }
     }
 
     &__date{

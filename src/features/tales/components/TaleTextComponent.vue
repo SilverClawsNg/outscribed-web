@@ -130,7 +130,7 @@ const formattedSummary = computed(() => {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     text-decoration: none;
-    color: var(--heading-text-color);
+    color: var(--muted-text-color);
     transition: opacity 0.15s ease, border-color 0.15s ease;
 
     &:hover {

@@ -20,8 +20,19 @@
         --modal-background-color:rgba(17, 17, 17, 0.45);
         --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.08);
         --spectrum-alpha: 0.11;
-
-       
+        --category-card-focus-filter: grayscale(25%) contrast(1.05);
+        --category-card-focus-background : linear-gradient(
+                180deg,
+              rgba(0, 0, 0, 0.48) 0%,
+              rgba(0, 0, 0, 0.66) 55%,
+               rgba(0, 0, 0, 0.86) 100%
+            );
+      --category-card-pill-background :linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.54) 0%,
+            rgba(0, 0, 0, 0.84) 100%
+            );
+       --category-card-pill-filter: filter: grayscale(90%) contrast(1.08);
     }
 }
 
@@ -29,6 +40,8 @@
     :root {
         --background-color: #121314;
         --surface-background-color: #242327;
+        --background-color: #0f0f0f;
+        --surface-background-color: #222222;
         --hover-background-color: #222226;
         --border-color: #2e2f30;
         --surface-border-color: #4A4B4D;
@@ -42,14 +55,22 @@
         --secondary-button-background-color: #F4F4F5;
         --secondary-button-hover-color: #DCDCE0;
         --secondary-button-text-color: #111111;
-        --modal-background-color: rgba(0, 0, 0, 0.72);
-        --box-shadow: 
-    0 6px 16px rgba(0, 0, 0, 0.55),
-    0 2px 4px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    --spectrum-alpha: 0.16;
-
-    
+        --modal-background-color: rgba(15, 15, 15, 0.72);
+        --box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        --spectrum-alpha: 0.16;
+        --category-card-focus-background : linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.35) 0%,
+                rgba(0, 0, 0, 0.58) 55%,
+                rgba(0, 0, 0, 0.82) 100%
+            );
+        --category-card-focus-filter: grayscale(85%) contrast(1.08);
+        --category-card-pill-background :linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.42) 0%,
+            rgba(0, 0, 0, 0.78) 100%
+            );
+            --category-card-pill-filter: filter: grayscale(20%) contrast(1.04);
 
     }
 }

@@ -66,11 +66,11 @@ onUnmounted(() => {
   countryStore.abort();
 });
 
-// --- TOGGLE SORT HANDLERS ---
 function setSort(sortType: SortType) {
+  if (currentSort.value === sortType) return;
   currentSort.value = sortType;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 // --- JUMP TO COUNTRY HANDLER ---
 async function handleJumpToCountry(event: Event) {
   const selectElement = event.target as HTMLSelectElement;
@@ -247,7 +247,7 @@ const countryTales = computed(() => {
       </div>
     </footer>
 
- 
+  <OutScribedBanner placement="bottom"/>
   
   <!-- Fixed Footer Bar with Sort Icons & Jump-To Select... -->
 </template>

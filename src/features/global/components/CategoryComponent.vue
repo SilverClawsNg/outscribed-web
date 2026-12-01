@@ -86,12 +86,15 @@ const cardBgStyle = computed(() => {
   background-position: center;
   border: none;
   color: @white-color;
+   
 
   &__scrim {
     position: absolute;
     inset: 0;
     z-index: 1;
-    transition: opacity 0.25s ease;
+     transition: filter 0.25s ease, transform 0.35s ease opacity 0.25s ease;
+    
+   
   }
 
   &:hover &__scrim {
@@ -116,14 +119,11 @@ const cardBgStyle = computed(() => {
 
   &--focus {
     min-height: 220px;
+   filter: var(--category-card-focus-filter);
+
 
     .category-card__scrim {
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.35) 0%,
-        rgba(0, 0, 0, 0.58) 55%,
-        rgba(0, 0, 0, 0.82) 100%
-      );
+     background: var(--category-card-focus-background);
     }
 
     .category-card__title {
@@ -143,13 +143,10 @@ const cardBgStyle = computed(() => {
 
   &--pill {
     min-height: 155px;
+    filter: var(--category-card-pill-filter);
 
     .category-card__scrim {
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.42) 0%,
-        rgba(0, 0, 0, 0.78) 100%
-      );
+        background: var(--category-card-pill-background);
     }
 
     .category-card__title {

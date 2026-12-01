@@ -161,7 +161,6 @@ function handleSavedDraftsClick() {
   width: 100%;
   height: auto;
   padding: 58px 0 2.5rem 0;
-  border-top: 1px solid @white-color;
    background-color: @site-background-color;
    position: relative;
 }
@@ -203,13 +202,13 @@ function handleSavedDraftsClick() {
        justify-content:center;
        padding-bottom: 1rem;
        margin-bottom: 1rem;
-       border-bottom: 1px solid @white-color;
+       border-bottom: 1px solid @site-border-color;
     }
      @media @tablet {
        justify-content:center;
        padding-bottom: 1rem;
        margin-bottom: 1rem;
-       border-bottom: 1px solid @white-color;
+       border-bottom: 1px solid @site-border-color;
     }
 
     @media @laptop {
@@ -327,7 +326,7 @@ function handleSavedDraftsClick() {
       margin-top: 2rem;
       padding-top: 1rem;
       margin-top: 1rem;
-      border-top: 1px solid @white-color;
+      border-top: 1px solid @site-border-color;
     }
 }
 

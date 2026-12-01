@@ -48,7 +48,6 @@ watch(() => route.path, () => modalStore.closeAll())
 <style lang="less" scoped>
 @import "@/assets/css/variables.less";
 
-
 .form-page {
     height: auto;
     min-height: 100lvh;
@@ -88,18 +87,16 @@ watch(() => route.path, () => modalStore.closeAll())
     display: flex;
     justify-content: center;
     align-items: center;
-     flex-direction: column;
-        row-gap: 0.25rem;
+    flex-direction: column;
+    row-gap: 0.25rem;
     font-size: 0.875rem;
-    //color: #718096;
     margin-top: 1.25rem;
 
     
     & svg {
-        fill: var(--text-color);
+        fill: var(--heading-text-color);
         width: auto;
- height: 20px;
-     
+        height: 20px;
     }
 
     .footer-links {

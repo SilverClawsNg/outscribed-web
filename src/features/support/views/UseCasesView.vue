@@ -22,7 +22,7 @@ const toggleScenario = (index: number) => {
       <div class="page-header">
         <h1 class="page-header__title">Ways to OutScribe</h1>
         <p class="page-header__subtitle">
-          Explore real-world scenarios showing how everyday ideas, debates, and memories become compelling stories.
+          Explore real-world scenarios showing how everyday ideas, debates, and memories become compelling tales.
         </p>
       </div>
 
@@ -81,7 +81,7 @@ const toggleScenario = (index: number) => {
           </div>
         </div>
       </article>
-      
+
     </div>
 
   </template>

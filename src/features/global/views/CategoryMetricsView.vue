@@ -167,6 +167,8 @@ if(categoryStore.categoriesMetrics?.categories == null) return;
 
 </div>
 
+ <OutScribedBanner placement="bottom"/>
+
   </template>
 
     <template v-else>
