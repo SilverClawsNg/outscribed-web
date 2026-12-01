@@ -167,7 +167,7 @@ const formattedSummary = computed(() => {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem 0.5rem;
-    font-size: 0.82rem;
+    font-size: 0.87rem;
     line-height: 1.4;
     color: var(--muted-text-color);
 

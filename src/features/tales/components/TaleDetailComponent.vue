@@ -347,7 +347,7 @@ const socialLinks = computed<DirectShareLink[]>(() => [
     </div>
              <button 
           type="button"
-          class="btn btn--primary"  
+          class="btn btn--secondary"  
           :disabled="tale.engagement.commentsCount === 0"
           @click="viewComments"
         >
@@ -379,7 +379,7 @@ const socialLinks = computed<DirectShareLink[]>(() => [
        <p class="story-comments__action--btn">
          <button 
           type="button" 
-          class="btn btn--secondary btn--outscribe"
+          class="btn btn--primary btn--outscribe"
           :disabled="tale.isArchived"
           @click="createComment"
         >
@@ -413,7 +413,7 @@ const socialLinks = computed<DirectShareLink[]>(() => [
 
              <button 
                 type="button"
-                class="btn btn--primary"
+                class="btn btn--secondary"
                 title="Follow Creator"
                 :disabled="creatorUiMeta.isFavoriteDisabled"
                 @click="engage.favorite(tale.creator.engagement)"

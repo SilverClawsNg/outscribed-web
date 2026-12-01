@@ -364,6 +364,7 @@ const modalStore = useModalStore()
   &__body {
     text-align: center;
     padding:1.25rem;
+     color:var(--body-text-color);
   }
 
   &__title {
