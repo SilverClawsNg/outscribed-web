@@ -30,7 +30,11 @@
 /* Secondary Button */
 &--secondary {
     color: var(--primary-button-text-color);
-    border: 1px solid var(--border-color);
+    border: 1.6px solid var(--border-color);
+
+    &-white{
+        border-color:@white-color;
+    }
  
     &:hover{
         border-color: var(--surface-border-color);
@@ -63,6 +67,7 @@
         background: darken(@success-background-color, 10%);
     }
 }
+
   &--warning {
      color: @warning-text-color;
     background: @warning-background-color;
@@ -74,7 +79,27 @@
   }
 
   &--outscribe{
-    border-radius: 9999px;
+
+      &-gold{
+         color: @white-color;
+         background-color:@link-color;
+      }
+
+        &-link{
+         color: @white-color;
+         background-color:@link-color;
+      }
+
+        &-plain{
+         color: @white-color;
+         background-color:@link-color;
+      }
+
+       &-rounded{
+         border-radius: 9999px;
+      }
+
+    
     
     // ::before pseudo-element creating the clean circled plus sign
     &::before {

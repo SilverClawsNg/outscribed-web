@@ -311,13 +311,10 @@ function handleSearchClick() {
 .main-header-wrapper {
   width: 100%;
   height: 60px;
-  //border-bottom: 1px solid var(--border-color);
   position: fixed;
   top: 0;
   left: 0;
   z-index: 5001;
-  background-color: var(--background-color);
-  background-color: #0d2d4d;
   background-color: @site-background-color;
 }
 
@@ -513,9 +510,8 @@ function handleSearchClick() {
     white-space: nowrap;
     flex-shrink: 0;
     border-radius: 999999px;
-    border: 1px solid var(--border-color);
     border: 1.6px solid @white-color;
-    height: 34px;
+    height: 2.5rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -540,20 +536,15 @@ function handleSearchClick() {
   &__write-link {
     white-space: nowrap;
     flex-shrink: 0;
-    background-color: #D99B00;
-    background-color: #9dd2ff;
     background-color: #ffaa00;
     background-color: @link-color;
-    //background-color: #9ecee5;
-
-    height: 34px;
+    height: 2.5rem;
     padding: 0 1rem;
     border-radius: 999999px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: @black-color;
     color:@white-color;
     column-gap: 0.25rem;
     line-height: 1;
@@ -573,7 +564,6 @@ function handleSearchClick() {
     }
 
     @media @phone, @phablet, @tablet {
-      height: 32px;
       padding: 0 0.7rem;
       font-size: 0.82rem;
       column-gap: 0.2rem;

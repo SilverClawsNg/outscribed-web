@@ -23,21 +23,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media @phone {
-    font-size: 90%;
-  }
-
-  @media @phablet {
-    font-size: 92%;
-  }
-
-  @media @tablet {
-    font-size: 95%;
-  }
-
-  @media @largeDevice {
-    font-size: 100%;
-  }
+  
 
 }
 
@@ -252,6 +238,26 @@ main {
     display: flex;
     align-items:center;
 
+     @media @phone {
+    width: 100%;
+  }
+
+  @media @phablet {
+     width: @mod-width;
+  }
+
+  @media @tablet {
+     width: @mid-width;
+  }
+
+  @media @laptop, @desktop {
+     width: @max-width;
+  }
+    
+     @media@smallDevice {
+      
+    }
+
     @media @smallDevice{
       margin: 1rem auto;
     }
@@ -260,13 +266,6 @@ main {
        margin: 2rem auto;
     }
 
-    &--max{
-      width: @max-width;
-    }
-
-      &--mid{
-      width: @mid-width;
-    }
 
     &__title{
       text-transform: uppercase;
@@ -296,17 +295,25 @@ main {
   
   .page-header {
     text-align: center;
-    width: @min-width;
     max-width: calc(100% - 20px);
+    margin: 2.5rem auto;
+
+    @media @phone {
+    width: 100%;
+  }
+
+  @media @phablet {
+     width: @mod-width;
+  }
+
+  @media @tablet {
+     width: @mid-width;
+  }
+
+  @media @laptop, @desktop {
+     width: @max-width;
+  }
     
-     @media@smallDevice {
-      margin: 2.5rem auto;
-    }
-
-    @media @largeDevice {
-      margin: 2.5rem auto;
-    }
-
     &__title {
       font-size: 2.25rem;
       font-weight: 700;

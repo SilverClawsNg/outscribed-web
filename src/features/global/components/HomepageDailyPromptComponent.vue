@@ -236,11 +236,12 @@ watch(
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    padding: 0.85rem 1.65rem;
+    column-gap: 0.25rem;
+    padding: 0 1.65rem;
+    height: 2.5rem;
     border: none;
     border-radius: 99999px;
-    background-color: #d99b00;
+    background-color: @gold-color;
     color: #111111;
     font-size: 0.92rem;
     font-weight: 700;
@@ -248,22 +249,16 @@ watch(
     cursor: pointer;
     transition: transform 0.15s ease, filter 0.15s ease;
 
-      // ::before pseudo-element creating the clean circled plus sign
-    &::before {
+     &::before {
       content: "+";
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-direction: column;
-      width: 20px;
-      height: 100%;
-      font-size: 1.2rem;
-      font-weight: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
       line-height: 1;
-      //margin-top: -0.25rem;
-      color:inherit;
-      border-radius: 50%;
-      transition: transform 0.2s ease;
+      transform: translateY(-1px);
+      color: inherit;
     }
 
     &:hover {

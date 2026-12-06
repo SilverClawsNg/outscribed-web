@@ -198,10 +198,11 @@ withDefaults(
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.38rem 0.95rem;
+    height: 2.5rem;
+    padding: 0 0.95rem;
     border-radius: 99999px;
     column-gap: 0.25rem;
-    background-color: #d99b00;
+    background-color: @gold-color;
     color: #111111;
     font-size: 0.82rem;
     font-weight: 800;
