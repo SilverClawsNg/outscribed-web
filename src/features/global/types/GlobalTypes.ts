@@ -1,6 +1,7 @@
 import type { ContentType, ActivityType, Category, Country, WriterStatus } from '@/utils/enumHelper' // 🎯 Import your clean semantics
 import { type TaleListDto } from '@/features/tales/types/TalesTypes' // 🎯 Import your clean semantics
 import type { CreatorDto } from '@/features/identity/types/IdentityTypes'
+import type { DailyPromptDto } from '@/features/prompting/types/PromptTypes'
 
 export interface TimelineDto {
   id: string
@@ -31,6 +32,7 @@ export interface GetHomeContentsResponse {
   recentTales: TaleListDto[];
   hotTales: TaleListDto[];
   tags: TagListDto[];
+  dailyPrompt: DailyPromptDto;
   categories: CategoryMetricsDto[];
   countries: CountryMetricsDto[];
   prolificWriters: WriterStatsDto[];
@@ -70,7 +72,6 @@ export interface TagDetailDto {
     totalCounts: number
 }
 
-
 // Helper type for response
 export interface GetCountriesResponse {
   countries: CountryMetricsDto[];
@@ -96,4 +97,10 @@ export interface TagDto {
 export interface TagListDto {
   name: string;
   slug: string;
+}
+
+
+// Helper type for response
+export interface GetTagsCountResponse {
+ talesCounter: number
 }

@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import { formatCounts } from '@/utils/stringHelpers'
-import { type TagListDto } from '../types/GlobalTypes';
+import { type TagListDto } from '../../global/types/GlobalTypes';
 import { useModalStore } from '@/stores/modalStore'
 import { toShortDate } from '@/utils/dateExtensions'
 

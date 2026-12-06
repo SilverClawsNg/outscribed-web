@@ -2,20 +2,21 @@
 
 // --- IMPORTS ---
 import { ref, onMounted, watch, onUnmounted } from 'vue' // 🛡️ Fix 2: Added missing 'watch' hook import
-import { useTagStore } from '../stores/TagStore.ts'; 
-import { useTagFilterStore } from '../stores/TagFilterStore.ts'; 
+import { usePromptStore } from '../stores/PromptStore.ts'; 
+import { usePromptListFilterStore } from '../stores/PromptListFilterStore.ts'; 
 import { useRouter, useRoute } from 'vue-router'
 import { APIError } from '@/api/apiTypes.ts'
 import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
-import TagComponent from '../components/TagComponent.vue'
+import PromptComponent from '../components/PromptComponent.vue'
 import SvgIcons from '@/components/SvgIcons.vue'
-import type { TagSortType } from '@/utils/enumHelper.ts';
+import type { PromptSortType } from '@/utils/enumHelper.ts';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // --- INITIALIZE STORES ---
-const tagStore = useTagStore();
-const tagFilterStore = useTagFilterStore();
+const promptStore = usePromptStore();
+const promptFilterStore = usePromptListFilterStore();
 const router = useRouter()
 const route = useRoute()
 const modalStore = useModalStore()
@@ -32,10 +33,6 @@ function redirectToLogin() {
   router.push(`/login?returnUrl=${currentPath}`)
 }
 
-// --- MOUNT PAGE ---
-onMounted(async () => {
-  await initPage();
-})
 
 // --- DEFINE PAGE INITIALIZATION ---
 async function initPage() {
@@ -43,7 +40,7 @@ async function initPage() {
   console.log('🚀 [Writer Lists View]: Presence verified via hint. Dispatching data fetch...')
 
   // 1. Hydrate and check if the incoming URL string was pristine
-  const { isClean } = tagFilterStore.rehydrate(route.query);
+  const { isClean } = promptFilterStore.rehydrate(route.query);
 
   // 2. 🛑 INTERCEPT TRASH: If parameters were stripped, update browser bar and halt!
   if (!isClean) {
@@ -55,7 +52,7 @@ async function initPage() {
 
     await router.replace({
       path: route.path,
-      query: tagFilterStore.getAsDictionary()
+      query: promptFilterStore.getAsDictionary()
     })
     
     // Abort this execution flow completely! 
@@ -64,11 +61,11 @@ async function initPage() {
   }
 
   // 2. Build the targeted API request endpoint string from those validated details
-  // 🛡️ Fix 4: Changed 'filterStore' to your actual variable 'tagFilterStore'
-  const cleanApiPath = tagFilterStore.buildApiPath(tagStore.baseRoute);
+  // 🛡️ Fix 4: Changed 'filterStore' to your actual variable 'promptFilterStore'
+  const cleanApiPath = promptFilterStore.buildApiPath(promptStore.baseRoute);
 
   // 3. Fetch from store
-  const { success, error } = await tagStore.loadtags(cleanApiPath)
+  const { success, error } = await promptStore.loadPrompts(cleanApiPath)
 
   if (!success) {
     if (error) {
@@ -86,6 +83,10 @@ async function initPage() {
   // No matter the result, stop loading
   isLoading.value = false
 
+  if (success) {
+     console.log('[Prompts View] About to hydrate....')
+    await promptStore.hydrate(); 
+  }
 }
 
 // --- Watch Route Changes ---
@@ -102,9 +103,9 @@ watch(
   { immediate: true }
 )
 
-async function setSort(sort: TagSortType) {
+async function setSort(sort: PromptSortType) {
   // 1. Update the store
-  tagFilterStore.sort = sort;
+  promptFilterStore.sort = sort;
    isLoading.value = true;
     loadingError.value = null;
 
@@ -113,23 +114,28 @@ async function setSort(sort: TagSortType) {
   // (or page reload hook) to fetch the data cleanly without a double-firewall trip.
   await router.replace({
     path: route.path,
-    query: tagFilterStore.getAsDictionary()
+    query: promptFilterStore.getAsDictionary()
   });
 }
 
-
 // inside your HomeView.vue
 onUnmounted(() => {
-  tagStore.abort();
+  promptStore.abort();
 });
+
+const openIndex = ref<number | null>(0)
+
+const toggleScenario = (index: number) => {
+  openIndex.value = openIndex.value === index ? null : index
+}
 
 </script>
 
 <template>
-
+ 
   <template v-if="isLoading">
 
-   <div class="loader" role="status" aria-label="Loading tag">
+   <div class="loader" role="status" aria-label="Loading prompt">
   <p class="loader__dot"></p>
 </div>
 
@@ -157,9 +163,9 @@ onUnmounted(() => {
   <template v-else>
 
      <header class="page-header">
-        <h1 class="page-header__title">Browse Trending Tags</h1>
+        <h1 class="page-header__title">Daily Prompts</h1>
         <p class="page-header__subtitle">
-          For every trending global or local topic, there is at least an OutScribed story.
+          Get a head start for your next tale with daily prompts
         </p>
       </header>
    
@@ -176,58 +182,57 @@ onUnmounted(() => {
 
     </template>
     
-  <template v-if="tagStore.tags && tagStore.tags.length > 0">
+  <template v-if="promptStore.prompts && promptStore.prompts.length > 0">
 
       <InfiniteScroller
-      :has-next="tagStore.hasNext"
-      :is-fetching="tagStore.isFetchingMore"
-      :error="tagStore.loadMoreError"
-      @load-more="tagStore.loadmoretags"
-      @retry="tagStore.loadmoretags">
+      :has-next="promptStore.hasNext"
+      :is-fetching="promptStore.isFetchingMore"
+      :error="promptStore.loadMoreError"
+      @load-more="promptStore.loadMorePrompts"
+      @retry="promptStore.loadMorePrompts">
 
  <div class="grid-container">
 
-      <TagComponent 
-        v-for="tag in tagStore.tags" 
-        :key="tag.tagId" 
-        :tag="tag"/>
+    <PromptComponent
+        v-for="(item, index) in promptStore.prompts"
+        :key="item.dailyPromptId"
+        :item="item"
+        :is-open="openIndex === index"
+        @toggle="toggleScenario(index)"
+      />
 
   </div>
     
     </InfiniteScroller>
 
-      <!-- Fixed Bottom Filter & Sort Footer -->
+       <!-- Fixed Bottom Filter & Sort Footer -->
     <footer class="page-footer-bar">
       <div class="page-footer-bar__inner">
         <!-- Quick Sort: Newest -->
         <button 
           type="button" 
           class="footer-filter-btn link-background" 
-          :class="{ active: tagFilterStore.sort === 'MostPopular' }"
-          @click="setSort('MostPopular')"
-        >
-          Popular
-        </button>
-
-        <span class="footer-divider">|</span>
-
-        <!-- Quick Sort: Oldest -->
-        <button 
-          type="button" 
-          class="footer-filter-btn link-background" 
-          :class="{ active: tagFilterStore.sort === 'MostRecent' }"
+          :class="{ active: promptFilterStore.sort === '-1' || promptFilterStore.sort === 'MostRecent' }"
           @click="setSort('MostRecent')"
         >
           Newest
         </button>
 
-        <span class="footer-divider">|</span>
+        <!-- Quick Sort: Oldest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: promptFilterStore.sort === 'MostRecommended' }"
+          @click="setSort('MostPopular')"
+        >
+         Most Popular
+        </button>
 
         <!-- More Filters Modal Trigger -->
         <button 
           type="button" 
           class="footer-filter-btn footer-filter-btn--more" 
-          @click="modalStore.push('TagFilter', 'Filter Tags')"
+           @click="modalStore.push('PromptFilter', 'Filter Prompts')"
         >
          
           More filters
@@ -240,18 +245,30 @@ onUnmounted(() => {
   <template v-else>
    <div class="container">
       <PageStatusMessage 
-               title="No Tag Found!"
-      message="Sorry. No tags were found matching your filter requirements."
+               title="No Prompt Found!"
+      message="Sorry. No prompts were found matching your filter requirements."
               icon="inbox" 
               :is-bordered="true"
             />
   
    </div>
   </template>
+
   </template>
 
 </template>
 
-<style lang="less" scoped>
-@import "@/assets/css/grid-container.less";
-</style>
+<style scoped lang="less">
+@import "@/assets/css/use-case.less";
+
+
+.grid-container {
+   width: @mid-width;
+ max-width: calc(100% - 20px);
+ margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+  </style>

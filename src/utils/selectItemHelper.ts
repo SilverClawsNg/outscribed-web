@@ -1,11 +1,12 @@
 import { ContentTypeDescriptions, CategoryDescriptions, CountryDescriptions,
   GeneralSortTypeDescriptions, SortTypeDescriptions, ActivityTypeDescriptions, TaleStatusDescriptions, 
   CommentStatusDescriptions, LimitedContentTypeDescriptions,
-  TagSortTypeDescriptions,
+  TagSortTypeDescriptions, PromptSortTypeDescriptions
  } from '../utils/descriptors' // 🎯 Import your clean semantics
 import type { ContentType, Category, Country, SortType, GeneralSortType, ActivityType,
   TaleStatus, CommentStatus, LimitedContentType,
-  TagSortType, 
+  TagSortType,
+  PromptSortType, 
  } from './enumHelper' // 🎯 Import your clean semantics
 
 interface SelectItem<T = string> {
@@ -64,6 +65,13 @@ export const TagSortTypeSelectItems = (
 ).map((key): SelectItem<TagSortType> => ({
   value: key,
   label: TagSortTypeDescriptions[key]
+}))
+
+export const PromptSortTypeSelectItems = (
+  Object.keys(PromptSortTypeDescriptions) as PromptSortType[]
+).map((key): SelectItem<PromptSortType> => ({
+  value: key,
+  label: PromptSortTypeDescriptions[key]
 }))
 
 export const GeneralSortTypeSelectItems = (

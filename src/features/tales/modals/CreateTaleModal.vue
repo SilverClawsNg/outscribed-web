@@ -25,7 +25,7 @@ const router = useRouter()
 
 function redirectToEditor() {
   modalStore.pop()
-  router.push(`/editor`)
+  router.push(`/studio`)
 }
 
 // 🎯 LOCAL NAVIGATION CIRCUIT: Manages modal internal view state
@@ -56,10 +56,18 @@ const preselectedCountry = computed<string | null>(() => {
   return null
 })
 
+const preselectedDailyPromptId = computed<string | null>(() => {
+  if (props.payload && typeof props.payload === 'object') {
+    return props.payload.dailyPromptId || null
+  }
+  return null
+})
+
 const formData = ref<CreateRequest>({
   title: '',
   category: '-1' as any,
-  country: null
+  country: null,
+  dailyPromptId: null
 })
 
 const taleStore = useTaleDraftStore()
@@ -108,10 +116,15 @@ watch(
 onBeforeMount(() => {
   formData.value.category = (preselectedCategory.value ?? '-1') as any
   formData.value.country = (preselectedCountry.value) as any
+  formData.value.dailyPromptId = preselectedDailyPromptId.value
+
   if (preselectedCountry.value && preselectedCountry.value in CountryDescriptions) {
     const countryKey = preselectedCountry.value as keyof typeof CountryDescriptions
     pageTitle.value = `You are now outscribing into ${CountryDescriptions[countryKey]}`
+  } else if (preselectedDailyPromptId.value) {
+    pageTitle.value = 'You are now outscribing from a Daily Prompt'
   }
+ 
   resetProgress()
 })
 

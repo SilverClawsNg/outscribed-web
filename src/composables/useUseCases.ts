@@ -1,15 +1,6 @@
 import { computed } from 'vue'
 import useCasesJson from '@/features/support/data/useCases.json'
-
-export interface UseCaseDto {
-  id: number
-  slug: string
-  title: string
-  avatar?: string
-  situation: string
-  approach: string
-  whyItWorks: string
-}
+import type { UseCaseDto } from '@/features/support/types/SupportTypes'
 
 const HOMEPAGE_USE_CASE_IDS = [5, 1, 2] as const
 

@@ -19,7 +19,8 @@ const props = defineProps<{
 const formData = ref<CreateRequest>({
   title: '',
   category: '-1' as any,
-  country: null
+  country: null,
+  dailyPromptId: null
 })
 
 const taleStore = useTaleDraftStore()

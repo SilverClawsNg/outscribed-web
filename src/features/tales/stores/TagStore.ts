@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { getAsync } from '@/api/apiGetServices'
 
 import { APIError } from '@/api/apiTypes.ts'
-import type {GetTagsResponse, TagListDto} from '../types/GlobalTypes.ts';
+import type {GetTagsResponse, TagListDto} from '../../global/types/GlobalTypes.ts';
 import { useTagFilterStore } from '../stores/TagFilterStore'
 
 class HashSetOrSet extends Set<string> {}

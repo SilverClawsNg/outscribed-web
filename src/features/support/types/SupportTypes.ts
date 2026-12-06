@@ -10,3 +10,13 @@ export interface UseCaseItem {
   title: string
   description: string
 }
+
+export interface UseCaseDto {
+  id: number
+  slug: string
+  title: string
+  avatar?: string
+  situation: string
+  approach: string
+  whyItWorks: string
+}

@@ -59,7 +59,6 @@ let feedController: AbortController | null = null;
      loadMoreError.value = null;
      baseRoute.value = 'api/tales';
   }
-
   
 
 // 1. Initial Load Path
@@ -265,9 +264,12 @@ async function loadMoreTales() {
 
       } catch (HttpRequestException) {/* Network drops are always retry-worthy */}
 
-      // ⏱️ Exponential Backoff Calculation: 1000ms * (i + 1) -> 1s, then 2s
-      const delayDuration = 1000 * (i + 1);
-      await new Promise((resolve) => setTimeout(resolve, delayDuration));
+          if (i < maxRetries) {
+            // ⏱️ Exponential Backoff Calculation: 1000ms * (i + 1) -> 1s, then 2s
+            const delayDuration = 1000 * (i + 1);
+            await new Promise((resolve) => setTimeout(resolve, delayDuration));
+          }
+    
     }
 
     // 🛡️ All failsafe attempts exhausted. Unlock buttons to prevent locking up the UI experience.

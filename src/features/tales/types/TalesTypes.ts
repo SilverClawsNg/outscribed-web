@@ -108,6 +108,7 @@ export interface CreateRequest {
     title: string; 
     category: Category;
     country: Country | null;
+    dailyPromptId: string | null;
 }
 
 export interface CreateResponse { 
@@ -119,6 +120,7 @@ export interface CreateResponse {
 export interface CreateTalePayload {
   category?: string | null;
   country?: string | null; // ISO code or slug, e.g., 'NG', 'ZZ'
+  dailyPromptId?: string | null;
 }
 
 export interface UpdateRequest {

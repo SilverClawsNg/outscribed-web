@@ -8,14 +8,6 @@
     <div class="plain-page__card">
       <router-view />
     </div>
-      
-   <footer class="plain-footer">
-       <div class="plain-brand">
-       <SvgIcons name="logo" class="brand-logo" :size="25" />
-      </div>
-      <div class="plain-copyright">
-      Copyright@2026 All. Rights Reserved.
-      </div>
-    </footer>
+ 
   </div>
 </template>

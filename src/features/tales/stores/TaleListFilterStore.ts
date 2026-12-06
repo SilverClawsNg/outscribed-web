@@ -27,6 +27,7 @@ const reactiontype = ref<string | null>(null)
 const isactive = ref<string | null>(null);
 
   const tag = ref<string | null>(null);
+  const prompt = ref<string | null>(null);
   const keyword = ref<string | null>(null);
   const sort = ref<string | null>(null)
 
@@ -51,6 +52,7 @@ const isactive = ref<string | null>(null);
     keyword.value = '';
     username.value = '';
     tag.value = '';
+    prompt.value = '';
     pointer.value = '1';
   }
 
@@ -96,6 +98,10 @@ if(queryParameters.tag){
    tag.value = parseValue(queryParameters.tag)
 }
   
+if(queryParameters.prompt){
+   prompt.value = parseValue(queryParameters.prompt)
+}
+  
     if(queryParameters.isactive){
     // Parse Keyword
     isactive.value = parseValue(queryParameters.isactive)
@@ -130,6 +136,7 @@ function getAsDictionary(): Record<string, string> {
       isactive: isactive.value,
       keyword: keyword.value,
       tag: tag.value,
+      prompt: prompt.value,
       sort: sort.value,
       pointer: '1'
   }
@@ -192,6 +199,9 @@ function getAsDictionary(): Record<string, string> {
     if (tag.value && tag.value.trim() !== '') 
       urlParams.append('tag', tag.value);
 
+     if (prompt.value && prompt.value.trim() !== '') 
+      urlParams.append('prompt', prompt.value);
+
     const currentPointer = overridePointer ? String(overridePointer) : String(pointer.value);
       urlParams.append('pointer', currentPointer);
 
@@ -216,7 +226,7 @@ function getAsDictionary(): Record<string, string> {
   }
 
   return {
-    sort, country, category, reactiontype, username, tag, isactive, keyword, pointer, activeType, activeTypeLabel,
+    sort, country, category, reactiontype, username, tag, prompt, isactive, keyword, pointer, activeType, activeTypeLabel,
     reset, rehydrate, getAsDictionary, buildApiPath, setActiveType
   };
 });

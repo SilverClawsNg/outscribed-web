@@ -67,6 +67,7 @@ function handleSavedDraftsClick() {
           <ul class="nav-column__list">
             <li><router-link to="/tales">Browse Tales</router-link></li>
              <li><router-link to="/writers">Browse Writers</router-link></li>
+              <li><router-link to="/prompts">Browse Daily Prompts</router-link></li>
               <li><router-link to="/categories">Browse Categories</router-link></li>
                <li><router-link to="/countries">Browse Countries</router-link></li>
                 <li><router-link to="/tags">Browse Trending Tags</router-link></li>
@@ -145,7 +146,7 @@ function handleSavedDraftsClick() {
   color:@white-color;
   
 
-  &::before {
+  &::befores {
   content: "";
   position: absolute;
   left: 0;

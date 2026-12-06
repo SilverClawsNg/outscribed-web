@@ -8,7 +8,7 @@ export type IconName =
   | 'whatsapp' | 'telephone' | 'website' | 'filter' | 'google' | 'microsoft' | 'apple' | 'menu'
   | 'delete' | 'publish' | 'help' | 'metadata' | 'details' | 'lock' | 'trash' | 'addendum' | 'close'
   | 'checkbox' | 'chain' | 'live' |'preview' | 'trending' | 'nophoto' | 'tale' | 'writers' | 'login'
-| 'logout' | 'register' | 'timeline' | 'about' | 'tag' | 'usecase' | 'openbox'
+| 'logout' | 'register' | 'timeline' | 'about' | 'tag' | 'usecase' | 'openbox' | 'star'
 
 const props = defineProps<{
   name: IconName
@@ -157,6 +157,15 @@ about: {
     { type: 'path', d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' },
     { type: 'path', d: 'M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z' }
   ]
+},
+star: {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1,
+ paths: [
+      { type: 'path', d: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' }
+    ]
 },
 usecase: {
   viewBox: '0 0 24 24',

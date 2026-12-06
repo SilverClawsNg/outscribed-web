@@ -33,6 +33,16 @@ const toggleScenario = (index: number) => {
     </p>
 
     <div class="use-cases-grid">
+
+ <UseCaseComponent
+        v-for="(item, index) in featuredUseCases"
+        :key="item.id"
+        :item="item"
+        :is-open="openIndex === index"
+        :avatar-url="resolveAvatarUrl(item.avatar)"
+        @toggle="toggleScenario(index)"
+      />
+
       <article
         v-for="(item, index) in featuredUseCases"
         :key="item.id"

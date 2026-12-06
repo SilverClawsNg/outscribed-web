@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed,  onMounted, onUnmounted} from 'vue'
+import { ref} from 'vue'
 import { RouterLink } from 'vue-router'
 import { useModalStore } from '@/stores/modalStore'
 import SvgIcons from '@/components/SvgIcons.vue'
@@ -72,6 +72,14 @@ function handleSearchClick() {
             <span class="mobile-only main-header__mobile-label">
               <SvgIcons name="writers" :size="20" />
               <span>Meet The Writers</span>
+            </span>
+          </router-link>
+
+          <router-link to="/prompts" class="main-header__link" @click="isMenuOpen = false">
+            <span class="web-only">Prompts</span>
+            <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="star" :size="20" />
+              <span>Explore Daily Prompts</span>
             </span>
           </router-link>
 
@@ -346,11 +354,11 @@ function handleSearchClick() {
     column-gap: 1rem;
     flex-shrink: 0;
 
-    @media (max-width: 1120px) and (min-width: 993px) {
+    @media @laptop {
       column-gap: 0.65rem;
     }
 
-    @media (max-width: 992px) {
+    @media @phone, @phablet, @tablet {
       position: fixed;
       top: 50px;
       left: 0;
@@ -377,7 +385,7 @@ function handleSearchClick() {
     column-gap: 1rem;
     width: 100%;
 
-    @media (max-width: 992px) {
+    @media @phone, @phablet, @tablet {
       flex-direction: column;
       align-items: stretch;
       height: 100%;
@@ -461,20 +469,20 @@ function handleSearchClick() {
       line-height: 1.3;
       font-size: 1rem;
      
- border-radius: 8px;
-     background-color: @site-link-color;
-    border: 2px solid @site-border-color;
-      svg {
-      width: 24px !important;
-      height: 24px !important;
-      flex-shrink: 0;
-    }
-
-      &.router-link-active {
-         background-color: #e5e5e5;
-         color: @site-background-color;
-         opacity:1;
+      border-radius: 8px;
+      background-color: @site-link-color;
+      border: 2px solid @site-border-color;
+        svg {
+        width: 24px !important;
+        height: 24px !important;
+        flex-shrink: 0;
       }
+
+        &.router-link-active {
+          background-color: #e5e5e5;
+          color: @site-background-color;
+          opacity:1;
+        }
     }
 
     @media @laptop, @desktop{

@@ -393,6 +393,11 @@ export type SortType =
   | 'MostRecent'
   | 'LeastRecent'
  
+  export type PromptSortType =
+  | 'MostRecent'
+  | 'LeastRecent'
+  | 'MostPopular'
+
   export type TagSortType =
   | 'MostRecent'
   | 'LeastRecent'

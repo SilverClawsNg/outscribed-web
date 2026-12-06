@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import PageStatusMessage from '@/components/PageStatusMessage.vue';
-import { useHomeStore } from '../stores/HomeStore'; 
+import { useHomeStore } from '../../global/stores/HomeStore'; 
 import { toLongDate } from '@/utils/dateExtensions'
 import { APIError } from '@/api/apiTypes';
 import { useModalStore } from '@/stores/modalStore';
-import type { TagDetailDto } from '../types/GlobalTypes';
+import type { TagDetailDto } from '../../global/types/GlobalTypes';
 
 const props = defineProps<{
   payload: unknown 

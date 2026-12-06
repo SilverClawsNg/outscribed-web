@@ -5,6 +5,7 @@ import FormProgress from '@/components/FormProgress.vue'
 import { useFormProgress } from '@/composables/useFormProgress'
 import type { TagRequest, UntagRequest } from '../types/TalesTypes'
 import SvgIcons from '@/components/SvgIcons.vue'
+import { isSystemTag } from '@/utils/tagHelper'
 
 export interface TagDto {
   tagId: string
@@ -312,19 +313,41 @@ currentTag.value = tagId
                     v-for="tag in tagList"
                     :key="tag.tagId"
                 >
+
+                <template  v-if="isSystemTag(tag.name)">
+
+                    <button
+                    type="button"
+                    class="tag-chip-btn"
+                    disabled
+                    >
+                    <span class="tag-chip-btn__label">
+                      #{{ tag.name }}
+                    </span>
+               
+                    </button>
+                    
+                </template>
+                <template v-else>
+
                     <button
                     type="button"
                     class="tag-chip-btn"
                     :title="`Click to remove #${tag.name}`"
                      @click="handleUntagSubmission(tag.tagId, tag.name)"
                     >
-                    <span class="tag-chip-btn__label">#{{ tag.name }}</span>
+                    <span class="tag-chip-btn__label">
+                      #{{ tag.name }}
+                    </span>
                     
                     <!-- Dome-Lid Trash Can Icon (Revealed on Hover) -->
                     <span class="tag-chip-btn__icon" aria-hidden="true">
                         <SvgIcons name="trash" :size="20" />
                     </span>
                     </button>
+                    
+                </template>
+
                 </li>
             </ol>
 

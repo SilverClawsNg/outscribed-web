@@ -7,7 +7,7 @@ import SvgIcons from '@/components/SvgIcons.vue'
 import LoginModal from '@/features/authentication/modals/LoginModal.vue'
 import RegisterModal from '@/features/authentication/modals/RegisterModal.vue'
 import ResetModal from '@/features/authentication/modals/ResetModal.vue'
-import TagFilterModal from '@/features/global/modals/TagFilterModal.vue'
+import TagFilterModal from '@/features/tales/modals/TagFilterModal.vue'
 
 import UpdateContactModal from '@/features/identity/modals/UpdateContactModal.vue'
 import UpdateProfileModal from '@/features/identity/modals/UpdateProfileModal.vue'
@@ -44,7 +44,7 @@ import EngagementCommentsFilterModal from '@/features/engagements/modals/Comment
 import FlagContentModal from '@/features/engagements/modals/FlagContentModal.vue'
 
 import SearchModal from '@/features/global/modals/SearchModal.vue'
-import TagDetailModal from '@/features/global/modals/TagDetailModal.vue'
+import TagDetailModal from '@/features/tales/modals/TagDetailModal.vue'
 
 import ProblemDefinitionModal from '@/features/support/modals/ProblemDefinitionModal.vue'
 import TaleDisclaimerModal from '@/features/tales/modals/TaleDisclaimerModal.vue'

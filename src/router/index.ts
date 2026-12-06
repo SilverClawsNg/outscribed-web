@@ -135,7 +135,7 @@ const router = createRouter({
         {
           path: 'tags', // Renders at outscribed.com/tags
           name: 'Tags',
-          component: () => import('@/features/global/views/TagListsView.vue')
+          component: () => import('@/features/tales/views/TagListsView.vue')
         },
         {
           path: '/oauth-callback',
@@ -186,6 +186,11 @@ const router = createRouter({
           path: 'countries', // Renders at outscribed.com/countries
           name: 'countries-metrics',
           component: () => import('@/features/global/views/CountryMetricsView.vue')
+        },
+         {
+          path: 'prompts', // Renders at outscribed.com/prompts
+          name: 'daily-prompts',
+          component: () => import('@/features/prompting/views/PromptsView.vue')
         }
       ]
     },

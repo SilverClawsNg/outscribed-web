@@ -6,12 +6,14 @@ import {type GetFavoriteIdsResponse } from '@/features/engagements/types/Engagem
 
 import { APIError } from '@/api/apiTypes.ts'
 import type {CategoryMetricsDto, GetHomeContentsResponse, TagDetailDto, TagListDto,
-  CountryMetricsDto, WriterStatsDto
+  CountryMetricsDto, WriterStatsDto,
+  GetTagsCountResponse
 } from '../types/GlobalTypes.ts';
 
 import {type TaleListDto, initializeTaleListEngagement} from '@/features/tales/types/TalesTypes.ts'
 import { useLoginHint } from '@/utils/authHelper'
 import {initializeAccountEngagement } from '@/features/identity/types/IdentityTypes.ts'
+import type { DailyPromptDto } from '@/features/prompting/types/PromptTypes.ts';
 
 export const useHomeStore = defineStore('homeStore', () => {
 
@@ -19,6 +21,7 @@ export const useHomeStore = defineStore('homeStore', () => {
       const recentTales = ref<TaleListDto[]>([]); 
       const hotTales = ref<TaleListDto[]>([]); 
       const tags = ref<TagListDto[]>([]); 
+       const dailyPrompt = ref<DailyPromptDto | null>(null); 
       const categories = ref<CategoryMetricsDto[]>([]); 
       const countries = ref<CountryMetricsDto[]>([]); 
       const prolificWriters = ref<WriterStatsDto[]>([]); 
@@ -57,6 +60,7 @@ export const useHomeStore = defineStore('homeStore', () => {
         countries.value = outcome.value.countries || [];
         prolificWriters.value = outcome.value.prolificWriters || [];
         newWriters.value = outcome.value.newWriters || [];
+        dailyPrompt.value = outcome.value.dailyPrompt || null;
 
         // Map Tales 
         recentTales.value = (outcome.value.recentTales || []).map((item: any) => initializeTaleListEngagement(item));
@@ -246,6 +250,25 @@ export const useHomeStore = defineStore('homeStore', () => {
       };
     }
   }
+  
+    async function getTagCount(activeDate: string): Promise<number | 0> {
+  
+        try {
+  
+            // Spawn a fresh controller instance for this specific execution pass
+          feedController = new AbortController();
+  
+          // Replace with your actual Axios/Fetch HTTP abstraction layout instance
+          const outcome = await getAsync<GetTagsCountResponse>(`api/tags/count/${activeDate}`, 
+           false, {} as GetTagsCountResponse, feedController.signal);
+
+           if(outcome.isFailure) return 0;
+           else return outcome.value?.talesCounter ?? 0;
+  
+        } catch (HttpRequestException) { return 0}
+  
+  }
+  
 
 
    function abort() {
@@ -261,8 +284,8 @@ export const useHomeStore = defineStore('homeStore', () => {
     }
   }
 
-      return {recentTales, hotTales, tags, categories, countries, prolificWriters, newWriters,
-        loadhomecontents, hydratePersonals, abort, loadTag
+      return {recentTales, hotTales, tags, categories, countries, prolificWriters, newWriters, dailyPrompt,
+        loadhomecontents, hydratePersonals, abort, loadTag, getTagCount
   };
 
 });

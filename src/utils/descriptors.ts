@@ -1,6 +1,7 @@
 import type { ContentType, ActivityType, Category, AccountStatus, ContactType, Country, TaleStatus, 
 SortType, GeneralSortType, ReactionType, CommentStatus, LimitedContentType, FlagType,
-TagSortType
+TagSortType,
+PromptSortType
  } from '@/utils/enumHelper'
   
   export const ReactionTypeDescriptions: Record<ReactionType, string> = {
@@ -30,6 +31,12 @@ export const TagSortTypeDescriptions: Record<TagSortType, string> = {
   LeastRecent: 'Oldest',
   MostPopular: 'Most Popular',
   Alphabeutical: 'Alphabeutical Order'
+} as const;
+  
+export const PromptSortTypeDescriptions: Record<PromptSortType, string> = {
+  MostRecent: 'Newest',
+  LeastRecent: 'Oldest',
+  MostPopular: 'Most Popular'
 } as const;
   
   export const GeneralSortTypeDescriptions: Record<GeneralSortType, string> = {

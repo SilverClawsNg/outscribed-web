@@ -1,120 +1,69 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import type { UseCaseItem } from '../types/SupportTypes';
-import { sanitizeHtml } from '@/utils/markupHelper';
+import type { UseCaseDto } from '../types/SupportTypes';
 
-// 1. Define props and emits
 defineProps<{
-  useCase: UseCaseItem;
-  isOpen: boolean;
-}>();
+  item: UseCaseDto
+  isOpen: boolean
+  avatarUrl: string
+}>()
 
-const emit = defineEmits<{
-  (e: 'toggle', id: number): void;
-}>();
-
+defineEmits<{
+  toggle: []
+}>()
 </script>
 
 <template>
-  <article class="useCase-card">
-  <button
+  <article
+    class="use-case-card"
+    :class="{ 'is-open': isOpen }"
+  >
+    <button
       type="button"
-      class="useCase-card__header"
-      :class="{ 'useCase-card__header--active': isOpen }"
+      class="use-case-card__header"
       :aria-expanded="isOpen"
-      :aria-controls="`useCase-content-${useCase.id}`"
-      @click="emit('toggle', useCase.id)"
+      :aria-controls="`use-case-panel-${item.slug}`"
+      @click="$emit('toggle')"
     >
-      <h3 class="useCase-card__question">
-        {{ useCase.title }}
-      </h3>
-      <span class="useCase-card__indicator" aria-hidden="true"></span>
+      <span class="use-case-card__avatar">
+        <img
+          :src="avatarUrl"
+          :alt="item.title"
+          width="136"
+          height="136"
+          loading="lazy"
+        />
+      </span>
+
+      <span class="use-case-card__title-row">
+        <h3 class="use-case-card__title">{{ item.title }}</h3>
+        <span class="use-case-card__toggle" aria-hidden="true">
+          {{ isOpen ? '−' : '+' }}
+        </span>
+      </span>
     </button>
+
     <div
-      :id="`useCase-content-${useCase.id}`"
-      class="useCase-card__content"
-      :class="{ 'useCase-card__content--show': isOpen }"
+      :id="`use-case-panel-${item.slug}`"
+      class="use-case-card__panel"
     >
-      <div class="useCase-card__body rich-text rich-text--faq" v-html="sanitizeHtml(useCase.description)"></div>
+      <div class="use-case-card__step">
+        <h4>The Situation</h4>
+        <p>{{ item.situation }}</p>
+      </div>
+
+      <div class="use-case-card__step">
+        <h4>The OutScribed Approach</h4>
+        <p>{{ item.approach }}</p>
+      </div>
+
+      <div class="use-case-card__step">
+        <h4>Why It Works</h4>
+        <p>{{ item.whyItWorks }}</p>
+      </div>
     </div>
-    
   </article>
 </template>
 
-<style lang="less" scoped>
-@import "@/assets/css/rich-text.less";
-@import "@/assets/css/variables.less";
-
-.useCase-card {
-  width: 100%;
-  height: auto;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--border-color);
-   
-  &__header {
-    width: 100%;
-    max-width: @mid-width;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 0;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    gap: 1rem;
-    transition: color 0.2s ease;
-
-    &:hover {
-    
-      .useCase-card__indicator{
-        &::before {
-          opacity: 0.65;
-        }
-      }
-    }
-  }
-
-  &__question {
-     font-size: 1.1rem;
-    line-height: 1.35;
-    margin: 0;
-    color: var(--heading-text-color);
-
-  }
-
-  &__indicator {
-    font-size: 1.6rem;
-    font-weight: 400;
-    line-height: 1;
-    flex-shrink: 0;
-
-    &::before {
-      content: "+";
-      color:var(--heading-text-color);
-    }
-
-    .useCase-card__header--active & {
-      &::before {
-        content: "−";
-      }
-    }
-  }
-
-  &__content {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-height 0.4s cubic-bezier(0, 1, 0, 1), opacity 0.3s ease-in-out;
-
-    &--show {
-      max-height: 2000px; /* High boundary for smooth expansion transition */
-      opacity: 1;
-      transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out;
-    }
-  }
-
-  &__body {
-    padding-bottom: 1rem;
-  }
-}
+<style scoped lang="less">
+@import "@/assets/css/use-case.less";
 </style>
