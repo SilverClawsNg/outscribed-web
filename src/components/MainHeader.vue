@@ -264,7 +264,7 @@ function handleSearchClick() {
 
       <button
         type="button"
-        class="main-header__write-link"
+        class="btn btn--outscribe btn--outscribe-link"
         @click="handleCreateDraftClick"
         title="OutScribe a new tale"
       >
