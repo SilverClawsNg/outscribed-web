@@ -55,7 +55,7 @@ const cardBgStyle = computed(() => {
       <div class="discovery-card__actions">
         <RouterLink
           :to="`/outscribe?category=${item.category}`"
-          class="discovery-card__outscribe"
+          class="btn btn--outscribe btn--outscribe-link"
         >
           OutScribe
         </RouterLink>
@@ -73,7 +73,6 @@ const cardBgStyle = computed(() => {
     </div>
   </article>
 </template>
-
 
 <style lang="less" scoped>
 @import "@/assets/css/variables.less";

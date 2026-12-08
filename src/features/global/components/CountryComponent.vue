@@ -39,7 +39,7 @@ const props = withDefaults(defineProps<Props>(), {
       >
         <button
           type="button"
-          class="btn btn--outscribe btn--secondary"
+          class="btn btn--outscribe btn--outscribe-plain"
           title="OutScribe a new tale"
           @click="modalStore.push('CreateTale', 'Create Tale', { country: country.country })"
         >

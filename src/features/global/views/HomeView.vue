@@ -4,7 +4,6 @@ import { APIError } from '@/api/apiTypes'
 import { useHomeStore } from '../stores/HomeStore'; 
 
 // Sub-components & Stores
-import HomepageHeroTestComponent from '../components/HomepageHeroTestComponent.vue';
 import HomepageRoadMapComponent from '../components/HomepageRoadMapComponent.vue';
 import HomepageTrendingTagsComponent from '../components/HomepageTrendingTagsComponent.vue';
 import HomepageHotTalesComponent from '../components/HomepageHotTalesComponent.vue';
@@ -15,6 +14,7 @@ import HomepageCountriesComponent from '../components/HomepageCountriesComponent
 import HomepageWritersComponent from '../components/HomepageWritersComponent.vue';
 import OutScribedBanner from '@/components/OutScribedBanner.vue';
 import HomepageDailyPromptComponent from '../components/HomepageDailyPromptComponent.vue';
+import HomepageHeroComponent from '../components/HomepageHeroComponent.vue';
 
 // 1. Setup Services & State
 const homepageStore = useHomeStore();
@@ -59,7 +59,7 @@ onUnmounted(() => {
 
 <template>
 
-  <HomepageHeroTestComponent/>
+  <HomepageHeroComponent />
 
   <HomepageRoadMapComponent />
 

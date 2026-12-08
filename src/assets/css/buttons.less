@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    padding: 0 0.75rem;
+    padding: 0 0.9rem;
     font-size: 1rem;
     height: 2.5rem;
     font-weight: 600;
@@ -34,7 +34,12 @@
 
     &-white{
         border-color:@white-color;
+        color: @white-color;
     }
+
+       &-rounded{
+         border-radius: 9999px;
+      }
  
     &:hover{
         border-color: var(--surface-border-color);
@@ -79,6 +84,7 @@
   }
 
   &--outscribe{
+    border-radius: 9999px;
 
       &-gold{
          color: @white-color;
@@ -91,16 +97,11 @@
       }
 
         &-plain{
-         color: @white-color;
-         background-color:@link-color;
+         color: var(--texr-color);
+         background-color:var(--background-color);
+         border: 1.6px solid var(--border-color);
       }
 
-       &-rounded{
-         border-radius: 9999px;
-      }
-
-    
-    
     // ::before pseudo-element creating the clean circled plus sign
     &::before {
       content: "+";
@@ -110,10 +111,11 @@
       flex-direction: column;
       width: 20px;
       height: 100%;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
+      font-weight: 700;
       font-weight: inherit;
       line-height: 1;
-      //margin-top: -0.25rem;
+      margin-top: -0.25rem;
       color:inherit;
       border-radius: 50%;
       transition: transform 0.2s ease;

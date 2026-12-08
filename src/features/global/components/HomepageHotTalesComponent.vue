@@ -17,12 +17,6 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 
 <template>
 
-  <section
-    v-if="goldTale"
-    class="hot-tales"
-    aria-labelledby="hot-tales-heading"
-  >
-
     <header class="section-header section-header--max">
       <h2 id="use-cases-heading" class="section-header__title">
         Hot This Week
@@ -36,6 +30,12 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
       </RouterLink>
     </header>
    
+  <section
+    v-if="goldTale"
+    class="hot-tales"
+    aria-labelledby="hot-tales-heading"
+  >
+
     <div class="hot-podium">
       <!-- #1 GOLD: Left Lead Column -->
       <article class="hot-podium__gold">
@@ -128,7 +128,7 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 
 .hot-tales {
  max-width: calc(100% - 20px);
-  margin: 2.5rem auto 0;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;

@@ -67,7 +67,6 @@ const homepageStore = useHomeStore();
 
 .trending-feature {
   max-width: calc(100% - 20px);
-  
   margin: 2.5rem auto;
   border-radius: 6px;
   border: 1px solid #051125;
@@ -78,15 +77,14 @@ const homepageStore = useHomeStore();
     radial-gradient(circle at 18% 22%, rgba(157, 210, 255, 0.14) 0%, transparent 48%),
     linear-gradient(135deg, #033750 0%, #051125 65%, #08182e 100%);
   display: flex;
-
   
     @media @smallDevice{
-flex-direction: column;
-width: @min-width; // 1300px
+      flex-direction: column;
+      width: @min-width; // 1300px
     }
 
-      @media @largeDevice{
-width: @mid-width; // 1300px
+    @media @largeDevice{
+      width: @mid-width; // 1300px
     }
 
   // -----------------------------------------------------------

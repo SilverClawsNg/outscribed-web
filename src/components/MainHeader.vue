@@ -49,7 +49,7 @@ function handleSearchClick() {
       </router-link>
     </section>
 
-<!-- 2. Navigation Cluster (Desktop Inline Bar / Mobile Collapsible Drawer) -->
+    <!-- 2. Navigation Cluster (Desktop Inline Bar / Mobile Collapsible Drawer) -->
     <nav
       class="main-header__nav"
       :class="{ 'main-header__nav--open': isMenuOpen }"
@@ -229,7 +229,7 @@ function handleSearchClick() {
           <button
             type="button"
             @click="handleSavedDraftsClick"
-            class="main-header__studio-link"
+            class="btn btn--secondary btn--secondary-rounded btn--secondary-white"
             title="Open Write Studio & saved drafts"
           >
             <SvgIcons name="edit" :size="15" />
@@ -238,7 +238,7 @@ function handleSearchClick() {
 
           <button
             type="button"
-            class="main-header__write-link"
+            class="btn btn--outscribe btn--outscribe-link"
             @click="handleCreateDraftClick"
             title="OutScribe a new tale"
           >
@@ -371,8 +371,6 @@ function handleSearchClick() {
         opacity: 1;
         pointer-events: auto;
       }
-
-
     }
   }
 
@@ -502,75 +500,6 @@ function handleSearchClick() {
     svg {
       flex-shrink: 0;
      stroke-width: 1.5;
-    }
-  }
-
-  // Studio pill (Full on desktop, compact icon-only square/circle on mobile)
-  &__studio-link {
-    white-space: nowrap;
-    flex-shrink: 0;
-    border-radius: 999999px;
-    border: 1.6px solid @white-color;
-    height: 2.5rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    column-gap: 0.4rem;
-    padding: 0 0.9rem;
-    font-weight: 400;
-    line-height: 1;
-    color: var(--heading-text-color);
-    color:@white-color;
-    background: transparent;
-    cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease;
-
-    svg {
-      flex-shrink: 0;
-      stroke-width:1.6;
-    }
-
-  }
-
-  // OutScribe gold CTA pill
-  &__write-link {
-    white-space: nowrap;
-    flex-shrink: 0;
-    background-color: #ffaa00;
-    background-color: @link-color;
-    height: 2.5rem;
-    padding: 0 1rem;
-    border-radius: 999999px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color:@white-color;
-    column-gap: 0.25rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-
-    &::before {
-      content: "+";
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      font-weight: 700;
-      line-height: 1;
-      transform: translateY(-1px);
-      color: inherit;
-    }
-
-    @media @phone, @phablet, @tablet {
-      padding: 0 0.7rem;
-      font-size: 0.82rem;
-      column-gap: 0.2rem;
-
-      &::before {
-        font-size: 1.1rem;
-      }
     }
   }
 
