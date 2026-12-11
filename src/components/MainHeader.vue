@@ -244,7 +244,6 @@ function handleSearchClick() {
           >
             OutScribe
           </button>
-
            <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
         </section>
       </div>
