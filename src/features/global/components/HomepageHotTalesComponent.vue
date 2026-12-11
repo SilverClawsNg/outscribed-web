@@ -17,8 +17,14 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
 
 <template>
 
+<section
+  v-if="goldTale && silverTale && bronzeTale"
+  aria-labelledby="hot-tales-heading"
+>
+
+
     <header class="section-header section-header--max">
-      <h2 id="use-cases-heading" class="section-header__title">
+      <h2 id="hot-tales-heading" class="section-header__title">
         Hot This Week
       </h2>
       <div class="section-header__lines">
@@ -116,6 +122,8 @@ const bronzeTale = computed(() => homepageStore.hotTales[2] ?? null)
       </div>
     </div>
   </section>
+</section>
+
 </template>
 
 

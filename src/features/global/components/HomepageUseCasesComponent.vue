@@ -14,8 +14,7 @@ const toggleScenario = (index: number) => {
 
 <template>
 
-  <section class="use-cases-section" aria-labelledby="use-cases-heading">
-    <header class="section-header section-header--max">
+  <header class="section-header section-header--max">
       <h2 id="use-cases-heading" class="section-header__title">
         Use Cases
       </h2>
@@ -27,6 +26,9 @@ const toggleScenario = (index: number) => {
         Explore All
       </RouterLink>
     </header>
+    
+  <section class="use-cases-section" aria-labelledby="use-cases-heading">
+  
 
     <p class="use-cases-intro">
       OutScribed focuses on the use of short stories as a means of expression. Here are some practical real-world scenarios where OutScribed tales excel.
