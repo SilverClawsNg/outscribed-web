@@ -12,21 +12,34 @@ export const useTimelineStore = defineStore('timeline', () => {
 
     // State
       const timelines = ref<TimelineDto[]>([]); 
-      const baseRoute = 'api/global/timeline'; 
+      const baseRoute = ref<string>('api/global/timeline'); 
+      const filterStore = useTimelineFilterStore()
 
     // Loading and Tracking flags matching your C# states
-        const isFetchingMore = ref<boolean>(false);
-        const hasNext = ref<boolean>(false);
-        const pointer = ref<string | null>('1');
-         const anchor = ref<string | null>(null);
-        const loadMoreError = ref<APIError | null>(null)
+      const isFetchingMore = ref<boolean>(false);
+      const hasNext = ref<boolean>(false);
+      const pointer = ref<string | null>('1');
+      const anchor = ref<string | null>(null);
+      const loadMoreError = ref<APIError | null>(null)
 
         // 🔒 Keep the controller private/local to this store context
   let feedController: AbortController | null = null;
 
+  function reset() {
+    timelines.value = [];
+    pointer.value = '1';
+    hasNext.value = false;
+     anchor.value = null;
+     loadMoreError.value = null;
+     baseRoute.value = 'api/global/timeline';
+     isFetchingMore.value = false;
+  }
+
     // 1. Initial Load Path
     async function loadTimelines(apiPathWithFilters: string): Promise<{ success: boolean; error: any | null }> {
     
+      reset()
+
       try {
 
           // Spawn a fresh controller instance for this specific execution pass
@@ -49,6 +62,15 @@ export const useTimelineStore = defineStore('timeline', () => {
           hasNext.value = outcome.value.hasNext;
           pointer.value = outcome.value.pointer;
           anchor.value = outcome.value.anchor;
+
+          console.log(`outside anchor is ${anchor.value}`)
+
+           // Persist fresh anchor to local storage for private lists
+                  if (anchor.value) {
+                    console.log(`inside anchor is ${anchor.value}`)
+                    localStorage.setItem('timeline:anchor', anchor.value);
+                  }
+
         } else {
           // Clear store list if server explicitly returned nothing/null to prevent stale state bleed
           timelines.value = [];
@@ -78,8 +100,7 @@ export const useTimelineStore = defineStore('timeline', () => {
             // Spawn a fresh controller instance for this specific execution pass
         feedController = new AbortController();
 
-            const filterStore = useTimelineFilterStore()
-            const nextPageUrl = filterStore.buildApiPath('api/global/timeline', pointer.value, anchor.value)
+            const nextPageUrl = filterStore.buildApiPath(baseRoute.value, pointer.value, anchor.value)
             const outcome = await getAsync<GetTimelineResponse>(nextPageUrl, true, {} as GetTimelineResponse, feedController.signal)
     
         if (outcome.isFailure) {
@@ -127,6 +148,7 @@ export const useTimelineStore = defineStore('timeline', () => {
       feedController = null;
       console.log('[Store]: Requests successfully canceled.');
     }
+    reset()
   }
     
       return {baseRoute, timelines, isFetchingMore, loadMoreError, hasNext, pointer,loadTimelines, loadMoreTimelines, abort

@@ -3,7 +3,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { 
-  getValidCountry, getValidCategory, getValidSortType, getValidVoteType
+  getValidCountry, getValidCategory, getValidSortType, getValidReactionType
 } from '@/utils/validators'; 
 import { getStoredAnchor, type TypeLabel } from '@/utils/anchorStorage';
 
@@ -23,10 +23,11 @@ export const useTaleListFilterStore = defineStore('taleListFilter', () => {
 
 const country = ref<string | null>(null)
 const category = ref<string | null>(null)
-const votetype = ref<string | null>(null)
+const reactiontype = ref<string | null>(null)
 const isactive = ref<string | null>(null);
 
   const tag = ref<string | null>(null);
+  const prompt = ref<string | null>(null);
   const keyword = ref<string | null>(null);
   const sort = ref<string | null>(null)
 
@@ -45,12 +46,13 @@ const isactive = ref<string | null>(null);
     sort.value = '-1'
     country.value = '-1'
     category.value = '-1'
-    votetype.value = '-1'
+    reactiontype.value = '-1'
     isactive.value = ''
 
     keyword.value = '';
     username.value = '';
     tag.value = '';
+    prompt.value = '';
     pointer.value = '1';
   }
 
@@ -85,15 +87,19 @@ if(queryParameters.category){
   
 }
 
-if(queryParameters.votetype){
+if(queryParameters.reactiontype){
    // 🎯 Parse & Validate Activity
-    const validatedVote = getValidVoteType(queryParameters.votetype)
-    votetype.value = validatedVote || null
+    const validatedVote = getValidReactionType(queryParameters.reactiontype)
+    reactiontype.value = validatedVote || null
     if(!validatedVote) wasClean = false
 }
 
 if(queryParameters.tag){
    tag.value = parseValue(queryParameters.tag)
+}
+  
+if(queryParameters.prompt){
+   prompt.value = parseValue(queryParameters.prompt)
 }
   
     if(queryParameters.isactive){
@@ -126,10 +132,11 @@ function getAsDictionary(): Record<string, string> {
     username: username.value,
       country: country.value,
       category: category.value,
-      votetype: votetype.value,
+      reactiontype: reactiontype.value,
       isactive: isactive.value,
       keyword: keyword.value,
       tag: tag.value,
+      prompt: prompt.value,
       sort: sort.value,
       pointer: '1'
   }
@@ -177,8 +184,8 @@ function getAsDictionary(): Record<string, string> {
     if (category.value && category.value !== '-1') 
       urlParams.append('category', category.value);
 
-    if (votetype.value && votetype.value !== '-1') 
-      urlParams.append('votetype', votetype.value);
+    if (reactiontype.value && reactiontype.value !== '-1') 
+      urlParams.append('reactiontype', reactiontype.value);
 
      if (isactive.value && isactive.value.trim() !== '') 
       urlParams.append('isactive', isactive.value);
@@ -191,6 +198,9 @@ function getAsDictionary(): Record<string, string> {
 
     if (tag.value && tag.value.trim() !== '') 
       urlParams.append('tag', tag.value);
+
+     if (prompt.value && prompt.value.trim() !== '') 
+      urlParams.append('prompt', prompt.value);
 
     const currentPointer = overridePointer ? String(overridePointer) : String(pointer.value);
       urlParams.append('pointer', currentPointer);
@@ -216,7 +226,7 @@ function getAsDictionary(): Record<string, string> {
   }
 
   return {
-    sort, country, category, votetype, username, tag, isactive, keyword, pointer, activeType, activeTypeLabel,
+    sort, country, category, reactiontype, username, tag, prompt, isactive, keyword, pointer, activeType, activeTypeLabel,
     reset, rehydrate, getAsDictionary, buildApiPath, setActiveType
   };
 });

@@ -19,34 +19,34 @@ async function handleActionClick() {
   }
 }
 </script>
-
 <template>
   <Transition name="slide">
     <div 
       v-if="alert.show" 
-      class="alert-container" 
-      :class="`alert-type-${alert.type.toLowerCase()}`"
+      class="alert" 
+      :class="`alert--${alert.type.toLowerCase()}`"
       role="status" 
       aria-live="polite"
     >
-      <div class="alert-wrapper">
-        <p class="alert-icon">
-          <span v-if="alert.type === 'Success'">✔️</span>
-          <span v-else-if="alert.type === 'Warning'">⚠️</span>
-          <span v-else-if="alert.type === 'Danger'">⛔</span>
-          <span v-else-if="alert.type === 'Info'">ℹ️</span>
-        </p>
+      <div class="alert__wrapper">
+        <div class="alert__icon-container">
+          <span v-if="alert.type === 'Success'" class="alert__icon">✔️</span>
+          <span v-else-if="alert.type === 'Warning'" class="alert__icon">⚠️</span>
+          <span v-else-if="alert.type === 'Danger'" class="alert__icon">⛔</span>
+          <span v-else-if="alert.type === 'Info'" class="alert__icon">ℹ️</span>
+        </div>
 
-        <div class="alert-content">
-          <p class="alert-text">
+        <div class="alert__body">
+          <p class="alert__text">
             {{ alert.message }}
           </p>
 
-          <div v-if="alert.type === 'Loading'" class="loader"></div>
+          <div v-if="alert.type === 'Loading'" class="alert__loader"></div>
 
           <button 
             v-if="alert.onActionClick" 
-            class="btn primary" 
+            type="button"
+            class="btn btn--primary alert__action-btn" 
             :disabled="isExecutingAction"
             @click="handleActionClick"
           >
@@ -54,31 +54,140 @@ async function handleActionClick() {
           </button>
         </div>
 
-        <button 
-          v-if="alert.type !== 'Loading'" 
-          class="alert-close" 
-          aria-label="Dismiss alert"
-          @click="alert.close"
-        >×</button>
+        <div v-if="alert.type !== 'Loading'" class="alert__close-container">
+          <button 
+            type="button"
+            class="alert__close-btn" 
+            aria-label="Dismiss alert"
+            @click="alert.close"
+          >
+            ×
+          </button>
+        </div>
       </div>
     </div>
   </Transition>
 </template>
 
-<style scoped>
-/* Scoped layout animations mimicking your Blazor classes */
+<style scoped lang="less">
+@import "@/assets/css/variables.less";
+
+.alert {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  
+  /* Enforce width bounds: capped at @min-width, guaranteed at least 20px shorter than viewport */
+  width: min(@min-width, calc(100% - 20px));
+  max-width: calc(100% - 20px);
+  box-sizing: border-box;
+
+  &__wrapper {
+    width: 100%;
+    height: auto;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    box-shadow: var(--box-shadow);
+    box-sizing: border-box;
+  }
+
+  &__icon-container {
+    width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__icon {
+    border: none;
+    font-size: 1.1rem;
+  }
+
+  &__body {
+    flex-grow: 1;
+    padding: 0 0.5rem;
+    text-align: center;
+  }
+
+  &__text {
+    font-size: 1rem;
+    line-height: 1.2rem;
+    margin: 0;
+  }
+
+  &__action-btn {
+    margin-top: 0.35rem;
+  }
+
+  &__close-container {
+    width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  &__close-btn {
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    border: 1px solid transparent;
+
+    &:hover {
+      background-color: @white-color;
+      color: @link-color;
+    }
+  }
+
+  /* Variant Modifiers */
+  &--success {
+    background-color: @success-background-color;
+    color: @success-text-color;
+    border-color: @success-border-color;
+  }
+
+  &--warning {
+     background-color: @warning-background-color;
+    color: @warning-text-color;
+    border-color: @warning-border-color;
+  }
+
+  &--danger {
+     background-color: @danger-background-color;
+    color: @danger-text-color;
+    border-color: @danger-border-color;
+  }
+
+  &--info {
+    /* Style hooks for info */
+  }
+
+  &--loading {
+    /* Style hooks for loading state */
+  }
+}
+
+/* Slide Transition Animations */
 .slide-enter-active,
 .slide-leave-active {
   transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
 }
 
-.slide-enter-from {
-  transform: translateY(-100%);
-  opacity: 0;
-}
-
+.slide-enter-from,
 .slide-leave-to {
-  transform: translateY(-100%);
+  transform: translate(-50%, -100%);
   opacity: 0;
-}
-</style>
+}</style>

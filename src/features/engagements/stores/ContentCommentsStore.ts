@@ -1,250 +1,242 @@
+import {ref, computed } from 'vue';
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import { useContentCommentsFilterStore } from './ContentCommentsFilterStore.ts'
 import { APIError } from '@/api/apiTypes.ts'
 import { getAsync } from '@/api/apiGetServices'
 import {postAsync } from '@/api/apiPostServices'
-import type{CommentListDto, GetContentCommentsResponse, GetCommentThreadResponse, 
-    GetEngagementIdsResponse, LoadingCommentsResponse, 
-    LoadingCommentThreadResponse, SourceContentDto} from '../types/EngagementTypes.ts';
+import type{ActiveContentContext, CommentListDto, GetContentCommentsResponse, 
+    GetEngagementIdsResponse, LoadingCommentsResponse} from '../types/EngagementTypes.ts';
 import {initializeCommentListEngagement} from '../types/EngagementTypes.ts';
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore.ts';
 import { useLoginHint } from '@/utils/authHelper'
 
 export const useContentCommentsStore = defineStore('contentComments', () => {
 
-  const authStore = useAuthStore();
-  const commentFilterStore = useContentCommentsFilterStore();
-const isLoggedIn = useLoginHint()
+  const isLoggedIn = useLoginHint()
 
   let feedController: AbortController | null = null;
   let hydrateController: AbortController | null = null;
 
-  // --- Core Actions ---
+ // State
+  const activeContent = ref<ActiveContentContext | null>(null);
+  const activeComment = ref<CommentListDto | null>(null);
+  const activeCommentToReply = ref<CommentListDto | null>(null);
+  const commentsMap = ref<Map<string, CommentListDto>>(new Map());
 
-  /**
-   * 1. LoadComments (Initial setup for a Tale or Insight comment list)
-   */
+// --- GETTERS & HELPERS ---
 
-  async function loadComments(apiPathWithFilters: string) : Promise<LoadingCommentsResponse>{
-  
-      // 2. Initialize the default response layout envelope right at the entrance gate
-        const response: LoadingCommentsResponse = {
-          success: false,
-          comments: [],
-          hasNext: false,
-          pointer: null,
-          anchor: null,
-          error: null
-        };
-        
+/* ==========================================================================
+   ULID-SORTED COMMENT GETTERS (CONTENT COMMENTS STORE)
+   ========================================================================== */
+
+/** 🎯 Unpinned top-level comments sorted by ULID (newest first) */
+const topLevelComments = computed(() => {
+  if (!activeContent.value) return [];
+
+  const pinnedId = activeContent.value.pinnedComment?.commentId;
+
+  return Array.from(commentsMap.value.values())
+    .filter(
+      (c) =>
+        c.contentId === activeContent.value?.id &&
+        c.parentId === null &&
+        c.commentId !== pinnedId
+    )
+    .sort((a, b) => b.commentId.localeCompare(a.commentId));
+});
+
+/** 🎯 Direct child replies sorted by ULID (newest first, excluding pinned reply) */
+function getRepliesForComment(parentId: string): CommentListDto[] {
+  const parentComment = commentsMap.value.get(parentId);
+  const pinnedReplyId = parentComment?.pinnedReply?.commentId;
+
+  return Array.from(commentsMap.value.values())
+    .filter(
+      (c) =>
+        c.parentId === parentId &&
+        c.commentId !== pinnedReplyId
+    )
+    .sort((a, b) => b.commentId.localeCompare(a.commentId));
+}
+  /** 🎯 Child replies derived dynamically for activeComment */
+  const activeCommentReplies = computed(() => {
+    if (!activeComment.value) return [];
+    return Array.from(commentsMap.value.values()).filter(
+      (c) => c.parentId === activeComment.value?.commentId
+    );
+  });
+
+  /** Helper to compute top-to-bottom lineage for ANY comment ID */
+  function getAncestorsForComment(commentId: string): CommentListDto[] {
+    const ancestors: CommentListDto[] = [];
+    let current = commentsMap.value.get(commentId);
+
+    while (current && current.parentId) {
+      const parent = commentsMap.value.get(current.parentId);
+      if (parent) {
+        ancestors.unshift(parent);
+        current = parent;
+      } else {
+        break;
+      }
+    }
+    return ancestors;
+  }
+
+  // --- ACTIONS ---
+
+  function setActiveContent(content: ActiveContentContext) {
+    if (activeContent.value?.id !== content.id) {
+      activeContent.value = content;
+      activeComment.value = null;
+      commentsMap.value.clear();
+    }
+  }
+
+  function setActiveComment(comment: CommentListDto | null) {
+    activeComment.value = comment;
+  }
+
+  function setActiveCommentToReply(comment: CommentListDto | null) {
+    activeCommentToReply.value = comment;
+  }
+// --- FETCH / LOAD COMMENTS ACTION ---
+
+  /** Load Top-Level Comments for activeContent */
+  async function loadComments(
+    apiPathWithFilters: string, 
+    isLoadMore = false
+  ): Promise<LoadingCommentsResponse> {
+    const target = activeContent.value;
+    const response: LoadingCommentsResponse = {
+      success: false,
+      comments: [],
+      hasNext: false,
+      pointer: null,
+      anchor: null,
+      error: null
+    };
+
+    if (!target) {
+      response.error = new APIError(400, 'Context Missing', 'No active content set.');
+      return response;
+    }
+
     try {
-
+      if (feedController) feedController.abort();
       feedController = new AbortController();
 
-      const outcome = await getAsync<GetContentCommentsResponse>(apiPathWithFilters, false, {} as GetContentCommentsResponse, 
-        feedController.signal);
-
-     if (outcome.isFailure) {
-      response.error = outcome.error || null
-        return response;
-      }
-       
-      if (outcome.value && outcome.value.comments) {
-        response.hasNext = outcome.value.hasNext;
-        response.pointer = outcome.value.pointer;
-        response.anchor = outcome.value.anchor;
-
-        // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
-      response.comments = outcome.value.comments.map((item: any) => initializeCommentListEngagement(item));
-
-      console.log('--- Vue State Snapshot inside loading contents store ---', JSON.parse(JSON.stringify(response.comments)));
-
-      } 
-      response.success = true
-    // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
-    return response;
-
-    } catch (err: any) {
-    // Fail-safe catch-all wrapper
-    response.error = err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.', 'Client.Exception')
-    return response;
-  }
-  }
-  /**
-   * 2. LoadMoreComments (Infinite scroll continuation pipeline)
-   */
-  async function loadMoreComments(apiPathWithFilters: string) : Promise<LoadingCommentsResponse> {
-
-      // 2. Initialize the default response layout envelope right at the entrance gate
-        const response: LoadingCommentsResponse = {
-          success: false,
-          comments: [],
-          hasNext: false,
-          pointer: null,
-          anchor: null,
-          error: null
-        };
-        
-    try {
-
-  // Spawn a fresh controller instance for this specific execution pass
-        feedController = new AbortController();
-               
-        const outcome = await getAsync<GetContentCommentsResponse>(apiPathWithFilters, false, {} as GetContentCommentsResponse,
-            feedController.signal
-        )
-
-          if (outcome.isFailure) {
-      response.error = outcome.error || null
-        return response;
-      }
-
-        
-    // Consideration 2: Reconcile updates if data was retrieved
-        if (outcome.value && outcome.value.comments) {
-          // Reconcile updates against incoming block (handles slower message brokers)
-          
-          // Commit clean data to store state
-          response.hasNext = outcome.value.hasNext;
-          response.pointer = outcome.value.pointer;
-
-            // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
-      response.comments = outcome.value.comments.map((item: any) => initializeCommentListEngagement(item));
-
-
-        } else{ // stop infinite scrolling by setting has next to false
-           response.hasNext = false
-           response.pointer ='-1'
-        }
-
-         response.success = true
-    // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
-    return response;
-
-    } catch (err: any) {
-    // Fail-safe catch-all wrapper
-    response.error = err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.', 'Client.Exception')
-    return response;
-  } 
-  }
-
-  /**
-   * 3. LoadThread (Used when clicking external notification paths outside content page context)
-   */
-  async function loadThread(apiPath: string): Promise<LoadingCommentThreadResponse> {
-
-   
-      // 2. Initialize the default response layout envelope right at the entrance gate
-        const response: LoadingCommentThreadResponse = {
-          success: false,
-          ancestors: [],
-          source: null,
-          focus: null,
-          error: null
-        };
-        
-
-    try {
-
-         // Spawn a fresh controller instance for this specific execution pass
-        feedController = new AbortController();
-
-     const outcome = await getAsync<GetCommentThreadResponse>(apiPath, true, {} as GetCommentThreadResponse,
-            feedController.signal
-        )
-        
-          if (outcome.isFailure) {
-      response.error = outcome.error || null
-        return response;
-      }
-
-        // Consideration 2: Reconcile updates if data was retrieved
-        if (outcome.value) {
-    
-          // Commit clean data to store state
-          //activeThread.value = outcome.value;
-
-          
-        // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
-      response.ancestors = outcome.value.ancestors.map((item: any) => initializeCommentListEngagement(item));
-      response.focus = initializeCommentListEngagement(outcome.value.focus)
-      response.source = outcome.value.source
-
-        // 🎯 Execute the layout assembly loop completely on the client side
-            buildAncestorChains(response.source, response.focus, response.ancestors);
-
-                //const batchToHydrate = [activeThread.value.focus, ...activeThread.value.ancestors];
-
-                //await hydratePersonals(batchToHydrate);
-
-                response.success = true
-
-        // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
-        return response;
-
-    } 
-    
-      
-    // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
-    response.error = new APIError(
-        404,
-        '404: Not Fount!',
-        'We could not find any thread with the provided id.'
+      const outcome = await getAsync<GetContentCommentsResponse>(
+        apiPathWithFilters,
+        false,
+        {} as GetContentCommentsResponse,
+        feedController.signal
       );
-    return response;
 
+      if (outcome.isFailure || !outcome.value) {
+        response.error = outcome.error || new APIError(500, 'Error', 'Failed to retrieve comments');
+        return response;
+      }
 
-    }catch (err: any) {
-    // Fail-safe catch-all wrapper
-    response.error = err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.', 'Client.Exception')
-    return response;
-  }
-  
-  }
+      // Map incoming batch and add to centralized store map
+      const fetchedComments = outcome.value.comments.map((raw) => {
+        const comment = initializeCommentListEngagement(raw);
+        commentsMap.value.set(comment.commentId, comment);
+        return comment;
+      });
 
-  /**
- * Walks down a flat list of ancestors chronologically from the root 
- * down to the focus comment, building individual ancestry arrays for each node.
- */
-function buildAncestorChains(source: SourceContentDto, focus: CommentListDto, ancestors: CommentListDto[]) {
-    
-  if (ancestors.length === 0) {
-   // If there are zero ancestors, the focus comment is the root
-      focus.ancestors = [];
-      focus.title = source.title;
-    return;
-  }
+      // Update Cursor & Timestamp Metadata on Active Content
+      target.hasNext = outcome.value.hasNext;
+      target.pointer = outcome.value.pointer;
+      target.anchor = outcome.value.anchor;
 
-  const sourceTitle = source.title;
-  const flatAncestors = ancestors;
+      // Return full updated slice to caller
+      response.success = true;
+      response.comments = topLevelComments.value;
+      response.hasNext = target.hasNext;
+      response.pointer = target.pointer;
+      response.anchor = target.anchor;
+      return response;
 
-  // Step 1: Find the absolute root ancestor (where parentId is null or empty)
-  let current = flatAncestors.find(c => !c.parentId);
-
-  if (!current) return;
-
-  const runningChain: CommentListDto[] = [];
-
-  // Step 2: Walk sequentially down the parent -> child tree links
-  while (current) {
-    // Assign a shallow clone array of the ancestry history up to this point
-    current.ancestors = [...runningChain];
-    current.title = sourceTitle;
-
-    // Push the current node into the timeline history list for the next iteration
-    runningChain.push(current);
-
-    // Find the immediate child whose parentId points to this current comment's ID
-    const nextChildId: string = current.commentId;
-    current = flatAncestors.find(c => c.parentId === nextChildId);
+    } catch (err: any) {
+      response.error = err?.error || new APIError(500, 'Internal Client Error', err.message);
+      return response;
+    }
   }
 
-  // Step 3: Assign the complete history lineage path straight onto the Focus target
-  focus.ancestors = [...runningChain];
-  focus.title = sourceTitle;
-}
+  /** Load Direct Replies for activeComment */
+  async function loadReplies(
+    apiPathWithFilters: string, 
+    isLoadMore = false
+  ): Promise<LoadingCommentsResponse> {
+    const target = activeComment.value;
+    const response: LoadingCommentsResponse = {
+      success: false,
+      comments: [],
+      hasNext: false,
+      pointer: null,
+      anchor: null,
+      error: null
+    };
 
+        console.log(`CommentId inside loadReplies is ${activeComment.value?.commentId}`)
+
+
+    if (!target) {
+      response.error = new APIError(400, 'Context Missing', 'No active parent comment set.');
+      return response;
+    }
+
+
+    try {
+      if (feedController) feedController.abort();
+      feedController = new AbortController();
+
+      const outcome = await getAsync<GetContentCommentsResponse>(
+        apiPathWithFilters,
+        false,
+        {} as GetContentCommentsResponse,
+        feedController.signal
+      );
+
+      if (outcome.isFailure || !outcome.value) {
+        response.error = outcome.error || new APIError(500, 'Error', 'Failed to retrieve replies');
+        return response;
+      }
+
+      // Map incoming batch and populate map
+      outcome.value.comments.forEach((raw) => {
+        const reply = initializeCommentListEngagement(raw);
+        commentsMap.value.set(reply.commentId, reply);
+      });
+
+      // Update Cursor & Timestamp Metadata on Parent Comment
+      target.hasNext = outcome.value.hasNext;
+      target.pointer = outcome.value.pointer;
+      target.anchor = outcome.value.anchor;
+
+      response.success = true;
+      response.comments = activeCommentReplies.value;
+      response.hasNext = target.hasNext;
+      response.pointer = target.pointer;
+      response.anchor = target.anchor;
+      return response;
+
+    } catch (err: any) {
+      response.error = err?.error || new APIError(500, 'Internal Client Error', err.message);
+      return response;
+    }
+  }
+
+  /** Add newly created comment/reply locally */
+  function addCreatedComment(newComment: CommentListDto, isReply = false) {
+    commentsMap.value.set(newComment.commentId, newComment);
+
+    if (!isReply && activeContent.value) {
+      activeContent.value.pinnedComment = newComment;
+    } else if (isReply && activeComment.value) {
+      activeComment.value.pinnedReply = newComment;
+      activeComment.value.hasReplied = true;
+    }
+  }
   /**
    * 4. HydratePersonals (The "Private Truth" authentication state loop with backoff resilience)
    */
@@ -285,9 +277,9 @@ function buildAncestorChains(source: SourceContentDto, focus: CommentListDto, an
             comment.engagement.isFavorite = favSet.has(comment.commentId);
             comment.engagement.hasFlagged = flagSet.has(comment.commentId);
             
-            if (upSet.has(comment.commentId)) comment.engagement.myVote = 'Upvote';
-            else if (downSet.has(comment.commentId)) comment.engagement.myVote = 'Downvote';
-            else comment.engagement.myVote = 'None';
+            if (upSet.has(comment.commentId)) comment.engagement.myReaction = 'Upvote';
+            else if (downSet.has(comment.commentId)) comment.engagement.myReaction = 'Downvote';
+            else comment.engagement.myReaction = 'None';
 }
 
           });
@@ -360,12 +352,21 @@ function buildAncestorChains(source: SourceContentDto, focus: CommentListDto, an
   }
 
   return {
-   
+   activeContent,
+    activeComment,
+    commentsMap,
+    topLevelComments,
+    activeCommentToReply,
+    setActiveCommentToReply,
+    setActiveContent,
+    setActiveComment,
+    addCreatedComment,
+    getRepliesForComment,
+    getAncestorsForComment,
     hydratePersonals,
     loadComments,
-    loadMoreComments,
-    loadThread,
-       abort
+    loadReplies,
+    abort
 
   };
 });

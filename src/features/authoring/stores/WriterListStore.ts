@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { getAsync } from '@/api/apiGetServices'
 import {postAsync } from '@/api/apiPostServices'
 import {type GetFavoriteIdsResponse } from '@/features/engagements/types/EngagementTypes.ts'
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore.ts';
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore';
 import { APIError } from '@/api/apiTypes.ts'
 import { useWriterListFilterStore } from './WriterListFilterStore.ts'
 
@@ -16,7 +16,7 @@ class HashSetOrSet extends Set<string> {}
 
 export const useWriterListStore = defineStore('writerList', () => {
   
-  const authStore = useAuthStore();
+  const authStore = useAuthenticationStore();
   const filterStore = useWriterListFilterStore()
   const isLoggedIn = useLoginHint()
 
@@ -42,14 +42,6 @@ export const useWriterListStore = defineStore('writerList', () => {
   // 1. Initial Load Path
  // Inside useWriterStore
 
- 
-  // Sets the target writer before a modal opens
-  function setBaseRoute(apiUrl: any) {
-    // We clone it using spread operator so the user doesn't alter 
-    // the background list until they actually hit 'Save'
-    baseRoute.value = apiUrl;
-  }
-
 // 1. Initial Load Path
 async function loadWriters(apiPathWithFilters: string): Promise<{ success: boolean; error: APIError | null }> {
 
@@ -61,7 +53,7 @@ async function loadWriters(apiPathWithFilters: string): Promise<{ success: boole
         feedController = new AbortController();
 
     // Note: Assuming getAsync is part of your API client layer
-    const outcome = await getAsync<GetWriterListResponse>(apiPathWithFilters, true, {} as GetWriterListResponse,
+    const outcome = await getAsync<GetWriterListResponse>(apiPathWithFilters, false, {} as GetWriterListResponse,
       feedController.signal
     );
 
@@ -129,9 +121,8 @@ async function loadMoreWriters() {
   await executeLoadMoreWriters();
 
   // 2. Clear out the new batch references immediately after the scroll render cycle
-  if (isLoggedIn.value) {
-    await hydratePersonals(); 
-  }
+      await hydratePersonals(); 
+
 }
 
   // 2. Infinite Scroll Path (LoadMore)
@@ -148,7 +139,7 @@ async function loadMoreWriters() {
 
         const nextPageUrl = filterStore.buildApiPath(baseRoute.value, pointer.value, anchor.value)
 
-        const outcome = await getAsync<GetWriterListResponse>(nextPageUrl, true, {} as GetWriterListResponse,
+        const outcome = await getAsync<GetWriterListResponse>(nextPageUrl, false, {} as GetWriterListResponse,
           feedController.signal
         )
 
@@ -226,6 +217,9 @@ async function loadMoreWriters() {
     pointer.value = '1';
     hasNext.value = false;
      anchor.value = null;
+     loadMoreError.value = null;
+     baseRoute.value = 'api/writers';
+     isFetchingMore.value = false;
   }
 
   
@@ -335,11 +329,13 @@ async function loadMoreWriters() {
       hydrateController = null;
       console.log('[Store]: Requests successfully canceled.');
     }
+
+    reset()
   }
 
   return {
     writers, isFetchingMore, loadMoreError,hasNext, pointer, baseRoute,
-    hydratePersonals, activateEngagementButtons, setBaseRoute, loadWriters, loadMoreWriters, reset, abort
+    hydratePersonals, activateEngagementButtons, loadWriters, loadMoreWriters, abort
   };
 
 });

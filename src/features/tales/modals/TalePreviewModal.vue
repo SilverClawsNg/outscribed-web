@@ -1,32 +1,27 @@
 <script setup lang="ts">
 import { ref, onBeforeMount} from 'vue';
 import { useModalStore } from '@/stores/modalStore';
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore';
-import { type TaleDraftListDto } from '../types/TalesTypes';
-import { toRelativeTime, toShortDate } from '@/utils/dateExtensions'
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore';
+import { toShortDate } from '@/utils/dateExtensions'
 import { calculateReadingTime } from '@/utils/readingTimeHelper';
 import { CategoryDescriptions, CountryDescriptions } from '@/utils/descriptors'
 import { mediaHelper } from '@/utils/mediaHelper'
-import { formatAddendum, formatCounts } from '@/utils/stringHelpers'
+import { formatAddendum } from '@/utils/stringHelpers'
 import { useTaleDraftStore } from '../stores/TaleDraftStore'
-import SvgIcons from '@/components/SvgIcons.vue'
+import PageStatusMessage from '@/components/PageStatusMessage.vue'
 
 // 2. State & Store Injections
 const modalStore = useModalStore();
-const authStore = useAuthStore();
+const authStore = useAuthenticationStore();
 const showExternalLink = ref<boolean>(false);
 const taleStore = useTaleDraftStore()
-
-const unavailable = ref<boolean>(false);
 
 // --- SET GUARD FOR NULL DETAILS/ INITIALIZE FORM DATA ---
 onBeforeMount(() => {
 
   if (!taleStore.activeTale) {
     // 1. Lock down the form immediately to block accidental click updates
-    
-   unavailable.value = true
-    
+   
     return // 🛑 Stop initialization; do not attempt to read properties of null
   }
 
@@ -36,184 +31,227 @@ onBeforeMount(() => {
 
 <template>
 
-  <template v-if="unavailable">
+  <template v-if="!taleStore.activeTale">
+
     <PageStatusMessage 
-      title="204: Content Unavailable!" 
-      message="Unable to load current tale details. Refresh page and try again">
-    </PageStatusMessage>
+      title="Tale Is Unavailable!" 
+      message="We were unable to load current tale details. Refresh page and try again"
+      icon="inbox"
+      :is-bordered="true" />
+
   </template>
 
     <template v-else>
   
-  <article class="content-details">
-    
-    <section class="content-details__header-container">
-      <div class="content-details__header">
-        <h1 class="content-details__title">{{ taleStore.activeTale!.title }}</h1>
+  <article class="content-details preview">
 
-        <div class="content-details__metadata-writer">
-          By 
-          <button 
-            class="at" 
+    
+    <!-- Header Section -->
+    <header class="content-details__header-container">
+
+      <div class="content-details__header">
+        
+        <div class="content-details__top-meta">
+
+          <div class="content-details__top-meta-left">
+
+         <button 
+          type="button"
+            class="content-details__writer-link at" 
             @click="modalStore.push('Profile', 'Profile', authStore.userId)"
           >
             {{ authStore.username }}
           </button>
+          <span class="divider divider--circle"></span>
+           <time>{{ toShortDate(taleStore.activeTale.createdAt) }}</time>
+    
+          </div>
+
         </div>
 
-        <section class="content-details__metadata">
-          <div class="content-details__metadata-date">
-            <SvgIcons name='clock' /> {{ toShortDate(taleStore.activeTale!.createdAt) }}
-          </div>
+        <h1 class="content-details__title">{{ taleStore.activeTale.title }}</h1>
 
-          <div class="content-details__metadata-category">
-           <SvgIcons name='tag' /> 
+        <div class="content-details__meta-bottom">
+        
             <router-link 
-              class="content-details__category" 
-              :to="`/tales?category=${taleStore.activeTale!.category}`"
+               class="content-details__meta-link"
+              :to="`/tales?category=${taleStore.activeTale.category}`"
             >
-             {{ CategoryDescriptions[taleStore.activeTale!.category] }}
+             {{ CategoryDescriptions[taleStore.activeTale.category] }}
             </router-link>
-          </div>
 
-          <template  v-if="taleStore.activeTale!.country">
-
-          <div class="content-details__metadata-country">
-             <SvgIcons name='globe' />
-            <router-link 
-              class="content-details__country" 
-              :to="`/tales?country=${taleStore.activeTale!.country}`"
+              <router-link 
+               class="content-details__meta-link"
+              :to="`/tales?country=${taleStore.activeTale.country}`"
             >
-              {{ CountryDescriptions[taleStore.activeTale!.country] }}            
+              {{ CountryDescriptions[taleStore.activeTale.country] }}            
             </router-link>
-          </div>
-          </template>
+        
+        </div>
 
-        </section>
-
-          <template v-if="taleStore.activeTale!.summary">
-              <section class="content-details__summary">
+          <template v-if="taleStore.activeTale.summary">
+              <p class="content-details__summary">
           
-           {{ taleStore.activeTale!.summary }}
-        </section>
+           {{ taleStore.activeTale.summary }}
+              </p>
               
             </template>
-             <template v-else >
-                  <section class="content-details__summary">
-                          <p class="no-content">Summary goes here!</p>
-        
-        </section>
-            </template>
-      
+          
+          <template v-else>
+
+             <PageStatusMessage
+                title="No Summary Added!"
+                message="Add a concise but descriptive summary of the tale."
+                icon="inbox"
+                :is-bordered="true"
+                />
+
+          </template>
+
       </div>
-    </section>  
+    </header>
 
-    <section class="content-details__main-container">
+    <div class="content-details__main">
      
-     <template v-if="taleStore.activeTale!.photo">
- <figure class="content-details__image">
-        <img :src="mediaHelper.getUrl(taleStore.activeTale!.photo, 'tales', 'full')" :alt="taleStore.activeTale!.photoCaption ?? 'photo caption goes here'" />
-        <figcaption class="content-details__image-caption">
-          {{ taleStore.activeTale!.photoCaption }}
-        </figcaption>
-      </figure>
+     <template v-if="taleStore.activeTale.photo">
+        <figure class="content-details__media">
+          <img 
+          :src="mediaHelper.getUrl(taleStore.activeTale.photo, 'tales', 'full')" 
+          :alt="taleStore.activeTale.photoCaption ?? 'photo caption goes here'"
+          class="content-details__image" />
+          <figcaption class="content-details__caption">
+            {{ taleStore.activeTale.photoCaption }}
+          </figcaption>
+        </figure>
+     </template>
+      <template v-else>
+
+             <PageStatusMessage
+                title="No Image Added!"
+                message="Add an image as a pictorial summary of the tale. Images are optional"
+                icon="inbox"
+                :is-bordered="true"
+                />
+                
+          </template>
+
+       <template v-if="taleStore.activeTale.detail">
+          <p class="content-details__reading-time">
+                    — {{ calculateReadingTime(taleStore.activeTale.detail) }} Minutes Read
+          </p>
+
+        <div class="rich-text" v-html="taleStore.activeTale.detail"></div>
         </template>
+
          <template v-else>
-            <p class="no-content">Your central image goes here!</p>
-
-        </template>
-
-       <template v-if="taleStore.activeTale!.detail">
- <section class="content-details__reading-time">
-          — {{ calculateReadingTime(taleStore.activeTale!.detail) }} Minutes Read
-        </section>
-
-        <section class="shared__rich-text" v-html="taleStore.activeTale!.detail"></section>
-        </template>
-         <template v-else>
-             <section class="content-details__reading-time">
+             <p class="content-details__reading-time">
           — 0 Minutes Read
-        </section>
+             </p>
 
-        <section class="content-details__text">
-                  <p class="no-content">Detail goes here!</p>
-
-        </section>
+         <PageStatusMessage
+                title="No Details Added!"
+                message="Add the details of the tale."
+                icon="inbox"
+                :is-bordered="true"
+                />
         </template>
     
-       <template v-if="taleStore.activeTale!.addendum && taleStore.activeTale!.addendumDate">
- <section class="content-details__addendum">
-        <h4>Addendum - Last Updated {{ toShortDate(taleStore.activeTale!.addendumDate) }}</h4>
-        <ol>
-          <li v-for="(addendum, index) in formatAddendum(taleStore.activeTale!.addendum)" :key="index">
-            {{ addendum }}
-          </li>
-        </ol>
-      </section>
+       <template v-if="taleStore.activeTale.addendum && taleStore.activeTale.addendumDate">
+          <div class="content-details__addendum">
+            <h4 class="content-details__section-title">Addendum - Last Updated {{ toShortDate(taleStore.activeTale.addendumDate) }}</h4>
+            <ol class="content-details__addendum-list">
+              <li v-for="(entry, index) in formatAddendum(taleStore.activeTale.addendum)" :key="index">
+                {{ entry }}
+              </li>
+            </ol>
+          </div>
         </template>
 
-       <template v-if="taleStore.activeTale!.realityCheckTitle">
-   <section class="content-details__realitycheck">
-       
-        <h2 class="content-details__realitycheck-source">
-         / reality check / {{ taleStore.activeTale!.realityCheckSource }}
-        </h2>
-  <h3 class="content-details__realitycheck-title">
-          {{ taleStore.activeTale!.realityCheckTitle }}
+       <template v-if="taleStore.activeTale.realityCheckTitle">
+        <div class="content-details__realitycheck">
+            <h2 class="content-details__realitycheck-heading">Reality Check
+                <span>✓</span>
+              </h2>
+
+          <h3 class="content-details__realitycheck-title">
+           {{ taleStore.activeTale.realityCheckTitle }}
         </h3>
-        <div class="content-details__realitycheck-summary">
-          {{ taleStore.activeTale!.realityCheckSummary }}
-          <button @click="showExternalLink = !showExternalLink">...Continue Reading</button>
-          
-          <div v-if="showExternalLink" class="shared__popover">
-            <div class="shared__popover-arrow"></div>
-            <p class="shared__popover-text">You would be redirected to {{ taleStore.activeTale!.realityCheckUrl }}</p>
-            <div class="shared__popover-actions">
+    
+         <div class="content-details__realitycheck-body">
+            <p>
+            <span class="content-details__realitycheck-source">{{ taleStore.activeTale.realityCheckSource }}</span> -
+            {{ taleStore.activeTale.realityCheckSummary }}
+          </p>
+
+            <div class="content-details__realitycheck-actions">
+            <button type="button" class="btn btn--secondary"  @click="showExternalLink = !showExternalLink">
+              Visit Source
+            </button>
+          </div>
+         
+          <div v-if="showExternalLink" class="popdown">
+            <div class="popdown__arrow"></div>
+            <p class="popdown__text">You will be redirected to {{ taleStore.activeTale.realityCheckUrl }}</p>
+            <div class="popdown__actions">
               <a 
-                :href="taleStore.activeTale!.realityCheckUrl ?? '#'" 
+                :href="taleStore.activeTale.realityCheckUrl ?? '#'"
                 target="_blank" 
-                class="content-details__realitycheck-action"
-                @click="showExternalLink = false">
+                rel="noopener noreferrer" 
+                class="btn btn--primary" 
+                @click="showExternalLink = false"
+              >
                 Yes
               </a>
-              <button class="btn-cancel" @click="showExternalLink = false">No</button>
+              <button 
+                type="button" 
+                class="btn btn--secondary" 
+                @click="showExternalLink = false"
+              >
+                No
+              </button>
             </div>
           </div>
+
         </div>
-      </section>
+      </div>
         </template>
-         <template v-else>
-     <section class="content-details__realitycheck">
-       
-      <p class="no-content">Your reality check goes here!</p>
+        <template v-else>
+           <PageStatusMessage
+                title="No Reality Check Added!"
+                message="Add a reality check to anchor your tale to facts."
+                icon="inbox"
+                :is-bordered="true"
+                />
+        </template>
 
-      </section>
-        </template>
-   
+       <template  v-if="taleStore.activeTale.tags && taleStore.activeTale.tags.length > 0">
 
-       <template  v-if="taleStore.activeTale!.tags && taleStore.activeTale!.tags.length > 0">
-  <section class="content-details__tags">
-        <h4>Tagged In: </h4><span class="divider line"></span>
-        <span v-for="tag in taleStore.activeTale!.tags" :key="tag.tagId">
-          #<router-link :to="`/tales/browse?tag=${tag.tagId}`">{{ tag.name }}</router-link>
-        </span>
-      </section>
-        </template>
-         <template v-else>
-              <section class="content-details__tags">
-                       <p class="no-content">Your tags goes here!</p>
+                    <h4 class="content-details__section-title">Tagged In</h4>
 
-      </section>
+        <div class="content-details__tags">
+            <span v-for="tag in taleStore.activeTale.tags" :key="tag.tagId">
+                #<router-link :to="`/tales/browse?tag=${tag.tagId}`">{{ tag.name }}</router-link>
+              </span>
+          </div>
+
         </template>
+     
+          <template v-else>
+              <PageStatusMessage
+                title="No Tags Added!"
+                message="Use trending tags to make your tale more visible"
+                icon="inbox"
+                :is-bordered="true"
+                />
+          </template>
     
-
-    </section>
+      </div>
   </article>
   </template>
 
 </template>
 
 <style lang="less" scoped>
-@import "@/assets/css/content-details.less";
+@import "@/assets/css/story-details.less";
 @import "@/assets/css/rich-text.less";
 </style>

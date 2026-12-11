@@ -34,22 +34,24 @@ function applyFilter() {
     <form @submit.prevent="applyFilter">
       
       <!-- 1. Text Searching Content Inputs -->
-      <section>
-        <h3 class="form-heading">Search</h3>
+      <section class="form-filter-section">
+         
+        <h3>Search</h3>
         <fieldset>
           <input 
             v-model="filterStore.keyword" 
             type="text" 
             id="Keyword" 
             class="form-field" 
-            placeholder="-- enter keyword --" 
+            placeholder="Keyword"  
           />
         </fieldset>
       </section>
 
    <!-- 3. Dataset Result Record Filtering Parameters -->
-      <section>
-        <h3 class="form-heading">Filter</h3>
+     <section class="form-filter-section">
+         
+        <h3>Filter</h3>
         <fieldset>
                 <select v-model="filterStore.status" class="form-field">
                     <option value="-1">-- by status --</option>
@@ -70,8 +72,9 @@ function applyFilter() {
       </section>
 
       <!-- 4. Dataset Result Record Ordering Parameters -->
-      <section>
-        <h3 class="form-heading">Order</h3>
+     <section class="form-filter-section">
+         
+        <h3>Order</h3>
         <fieldset>
                 <select v-model="filterStore.sort"  class="form-field">
                     <option value="-1">-- sort by --</option>
@@ -84,14 +87,14 @@ function applyFilter() {
 
       <!-- 5. Form Actions Layout Triggers -->
       <div class="filter-buttons">
-        <button type="button" @click="resetFilters" class="btn primary">Reset</button>
-        <button type="submit" class="btn secondary">Filter</button>
+        <button type="button" @click="resetFilters" class="btn btn--secondary" >Reset</button>
+        <button type="submit" class="btn btn--primary" >Filter</button>
       </div>
 
     </form>
   </div>
 </template>
 
-<style scoped>
+<style lang="less" scoped>
 @import "@/assets/css/form-input.less";
 </style>

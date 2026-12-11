@@ -9,6 +9,7 @@ import type { UpdateRequest } from '../types/TalesTypes'
 import { useModalStore } from '@/stores/modalStore'
 import { getValidCategory } from '@/utils/validators'
 import { CategorySelectItems } from '@/utils/selectItemHelper'
+import HelpIcon from '@/components/HelpIcon.vue'
 
 // --- INITIALIZE STORES ---
 const taleStore = useTaleDraftStore()
@@ -18,7 +19,9 @@ const modalStore = useModalStore()
 const formData = ref<UpdateRequest>({
    taleId: '',
    title: '',
-   category: '-1'
+   category: '-1',
+   country: '-1',
+   summary: ''
 })
 
 
@@ -52,9 +55,11 @@ const { progressState, startLoading, setWarning, setError, resetProgress } = use
 // --- RUN VALIDATION ---
 const lockSubmission = ref(false)
 
-
 // 1. Tracks whether the user has at least attempted to submit the form once
 const formSubmitted = ref(false)
+
+// Clean character length derived directly from reactive state
+const titleLength = computed(() => formData.value.title?.length || 0)
 
 // 2. Pure, derivative validation state. No tracking refs, no manual clearing.
 const validationErrors = computed(() => {
@@ -133,9 +138,14 @@ async function handleFormSubmission() {
 
 <template>
 
-     <div class="form-container">
+  <div class="form-container">
 
-    <h2>Update basic details</h2>
+      <div class="form-header">
+    
+            <h2>Update basic details</h2>
+        <HelpIcon topic="CreateTale" />
+    </div>
+  
 
    <FormProgress :progress="progressState" />
 
@@ -149,6 +159,15 @@ async function handleFormSubmission() {
             class="form-field" 
             placeholder="Title" 
           />
+             <span 
+            class="character-counter" 
+            :class="{ 
+              'is-warning': titleLength > 100 && titleLength <= 128,
+              'is-over-limit': titleLength > 128 
+            }"
+          >
+            {{ titleLength }}/128
+          </span>
         </fieldset>
            <span v-if="formSubmitted && validationErrors.title" class="validation-message">
         {{ validationErrors.title }}
@@ -169,7 +188,7 @@ async function handleFormSubmission() {
    <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--secondary"  
              :disabled="progressState.type === 'Loading' || lockSubmission"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Update' }}

@@ -4,11 +4,13 @@ import { getAsync } from '@/api/apiGetServices';
 import { postAsync } from '@/api/apiPostServices';
 import { APIError } from '@/api/apiTypes.ts';
 import { useDraftCommentsFilterStore } from './DraftCommentsFilterStore.ts';
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore.ts';
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore';
+import { useContentCommentsStore } from '../stores/ContentCommentsStore.ts';
 
 import type { 
   CommentListDto, GetContentCommentsResponse, CreateCommentRequest, CommentCreatedResponse,
-  UpdateDetailRequest, ConfirmRequest, UpdateAddendumRequest, ActiveContentContext, ReplyCommentRequest
+  UpdateDetailRequest, ConfirmRequest, UpdateAddendumRequest, ActiveContentContext, ReplyCommentRequest,
+  UpdateCommentRequest
 } from '../types/EngagementTypes';
 
 import {initializeCommentListEngagement} from '../types/EngagementTypes.ts';
@@ -19,16 +21,17 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
   // State
   const comments = ref<CommentListDto[]>([]);
   const activeComment = ref<CommentListDto | null>(null);
-  const authStore = useAuthStore();
+  const authStore = useAuthenticationStore();
   const filterStore = useDraftCommentsFilterStore();
+  const contentStore = useContentCommentsStore();
 
   // Loading and Tracking flags
   const isFetchingMore = ref<boolean>(false);
   const hasNext = ref<boolean>(false);
   const pointer = ref<string | null>('1');
   const anchor = ref<string | null>(null);
-  const baseRoute = 'api/comments/drafts'; 
   const loadMoreError = ref<APIError | null>(null);
+const baseRoute = ref<string>('api/comments/drafts'); 
 
   // Keys for LocalStorage references
   const NEW_DRAFT_PREFIX = 'comment:draft:new:';
@@ -127,6 +130,9 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
 
   // --- Store Actions ---
   async function loadComments(apiPathWithFilters: string): Promise<{ success: boolean; error: APIError | null }> {
+    
+    reset();
+    
     try {
       feedController = new AbortController();
       const outcome = await getAsync<GetContentCommentsResponse>(apiPathWithFilters, true, {} as GetContentCommentsResponse, feedController.signal);
@@ -164,7 +170,7 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
 
     try {
       feedController = new AbortController();
-      const nextPageUrl = filterStore.buildApiPath(baseRoute, pointer.value, anchor.value);
+      const nextPageUrl = filterStore.buildApiPath(baseRoute.value, pointer.value, anchor.value);
       const outcome = await getAsync<GetContentCommentsResponse>(nextPageUrl, true, {} as GetContentCommentsResponse, feedController.signal);
 
       if (outcome.isFailure) {
@@ -202,203 +208,247 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
       isFetchingMore.value = false;
     }
   }
-  
-    // Unified creation logic matching CreateTaleModal.vue expectation
-    async function createComment(detail: string, content: ActiveContentContext) {
-  
-      try {
-  
-      // Capture a local pointer to the context so TypeScript can safely narrow type fields
-      const payload: CreateCommentRequest = {
-        contentid: content.id,
-        contentType: content.contentType,
-        detail: detail
+  /* ==========================================================================
+   CREATE COMMENT
+   ========================================================================== */
+
+async function createComment(
+  detail: string
+): Promise<{ success: boolean; error: APIError | null }> {
+
+  // 🎯 Fetch active target content directly from the central store context
+  const activeContent = contentStore.activeContent;
+
+  if (!activeContent) {
+    return {
+      success: false,
+      error: new APIError(400, 'Context Missing', 'No active content selected in store.')
+    };
+  }
+
+  try {
+    const payload: CreateCommentRequest = {
+      contentid: activeContent.id,
+      contentType: activeContent.contentType,
+      detail: detail
+    };
+
+    const outcome = await postAsync<CommentCreatedResponse>('/api/commenting/create', payload, true);
+
+    if (outcome.isFailure || !outcome.value) {
+      return {
+        success: false,
+        error: outcome.error || new APIError(500, 'Blank Response', 'Request may have succeeded but server response blank. Refresh page before retrying.')
       };
-  
-        const outcome = await postAsync<CommentCreatedResponse>('/api/commenting/create', payload, true);
-        
-        if (outcome.isFailure) {
-          return { success: false, error: outcome.error };
-        }
-  
-        if (!outcome.value) {
-          const error = new APIError(
-            500,
-            'Blank Response',
-            'Request may have succeeded but server response blank. Refresh page before retrying'
-          );
-          return { success: false, error: error };
-        } 
-  
-        const newComment: CommentListDto = initializeCommentListEngagement({
-          commentId: outcome.value.commentId,
-          commentedAt: outcome.value.createdAt,
-          detail: outcome.value.detail,
-          commentatorUsername: authStore.username,
-          commentatorId: authStore.userId,
-          contentType: payload.contentType,
-          status: 'Active',
-          contentId: payload.contentid,
-          parentId: null,
-          hasEngagement: false,
-          addendum: null,
-          replies: [],
-          title: null,
-          ancestors: [],
-          pinnedReply: null,
-         
-        }, true);
-      
-        //set new comment as pinned on the content
-         content.pinnedComment = newComment;
+    }
 
-         //add new comment to in-memory storage
-         comments.value.unshift(newComment);
+    // 🎯 Construct lean top-level CommentListDto matching simplified contract
+    const newComment: CommentListDto = initializeCommentListEngagement(
+      {
+        commentId: outcome.value.commentId,
+        contentId: activeContent.id,
+        contentType: activeContent.contentType,
+        parentId: null,
+        commentedAt: outcome.value.createdAt,
+        lastUpdatedAt: outcome.value.createdAt,
+        status: 'Active',
+        detail: outcome.value.detail,
+        addendum: null,
+        commentatorId: authStore.userId,
+        commentatorUsername: authStore.username,
+        hasEngagement: false,
+        pinnedReply: null,
+        hasReplied: false,
+        hasLoadedReplies: false
+      },
+      true
+    );
 
-         //add new comment to local storage for eventual consistency
-        localStorage.setItem(`comment:draft:new:${newComment.commentId}`, JSON.stringify(newComment));
-  
-       // 2. 🚀 Update the parent content's reactive metrics via individual assignment
-      Object.assign(content.engagement, {
-          commentsCount: outcome.value.commentsCount,
-          upvotesCount: outcome.value.upvotesCount,
-          downvotesCount: outcome.value.downvotesCount,
-          favoritesCount: outcome.value.favoritesCount,
-          flagsCount: outcome.value.flagsCount,
-          sharesCount: outcome.value.sharesCount,
-          viewsCount: outcome.value.viewsCount
-        });
-  
-        return { success: true, error: null };
-      } catch (err: any) {
-        return { 
-          success: false, 
-          error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.') 
-        };
+    // Mutate parent content engagement counters directly in store context
+    if (activeContent.engagement) {
+      Object.assign(activeContent.engagement, {
+        commentsCount: outcome.value.commentsCount,
+        upvotesCount: outcome.value.upvotesCount,
+        downvotesCount: outcome.value.downvotesCount,
+        favoritesCount: outcome.value.favoritesCount,
+        flagsCount: outcome.value.flagsCount,
+        sharesCount: outcome.value.sharesCount,
+        viewsCount: outcome.value.viewsCount
+      });
+    }
+
+    // 🎯 Register comment and update activeContent.pinnedComment within Centralized Store
+    contentStore.addCreatedComment(newComment, false);
+
+    // Save local draft fallback
+    localStorage.setItem(`comment:draft:new:${newComment.commentId}`, JSON.stringify(newComment));
+
+    return { success: true, error: null };
+
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.')
+    };
+  }
+}
+
+/* ==========================================================================
+   REPLY COMMENT METHOD 
+   ========================================================================== */
+
+async function replyComment(detail: string)
+: Promise<{ success: boolean; error: APIError | null }> {
+
+  const activeContent = contentStore.activeContent;
+ const parentComment = contentStore.activeCommentToReply;
+
+  if (!activeContent || !parentComment) {
+    return {
+      success: false,
+      error: new APIError(400, 'Context Missing', 'Active content or active parent comment is not set in store.')
+    };
+  }
+
+  try {
+    const payload: ReplyCommentRequest = {
+      contentid: activeContent.id,
+      contentType: activeContent.contentType,
+      parentId: parentComment.commentId,
+      detail: detail
+    };
+
+    const outcome = await postAsync<CommentCreatedResponse>('/api/commenting/reply', payload, true);
+
+    if (outcome.isFailure || !outcome.value) {
+      return {
+        success: false,
+        error: outcome.error || new APIError(500, 'Blank Response', 'Server response blank.')
+      };
+    }
+
+    // Construct new CommentListDto using context properties
+    const newReply: CommentListDto = initializeCommentListEngagement(
+      {
+        commentId: outcome.value.commentId,
+        contentId: parentComment.contentId,
+        contentType: parentComment.contentType,
+        parentId: parentComment.commentId,
+        commentedAt: outcome.value.createdAt,
+        lastUpdatedAt: outcome.value.createdAt,
+        status: 'Active',
+        detail: outcome.value.detail,
+        addendum: null,
+        commentatorId: authStore.userId,
+        commentatorUsername: authStore.username,
+        hasEngagement: false,
+        pinnedReply: null,
+        hasReplied: false,
+        hasLoadedReplies: false,
+        lastLoadedAt: null
+      },
+      true
+    );
+
+    // Register reply and mutate parent in-place within Centralized Store
+    contentStore.addCreatedComment(newReply, true);
+
+    // Persist local draft fallback
+    localStorage.setItem(`comment:draft:reply:${newReply.commentId}`, JSON.stringify(newReply));
+
+    // Mutate parent content engagement counters directly in store context
+    if (parentComment.engagement) {
+      Object.assign(parentComment.engagement, {
+        commentsCount: outcome.value.commentsCount,
+        upvotesCount: outcome.value.upvotesCount,
+        downvotesCount: outcome.value.downvotesCount,
+        favoritesCount: outcome.value.favoritesCount,
+        flagsCount: outcome.value.flagsCount
+      });
+    }
+
+    return {
+      success: true,
+      error: null
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.error || new APIError(500, 'Internal Client Error', err.message)
+    };
+  }
+}
+async function updateCommentDetails(detail: string): Promise<{ success: boolean; error: APIError | null }> {
+  try {
+    // 1. Guard against missing active selection
+    if (!activeComment.value) {
+      return {
+        success: false,
+        error: new APIError(
+          400,
+          'Bad Request',
+          'No comment was found to update. Refresh page before retrying.',
+          'Server.Missing_Active_Comment'
+        )
       }
     }
-    
-      // Unified creation logic matching CreateTaleModal.vue expectation
-      async function replyComment(detail: string, activeComment: CommentListDto) {
-    
-        try {
-    
-           // Capture a local pointer to the context so TypeScript can safely narrow type fields
-        const payload: ReplyCommentRequest = {
-          contentid: activeComment.contentId,
-          contentType: activeComment.contentType,
-          parentId: activeComment.commentId,
-          detail: detail
-        };
-    
-          const outcome = await postAsync<CommentCreatedResponse>('/api/commenting/reply', payload, true);
-          
-          if (outcome.isFailure) {
-            return { success: false, error: outcome.error };
-          }
-    
-          if (!outcome.value) {
-            const error = new APIError(
-              500,
-              'Blank Response',
-              'Request may have succeeded but server response blank. Refresh page before retrying'
-            );
-            return { success: false, error: error };
-          } 
-    
-    // 1. Create a safe, flat data snapshot of the parent to break the circular reference chain
-    const parentSnapshot = {
-      ...activeComment,
-      pinnedReply: null, // 🛡️ CRITICAL: Sever the link back down to the child!
-      ancestors: activeComment.ancestors || []
-    };
-    
-    // 2. Build the fresh child reply record using the clean snapshot reference
-    const newReply: CommentListDto = initializeCommentListEngagement({
-      commentId: outcome.value.commentId,
-      commentedAt: outcome.value.createdAt,
-      detail: outcome.value.detail,
-      commentatorUsername: authStore.username,
-      commentatorId: authStore.userId,
-      status: 'Active',
-      addendum: null,
-      hasEngagement: false,
-    
-      contentId: activeComment.contentId,
-      contentType: activeComment.contentType,
-      parentId: activeComment.commentId,
-      title: activeComment.title,
-      
-      // 🎯 Use the safe snapshot instead of the raw activeComment reference
-      ancestors: [...(activeComment.ancestors || []), parentSnapshot],
-      pinnedReply: null
-    }, true);
-    
-    // 3. Pin the new reply right inside the active parent comment card framework
-    activeComment.pinnedReply = newReply;
-   
-         //add new comment to in-memory storage
-         comments.value.unshift(newReply);
 
-         //add new comment to local storage for eventual consistency
-        localStorage.setItem(`comment:draft:new:${newReply.commentId}`, JSON.stringify(newReply));
-  
-    
-              console.log('--- Vue State Snapshot inside new reply ---', JSON.parse(JSON.stringify(newReply)));
-    
-    
-        // 3. 🚀 Map the database-calculated parent comment stats directly from the flat response
-        if (activeComment.engagement) {
-          Object.assign(activeComment.engagement, {
-            commentsCount: outcome.value.commentsCount, // Maps to the streamlined TotalReplies counter
-            upvotesCount: outcome.value.upvotesCount,
-            downvotesCount: outcome.value.downvotesCount,
-            flagsCount: outcome.value.flagsCount,
-            favoritesCount: outcome.value.favoritesCount
-          });
-        }
-          return { success: true, error: null };
-        } catch (err: any) {
-          return { 
-            success: false, 
-            error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.') 
-          };
-        }
+    const payload: UpdateCommentRequest = {
+      contentid: activeComment.value.contentId ?? '',
+      contentType: activeComment.value.contentType ?? 'Tale',
+      commentId: activeComment.value.commentId ?? '',
+      detail: detail
+    }
+
+    // 2. Dispatch network update
+    const outcome = await postAsync<{ detail: string }>('/api/commenting/update', payload, true)
+
+    if (outcome.isFailure) {
+      return { success: false, error: outcome.error }
+    }
+
+    if (!outcome.value || !outcome.value.detail) {
+      const error = new APIError(
+        500,
+        'Blank Response',
+        'Request may have succeeded but server response was blank. Refresh page before retrying.',
+        'Server.Blank_Response'
+      )
+      return { success: false, error: error }
+    }
+
+    const updatedDetail = outcome.value.detail
+    const nowIso = new Date().toISOString()
+
+    // 3. Update Store Local Array (User's Comments cache)
+    const index = comments.value.findIndex(t => t.commentId === payload.commentId)
+    if (index !== -1) {
+      const comment = comments.value[index]
+      if (comment) {
+        comment.detail = updatedDetail
+        comment.lastUpdatedAt = nowIso
+        localStorage.setItem(`comment:draft:update:${payload.commentId}`, JSON.stringify(comment))
       }
+    }
 
-  async function updateCommentDetails(payload: UpdateDetailRequest) {
-    try {
-      const outcome = await postAsync<{ detail: string }>('/api/comments/detail', payload, true);
-      
-      if (outcome.isFailure) {
-        return { success: false, error: outcome.error };
-      }
+    // 4. Update Store Active Comment (Used by callers awaiting resolution)
+    if (activeComment.value) {
+      activeComment.value.detail = updatedDetail
+      activeComment.value.lastUpdatedAt = nowIso
+    }
 
-      if (!outcome.value || !outcome.value.detail) {
-        const error = new APIError(500, 'Blank Response', 'Request may have succeeded but server response blank. Refresh page before retrying', 'Server.Blank_Response');
-        return { success: false, error: error };
-      } 
-
-      const index = comments.value.findIndex(t => t.commentId === payload.commentId);
-      if (index !== -1) {
-        const comment = comments.value[index];
-        if (comment) {
-          comment.detail = outcome.value.detail;
-          comment.lastUpdatedAt = new Date().toISOString();
-        }
-        localStorage.setItem(`comment:draft:update:${payload.commentId}`, JSON.stringify(comments.value[index]));
-      }
-
-      activeComment.value = null;
-      return { success: true, error: null };
-    } catch (err: any) {
-      return { success: false, error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.') };
+    return { success: true, error: null }
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.')
     }
   }
+}
 
   async function deleteComment(payload: ConfirmRequest) {
     try {
-      const outcome = await postAsync('/api/comments/delete', payload, true);
+      const outcome = await postAsync('/api/commenting/delete', payload, true);
       if (outcome.isFailure) return { success: false, error: outcome.error };
     
       const index = comments.value.findIndex(t => t.commentId === payload.commentId);
@@ -417,7 +467,7 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
 
   async function archiveComment(payload: ConfirmRequest) {
     try {
-      const outcome = await postAsync('/api/comments/user/archive', payload, true);
+      const outcome = await postAsync('/api/commenting/user/archive', payload, true);
       if (outcome.isFailure) return { success: false, error: outcome.error };
     
       const index = comments.value.findIndex(t => t.commentId === payload.commentId);
@@ -443,7 +493,7 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
 
   async function unArchiveComment(payload: ConfirmRequest) {
     try {
-      const outcome = await postAsync('/api/comments/user/unarchive', payload, true);
+      const outcome = await postAsync('/api/commenting/user/unarchive', payload, true);
       if (outcome.isFailure) return { success: false, error: outcome.error };
     
       const index = comments.value.findIndex(t => t.commentId === payload.commentId);
@@ -469,7 +519,7 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
 
   async function updateCommentAddendum(payload: UpdateAddendumRequest) {
       try {
-        const outcome = await postAsync('/api/comments/addendum', payload, true);
+        const outcome = await postAsync('/api/commenting/addendum', payload, true);
         if (outcome.isFailure) return { success: false, error: outcome.error };
   
         const index = comments.value.findIndex(t => t.commentId === payload.commentId);
@@ -493,12 +543,15 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
     localStorage.removeItem(`${UPDATE_DRAFT_PREFIX}${commentId}`);
   }
 
-  function resetState() {
+  function reset() {
     comments.value = [];
     activeComment.value = null;
     pointer.value = '1';
     hasNext.value = false;
     anchor.value = null;
+     loadMoreError.value = null;
+     baseRoute.value = 'api/comments/drafts';
+     isFetchingMore.value = false;
   }
 
   function abort() {
@@ -507,12 +560,14 @@ export const useDraftCommentsStore = defineStore('draftComments', () => {
       feedController = null;
       console.log('[Store]: Requests successfully canceled.');
     }
+
+    reset()
   }
 
   // 🎯 Cleaned return footprint exposing "create" precisely
   return {
     comments, activeComment, isFetchingMore, loadMoreError, hasNext, pointer, baseRoute,
     createComment, replyComment, setActiveComment, loadComments, loadMoreComments, updateCommentDetails, deleteComment, 
-    archiveComment, unArchiveComment, updateCommentAddendum, clearActiveComment, cleanLocalDraft, resetState, abort
+    archiveComment, updateCommentAddendum, clearActiveComment, cleanLocalDraft, reset, abort
   };
 });

@@ -1,7 +1,7 @@
 <script setup lang="ts"> 
 
 // --- IMPORTS ---
-import { ref, onMounted, watch, computed, onUnmounted } from 'vue' // 🛡️ Fix 2: Added missing 'watch' hook import
+import { ref, watch, onUnmounted } from 'vue' // 🛡️ Fix 2: Added missing 'watch' hook import
 import { useWriterListStore } from '../stores/WriterListStore'; 
 import { useWriterListFilterStore } from '../stores/WriterListFilterStore'; 
 import { useRouter, useRoute } from 'vue-router'
@@ -10,7 +10,9 @@ import WriterListComponent from '../components/WriterListComponent.vue'
 import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
-import { useLoginHint } from '@/utils/authHelper'
+import SvgIcons from '@/components/SvgIcons.vue'
+import type { SortType } from '@/utils/enumHelper.ts';
+import OutScribedBanner from '@/components/OutScribedBanner.vue';
 
 // --- INITIALIZE STORES ---
 const writerStore = useWriterListStore();
@@ -19,43 +21,13 @@ const router = useRouter()
 const route = useRoute()
 const modalStore = useModalStore()
 
+
 // --- DEFINE & INITIALIZE LOCAL VARIABLES ---
 const isLoading = ref(true)
 const loadingError = ref<APIError | null>(null)
 const wasCleaned = ref(false)
 
-// --- ROUTE OPTIONS ---
-const relationType = computed(() => route.params.relationType as string || '')
-const creatorUsername = computed(() => route.params.creatorUsername as string || '')
-
 const currentPath = encodeURIComponent(route.fullPath)
-const requiresLogin = ref(false)
-const isPersonalRoute = !creatorUsername.value && relationType.value
-const isLoggedIn = useLoginHint()
-const apiUrl = ref('')
-const pageTitle = ref('')
-
-if (isPersonalRoute && !isLoggedIn.value) {
-  // 🛡️ Guard execution: Flag login required and stop setup parsing
-  requiresLogin.value = true
-}else if (!relationType.value && !creatorUsername.value) {
-  apiUrl.value = 'api/writers'
-  pageTitle.value = 'Browse Writers'
-  console.log('[WritersViews]: relationType and creatorUsername null...');
-} else {
-  const type = relationType.value.toLowerCase()
-  if (!['votes', 'upvotes', 'saves'].includes(type)) {
-    router.push('/404')
-  } else {
-    apiUrl.value = creatorUsername.value
-      ? `api/writers/${creatorUsername.value}/${type}`
-      : `api/writers/my/${type}`
-
-    pageTitle.value = creatorUsername.value
-      ? `User's ${relationType.value}`
-      : `My ${relationType.value}`
-  }
-}
 
 // --- DEFINE PAGE FUNCTIONS ---
 function redirectToLogin() {
@@ -74,7 +46,9 @@ async function initPage() {
   if (!isClean) {
     console.log('[Firewall] Stomping out double API call. Syncing browser string first...')
     
-    wasCleaned.value  = true
+    wasCleaned.value  = true;
+     isLoading.value = true;
+    loadingError.value = null;
 
     await router.replace({
       path: route.path,
@@ -86,15 +60,9 @@ async function initPage() {
     return
   }
 
-  // 1. Hydrate the Filter Store using the current active route parameters
-  //writerFilterStore.rehydrate(route.query);
-
   // 2. Build the targeted API request endpoint string from those validated details
   // 🛡️ Fix 4: Changed 'filterStore' to your actual variable 'writerFilterStore'
-  const cleanApiPath = writerFilterStore.buildApiPath(apiUrl.value);
-
-  // 2b. Set the base url for loadmore
-  writerStore.setBaseRoute(apiUrl.value)
+  const cleanApiPath = writerFilterStore.buildApiPath(writerStore.baseRoute);
 
   // 3. Fetch from store
   const { success, error } = await writerStore.loadWriters(cleanApiPath)
@@ -116,33 +84,44 @@ async function initPage() {
   isLoading.value = false
 
   // 3. ⏳ Late-Binding Personal Layer Hydration (Runs seamlessly in background)
-  if (success && isLoggedIn.value) {
+  if (success) {
     await writerStore.hydratePersonals(); 
   }
 }
 
-// --- MOUNT PAGE ---
-onMounted(async () => {
-  
-if(requiresLogin.value){
-  isLoading.value = true
-  return
-}
+// --- Watch Route Changes ---
+watch(
+  () => route.fullPath,
+  async (newPath, oldPath) => {
+    if (newPath === oldPath) return
 
-  await initPage();
-})
+    loadingError.value = null;
+    isLoading.value = true;
 
-// Watch for browser navigation query parameters changing (Handles back/forward buttons cleanly)
-watch(() => route.query, () => {
-  loadingError.value = null
-  initPage();
-}, { deep: true });
-
+    await initPage() // fetch only; apiUrl/pageTitle already correct
+  },
+  { immediate: true }
+)
 
 // inside your HomeView.vue
 onUnmounted(() => {
   writerStore.abort();
 });
+
+async function setSort(sort: SortType) {
+  // 1. Update the store
+  writerFilterStore.sort = sort;
+   isLoading.value = true;
+    loadingError.value = null;
+
+  // 2. Push/Replace the URL query. 
+  // This single call updates the browser URL AND automatically triggers your route watcher 
+  // (or page reload hook) to fetch the data cleanly without a double-firewall trip.
+  await router.replace({
+    path: route.path,
+    query: writerFilterStore.getAsDictionary()
+  });
+}
 
 </script>
 
@@ -150,55 +129,55 @@ onUnmounted(() => {
   
   <template v-if="isLoading">
 
-    <div class="loader-container">
-      <p class="loader"></p>
-    </div>
+   <div class="loader" role="status" aria-label="Loading writers">
+  <p class="loader__dot"></p>
+</div>
 
   </template>
 
-  <template v-else-if="requiresLogin">
-
- <PageStatusMessage 
-      title="401: Unauthorized!" 
-      message="This feature is protected and requires a login to continue">
-      <template #actions>
-        <button class="btn primary" @click=redirectToLogin>Login</button>
-      </template>
-    </PageStatusMessage>
-
-  </template>
   <template v-else-if="loadingError">
 
-    <PageStatusMessage 
+     <PageStatusMessage 
       :title="loadingError.title || 'Error Loading Lists'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+      icon="warning"
+      :is-standalone="true">
         <template v-if="loadingError.status == 401" #actions>
-        <button class="btn primary" @click="redirectToLogin">Login</button>
+        <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
       </template>
+        <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
     </PageStatusMessage>
 
   </template>
 
    <template v-else>
-   
-      <div class="shared__page-title">
-        <h1>{{ pageTitle }}</h1>
-        <button class="btn primary" @click="modalStore.push('WriterFilter', 'Filter Writers')">Filter</button>
-      </div>
 
-      <template v-if="wasCleaned">
-     <div class="shared__content-warning">
-       <span class="icon">⚠️</span>
-      <p>
-      Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the
-      <button @click="modalStore.push('WriterFilter', 'Filter Writers')">filter</button> link to filter correctly.
-      </p>
-      
+    <template v-if="wasCleaned">
+
+     <div class="container">
+       <PageStatusMessage 
+              title="Invalid Filters Removed!" 
+              message="Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the filter button above to filter correctly."
+              icon="warning" 
+              :is-bordered="true"
+            />
      </div>
+
     </template>
 
   <template v-if="writerStore.writers && writerStore.writers.length > 0">
-
+    
+     <header class="page-header">
+        <h1 class="page-header__title">Meet The Writers</h1>
+        <p class="page-header__subtitle">
+          Our writers utilize artistic tools such as allegory, satire, etc. and logical trends to re-imagine. reframe, and predict.
+        </p>
+      </header>
+      
        <InfiniteScroller
         :has-next="writerStore.hasNext"
         :is-fetching="writerStore.isFetchingMore"
@@ -207,7 +186,7 @@ onUnmounted(() => {
         @retry="writerStore.loadMoreWriters">
 
         
-  <div class="shared__container min">
+  <div class="grid-container">
 
       <WriterListComponent 
         v-for="writer in writerStore.writers" 
@@ -218,14 +197,94 @@ onUnmounted(() => {
 
        </InfiniteScroller>
 
+       
+       <!-- Fixed Bottom Filter & Sort Footer -->
+    <footer class="page-footer-bar">
+      <div class="page-footer-bar__inner">
+        <!-- Quick Sort: Newest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: writerFilterStore.sort === '-1' || writerFilterStore.sort === 'MostRecent' }"
+          @click="setSort('MostRecent')"
+        >
+          Newest
+        </button>
+
+        <!-- Quick Sort: Oldest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: writerFilterStore.sort === 'LeastRecent' }"
+          @click="setSort('LeastRecent')"
+        >
+          Oldest
+        </button>
+
+        <!-- More Filters Modal Trigger -->
+        <button 
+          type="button" 
+          class="footer-filter-btn footer-filter-btn--more" 
+          @click="modalStore.push('WriterFilter', 'Filter Writers')"
+        >
+         
+          More Filters
+        </button>
+      </div>
+    </footer>
+
+        <OutScribedBanner placement="bottom"/>
+
+
   </template>
 
   <template v-else>
     <PageStatusMessage
-      title="No Content!"
-      message="No writers was found matching your search filters.">
+      title="No Writer Found!"
+      message="We did not find any writer matching your search parameters."
+      icon="inbox"
+     :is-standalone="true">
+        <template #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('WriterFilter', 'Filter Writers')">
+            Refine Search
+          </button>
+        </template>
     </PageStatusMessage>
   </template>
   </template>
 
 </template>
+
+
+<style lang="less" scoped>
+@import "@/assets/css/variables.less";
+
+
+/* Secondary Grid: 4 Equal Columns (1fr 1fr 1fr 1fr) */
+.grid-container {
+  max-width: calc(100% - 20px);
+  margin: 0 auto;
+  display: grid;
+  gap: 2rem 1rem;
+  position: relative;
+
+  @media @desktop, @laptop{
+    grid-template-columns: repeat(3, 1fr);
+    width: @max-width;
+  }
+
+  @media @tablet {
+    grid-template-columns: repeat(2, 1fr);
+    width: @mid-width;
+  }
+
+   @media @phablet {
+    grid-template-columns: repeat(2, 1fr);
+    width: @mod-width;
+  }
+
+  @media @phone {
+    grid-template-columns: 1fr;
+     width: @min-width;
+  }
+}</style>

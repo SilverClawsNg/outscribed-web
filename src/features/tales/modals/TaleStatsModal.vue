@@ -7,10 +7,14 @@ import { type TaleDetailDto } from '@/features/tales/types/TalesTypes' // 🎯 I
 import { toLongDate } from '@/utils/dateExtensions'
 import { CategoryDescriptions, CountryDescriptions } from '@/utils/descriptors'
 import { formatCounts } from '@/utils/stringHelpers'
-import { type ActiveContentContext } from '@/features/engagements/types/EngagementTypes'
+import { getEngagementMetadata, type ActiveContentContext } from '@/features/engagements/types/EngagementTypes'
+import { useEngagement } from '@/composables/useEngagement';
+import { useContentCommentsStore } from '@/features/engagements/stores/ContentCommentsStore.ts';
 
 // --- INITIALIZE STORES ---
 const modalStore = useModalStore()
+const engage = useEngagement()
+  const contentStore = useContentCommentsStore();
 
 const props = defineProps<{
   payload: unknown // Accept as unknown for maximum flexibility
@@ -19,27 +23,32 @@ const props = defineProps<{
 // 🔒 Strongly-type cast the payload context for your template and logic
 const tale = computed(() => props.payload as TaleDetailDto)
 
+// Transform state properties reactively on demand
+const uiMeta = computed(() => getEngagementMetadata(tale.value.engagement));
+
 const content: ActiveContentContext = {
-    id: tale.value.taleId,
-    title: tale.value.title,
-    contentType: 'Tale',
-    engagement: tale.value.engagement, // Live reactive proxy reference
-    writeCommentFromInline: false,
-    pinnedComment: null
-  };
+  id: tale.value.taleId,
+  title: tale.value.title,
+  contentType: 'Tale',
+  engagement: tale.value.engagement,
+  pinnedComment: null
+};
 
 function viewComments() {
-  modalStore.push('ContentComments', 'Comments', content)
+  contentStore.setActiveContent(content);
+  modalStore.push('ContentComments', 'Comments');
 }
 
 function createComment() {
-  modalStore.push('CreateComment', 'New Comment', content)
+  contentStore.setActiveContent(content);
+  modalStore.push('CreateComment', 'New Comment');
 }
-
 </script>
 
 <template>
-  <div class="tale-stats-grid">
+
+  <article>
+
     <dl>
       <dt>Title</dt>
       <dd>{{ tale.title }}</dd>
@@ -81,27 +90,6 @@ function createComment() {
     </dl>
 
     <dl>
-      <dt>Insights</dt>
-      <dd>
-        {{ formatCounts(tale.engagement.insightsCount) }}
-        <router-link 
-          v-if="tale.engagement.insightsCount > 0" 
-          :to="`/insights?taleId=${tale.taleId}`" 
-          title="View Insights"
-        >
-          View Insights
-        </router-link>
-        <a v-else href="#" title="Insights" class="disabled" @click.prevent>
-          View Insights
-        </a>
-        <span class="divider line"></span>
-        <button title="Create Insight" @click="modalStore.push('CreateInsight', 'Create Insight', payload)">
-          New Insight
-        </button>
-      </dd>
-    </dl>
-
-    <dl>
       <dt>Comments</dt>
       <dd>
         {{ formatCounts(tale.engagement.commentsCount) }}
@@ -111,7 +99,7 @@ function createComment() {
         >
           View Comments
         </button>
-        <span class="divider line"></span>
+        <span class="divider divider--line"></span>
         <button title="Create Comment" @click="createComment">
           New Comment
         </button>
@@ -124,28 +112,43 @@ function createComment() {
     </dl>
 
     <dl>
-      <dt>Upvotes</dt>
+      <dt>Transformed My Perspectives</dt>
       <dd>
-        {{ formatCounts(tale.engagement.upvotesCount) }}
+        {{ formatCounts(tale.engagement.transformedPerspectivesCount) }}
         <button 
-          :disabled="tale.engagement.upvotesCount === 0 && tale.engagement.downvotesCount === 0" 
-          @click="modalStore.push('Comments', 'Comments', payload)"
+          :disabled="tale.engagement.transformedPerspectivesCount === 0" 
+          @click="modalStore.push('ContentVotes', 'Tale Recommendations', tale.taleId)"
         >
-          View All Votes
+          View Votes
         </button>
       </dd>
     </dl>
 
     <dl>
-      <dt>Downvotes</dt>
+      <dt>Exposes Crucial Realities</dt>
       <dd>
-        {{ formatCounts(tale.engagement.downvotesCount) }}
-        <button 
-          :disabled="tale.engagement.upvotesCount === 0 && tale.engagement.downvotesCount === 0" 
-          @click="modalStore.push('Comments', 'Comments', payload)"
-        >
-          View All Votes
-        </button>
+        {{ formatCounts(tale.engagement.exposesRealitiesCount) }}
+      </dd>
+    </dl>
+
+      <dl>
+      <dt>Sparks Necessary Debates</dt>
+      <dd>
+        {{ formatCounts(tale.engagement.sparksDebatesCount) }}
+      </dd>
+    </dl>
+
+      <dl>
+      <dt>Missed Critical Context</dt>
+      <dd>
+        {{ formatCounts(tale.engagement.missedCriticalContextsCount) }}
+      </dd>
+    </dl>
+
+      <dl>
+      <dt>Lacks Real World Relevance</dt>
+      <dd>
+        {{ formatCounts(tale.engagement.lacksRealWorldRelevancesCount) }}
       </dd>
     </dl>
 
@@ -153,12 +156,14 @@ function createComment() {
       <dt>Saves</dt>
       <dd>
         {{ formatCounts(tale.engagement.favoritesCount) }}
-        <button 
-          :disabled="tale.engagement.favoritesCount === 0" 
-          @click="modalStore.push('Comments', 'Comments', payload)"
-        >
-          View Saves
-        </button>
+          <button 
+              :disabled="uiMeta.isFavoriteDisabled || tale.isArchived" 
+              aria-label="Bookmark this tale"
+              title="Bookmark"
+               @click="engage.favorite(tale.engagement)"
+            >
+             Add To Favorites
+            </button>
       </dd>
     </dl>
 
@@ -169,9 +174,20 @@ function createComment() {
 
     <dl>
       <dt>Reports</dt>
-      <dd>{{ formatCounts(tale.engagement.flagsCount) }}</dd>
+      <dd>{{ formatCounts(tale.engagement.flagsCount) }}
+        <button 
+              :disabled="uiMeta.isFlagDisabled" 
+              aria-label="Report this tale"
+              title="Flag"
+              @click="modalStore.push('FlagContent', 'Flag Tale', tale.engagement)"
+            >
+            Report Tale
+            </button>
+      </dd>
     </dl>
-  </div>
+
+  </article>
+
 </template>
 
 <style lang="less" scoped>

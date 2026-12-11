@@ -13,6 +13,14 @@ html, body, div, span, h1, h2, h3, h4, h5, h6, p, a, img, ul, li, form, label, i
     font-size: 100%;
     font: inherit;
     vertical-align: baseline;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+    font-family: @font-family;
+    //color: var(--body-text-color);
+}
+
+h1, h2, h3, h4, h5, h6{
+    color: var(--heading-text-color);
 }
 
 table {
@@ -30,29 +38,35 @@ a {
     text-decoration: none;
     outline: none;
     user-select: none;
-    color: var(--text-color);
+    color: var(--body-text-color);
     cursor: pointer;
+     opacity: 1;
+    
 
-
-    &:not(.btn) {
+    &:not(.btn, .image) {
         font-weight: 600;
 
         &:hover {
-            color:var(--hover-color);
+          opacity: 0.65;
+        }
+
+         &.active {
+           color: var(--muted-text-color);
         }
     }
 
 
     &.disabled,
     &:disabled {
-        pointer-events: none;
-        cursor: vertical-text;
-        opacity: 0.5;
+        cursor: not-allowed;
+        opacity: 0.6;
+        pointer-events:none;
     }
 
     &:focus {
         text-decoration: none;
         outline: none;
+        opacity: 1;
     }
 }
 
@@ -79,19 +93,29 @@ button {
     background: none;
     line-height: inherit;
     font-size: inherit;
+    font-weight: 600;
+    color: var(--body-text-color);
+     opacity: 1;
 
-    &:not(.btn) {
+    &:not(.btn, .image, .link-background) {
         font-weight: 600;
 
         &:hover {
-            color: var(--hover-color);
+          opacity: 0.65;
         }
+
+         &.active {
+           color: var(--muted-text-color);
+        }
+    }
+
+    &:focus{
+         opacity: 1;
     }
 
     &:disabled {
         cursor: not-allowed;
-        cursor: vertical-text;
         opacity: 0.6;
-        font-weight: normal;
+        pointer-events:none;
     }
 }

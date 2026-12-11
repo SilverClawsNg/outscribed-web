@@ -1,0 +1,257 @@
+@import "variables.less";
+
+.editorial-canvas {
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--background-color);
+
+   &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 56px;
+    padding: 0; // Remove padding so button can stretch to 100% height edge-to-edge
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  border-bottom: 1px solid var(--border-color);
+   background-color: var(--background-color);
+
+  }
+
+  &__badge {
+    display: flex;
+    align-items:center;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    padding-left: 0.5rem;
+
+    @media @phone {
+      font-size: 0.875rem;
+    }
+    @media @phablet {
+      font-size: 0.95rem;
+    }
+    @media @largeDevice {
+      font-size: 1rem;
+    }
+  }
+
+  &__btn-holder{
+    width: auto;
+      height: 100%;
+      padding: 0.5rem;
+  }
+  
+  &__field-footer{
+   padding-right: 3.5rem;
+   height: 3rem;
+   position:relative;
+  }
+
+   &__validation-message {
+    font-size: 0.85rem;
+    line-height:1.1rem;
+    background-color: var(--heading-text-color);
+    color: var(--background-color);
+    border-radius: 50px;
+    padding: 1rem 0.6rem;
+    max-width: 350px;
+    text-align:center;
+  }
+  
+    &__character-counter {
+      position: absolute;
+      right: 0.25rem;
+      bottom: 0.25rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      
+      pointer-events: none; // Allows clicks to pass through to the input
+      font-variant-numeric: tabular-nums; // Prevents counter width jitter when numbers change
+
+      &.is-warning {
+        color: @warning-color; // Amber when getting close
+      }
+
+      &.is-over-limit {
+        color: @fatal-color; // Red when exceeded
+        font-weight: 700;
+      }
+    }
+
+    &__body{
+    width: @mid-width;
+    max-width: calc(100% - 20px);
+    margin: 0 auto;
+    padding: 3rem 0 6rem 0;
+    position:relative;
+
+   ::placeholder {
+    
+    letter-spacing: 0.55px;
+    font-style:italic;
+    color: var(--muted-link-color);
+    opacity: 1;
+    font-weight: normal;
+  }
+
+}
+}
+
+.editorial-form {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-background-color);
+  border: 1px solid var(--surface-border-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+
+  @media @phone {
+    padding: 1.5rem 0.75rem;
+  }
+
+  @media @phablet {
+    padding: 1.75rem 1.25rem;
+  }
+
+  @media @largeDevice {
+    padding: 2rem 2.5rem;
+  }
+
+  &__contents {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Structural Field Group (Label + Input Box + Footer) */
+  &__group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  &__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    
+    margin-bottom: 0.5rem;
+
+    & span{
+      font-style: italic;
+      text-transform: lowercase;
+    }
+  }
+
+  /* Framed Input Box Container */
+  &__row {
+    position: relative;
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus-within {
+      box-shadow: var(--box-shadow);
+    }
+  }
+
+  /* Side-by-Side Metadata Row */
+  &__meta-row {
+    display: flex;
+    gap: 1.25rem;
+    width: 100%;
+
+    @media @phone {
+      flex-direction: column;
+    }
+  }
+
+  &__meta-group {
+    flex: 1;
+  }
+
+  /* Inputs, Textareas, and Selects */
+  & textarea,
+  & input,
+  & select,
+  & .form-field {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: var(--text-color);
+    background-color: transparent;
+    border: none;
+    outline: none;
+    padding: 0;
+    font-size: 1.05rem;
+    line-height: 1.5;
+
+    &:disabled {
+      
+      cursor: not-allowed;
+    }
+
+    &::placeholder {
+      letter-spacing: 0.3px;
+      font-style: italic;
+      
+      opacity: 0.7;
+    }
+  }
+
+  & textarea {
+    resize: none;
+    overflow: hidden;
+  }
+
+  &__title {
+    min-height: 2.5rem;
+    font-weight: 600;
+  }
+
+  &__summary {
+    min-height: 4rem;
+  }
+
+  /* Field Footer (Validation Error & Character Counter) */
+  &__field-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.4rem;
+    min-height: 1.2rem;
+    padding: 0 0.25rem;
+  }
+
+  &__validation-message {
+    font-size: 0.8rem;
+    color: @danger-color;
+    font-weight: 500;
+  }
+
+  &__character-counter {
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    font-weight: 500;
+    
+    font-variant-numeric: tabular-nums;
+
+    &.is-warning {
+      color: @warning-color;
+    }
+
+    &.is-over-limit {
+      color: @fatal-color;
+      font-weight: 700;
+    }
+  }
+}

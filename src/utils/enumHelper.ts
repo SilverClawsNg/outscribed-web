@@ -1,16 +1,20 @@
 // src/types/semantics.ts
 
 // 🎯 Content Type Semantics
-export type VoteType = 
+export type ReactionType = 
   'Upvote' 
   | 'Downvote' 
+  | 'TransformedPerspective'
+  | 'ExposesReality' 
+  | 'SparksDebate'
+  | 'MissedCriticalContext' 
+  | 'LacksRealWorldRelevance'
   | 'None'
   
 // 🎯 Content Type Semantics
 export type ContentType = 
   'Account' 
   | 'Tale' 
-  | 'Insight' 
   | 'Comment'
   | 'Authoring'
   | 'Role'
@@ -26,8 +30,13 @@ export type ContentType =
 // 🎯 Content Type Semantics
 export type LimitedContentType = 
   'Tale' 
-  | 'Insight' 
   
+  export type PollState = 
+  'NotFound' 
+  | 'IsRegistered' 
+  | 'Completed' 
+  | 'Unknown'
+
 // 🎯 Activity Type Semantics
   export type ActivityType =
 
@@ -86,29 +95,6 @@ export type LimitedContentType =
    | 'TaleMilestoned_Tale'
    | 'TaleUpdated_Tale'
 
-  // Insight
-   | 'InsightCreated_Insight'
-   | 'InsightLaunched_Insight'
-   | 'InsightLaunched'
-   | 'InsightUpdated_Insight'
-   | 'InsightSelfArchived_Insight'
-   | 'InsightSelfUnarchived_Insight'
-   | 'InsightSummaryUpdated_Insight'
-   | 'InsightDetailUpdated_Insight'
-   | 'InsightCountryUpdated_Insight'
-   | 'InsightPhotoUpdated_Insight'
-   | 'InsightArchived_Insight'
-   | 'InsightAddendumUpdated_Insight'
-   | 'InsightTagged_Insight'
-   | 'InsightUntagged_Insight'
-   | 'InsightSelfDeleted_Insight'
-   | 'InsightCertified_Insight'
-   | 'InsightSuspended_Insight'
-   | 'InsightModerated_Insight'
-   | 'InsightMilestoned_Insight'
-   | 'InsightHasEngagement_Insight'
-   | 'InsightUpdated_Insight'
-
   // Comment
    | 'Commented_Comment'
    | 'Replied_Comment'
@@ -133,6 +119,8 @@ export type LimitedContentType =
 // 1. Core domain enumeration 
 export type Category =
  'Tributuary'
+  | 'Reflections'
+  | 'DoomsDay'
   | 'PoliticsGovernance'
   | 'SportsGaming'
   | 'ScienceTechnology'
@@ -158,16 +146,22 @@ export type AccountStatus =
 
 // 🎯 Content Type Semantics
 export type ContactType = 
-  'Email' 
   | 'Facebook' 
   | 'Twitter' 
-  | 'LinkedIn'
+  | 'LinkedIn' 
+  | 'Instagram' 
+  | 'TikTok' 
+  | 'WhatsApp' 
+  | 'Telephone' 
+  | 'Website' 
+  | 'Email'
   | 'CopyLink'
 
 // src/enums/Country.ts
 
 // Union type of all ISO codes
 export type Country =
+   'ZZ'
   | 'AF'
   | 'AL'
   | 'DZ'
@@ -385,12 +379,11 @@ export type TaleStatus =
   | 'LaunchedToArchivedByCreator'
   | 'CertifiedToArchivedByCreator'
 
-
 export type SortType =
   | 'MostRecent'
   | 'LeastRecent'
   | 'MostViewed'
-  | 'MostUpvoted'
+  | 'MostRecommended'
   | 'MostFavorited'
   | 'MostCommented'
   | 'MostShared'
@@ -400,18 +393,17 @@ export type SortType =
   | 'MostRecent'
   | 'LeastRecent'
  
+  export type PromptSortType =
+  | 'MostRecent'
+  | 'LeastRecent'
+  | 'MostPopular'
 
-export type InsightStatus =
-  | 'Created'
-  | 'LaunchedByCreator'
-  | 'HiddenByModeration'
-  | 'HiddenByAdmin'
-  | 'CertifiedByAdmin'
-  | 'ArchivedByAdmin'
-  | 'LaunchedToArchivedByCreator'
-  | 'CertifiedToArchivedByCreator'
-
-  
+  export type TagSortType =
+  | 'MostRecent'
+  | 'LeastRecent'
+  | 'MostPopular'
+  | 'Alphabeutical'
+ 
 export type CommentStatus =
   | 'Active'
   | 'HiddenByModeration'

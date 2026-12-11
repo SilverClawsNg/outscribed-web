@@ -1,9 +1,12 @@
 import { ContentTypeDescriptions, CategoryDescriptions, CountryDescriptions,
   GeneralSortTypeDescriptions, SortTypeDescriptions, ActivityTypeDescriptions, TaleStatusDescriptions, 
-  InsightStatusDescriptions, CommentStatusDescriptions, LimitedContentTypeDescriptions,
+  CommentStatusDescriptions, LimitedContentTypeDescriptions,
+  TagSortTypeDescriptions, PromptSortTypeDescriptions
  } from '../utils/descriptors' // 🎯 Import your clean semantics
 import type { ContentType, Category, Country, SortType, GeneralSortType, ActivityType,
-  TaleStatus, InsightStatus, CommentStatus, LimitedContentType, 
+  TaleStatus, CommentStatus, LimitedContentType,
+  TagSortType,
+  PromptSortType, 
  } from './enumHelper' // 🎯 Import your clean semantics
 
 interface SelectItem<T = string> {
@@ -57,6 +60,20 @@ export const SortTypeSelectItems = (
   label: SortTypeDescriptions[key]
 }))
 
+export const TagSortTypeSelectItems = (
+  Object.keys(TagSortTypeDescriptions) as TagSortType[]
+).map((key): SelectItem<TagSortType> => ({
+  value: key,
+  label: TagSortTypeDescriptions[key]
+}))
+
+export const PromptSortTypeSelectItems = (
+  Object.keys(PromptSortTypeDescriptions) as PromptSortType[]
+).map((key): SelectItem<PromptSortType> => ({
+  value: key,
+  label: PromptSortTypeDescriptions[key]
+}))
+
 export const GeneralSortTypeSelectItems = (
   Object.keys(GeneralSortTypeDescriptions) as GeneralSortType[]
 ).map((key): SelectItem<GeneralSortType> => ({
@@ -69,13 +86,6 @@ export const TaleStatusSelectItems = (
 ).map((key): SelectItem<TaleStatus> => ({
   value: key,
   label: TaleStatusDescriptions[key]
-}))
-
-export const InsightStatusSelectItems = (
-  Object.keys(InsightStatusDescriptions) as InsightStatus[]
-).map((key): SelectItem<InsightStatus> => ({
-  value: key,
-  label: InsightStatusDescriptions[key]
 }))
 
 export const CommentStatusSelectItems = (

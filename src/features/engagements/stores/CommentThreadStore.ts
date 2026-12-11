@@ -18,7 +18,6 @@ export const useCommentThreadStore = defineStore('CommentThread', () => {
    * 3. LoadThread (Used when clicking external notification paths outside content page context)
    */
   async function loadThread(apiPath: string): Promise<LoadingCommentThreadResponse> {
-
    
       // 2. Initialize the default response layout envelope right at the entrance gate
         const response: LoadingCommentThreadResponse = {
@@ -28,14 +27,13 @@ export const useCommentThreadStore = defineStore('CommentThread', () => {
           focus: null,
           error: null
         };
-        
 
     try {
 
          // Spawn a fresh controller instance for this specific execution pass
         feedController = new AbortController();
 
-     const outcome = await getAsync<GetCommentThreadResponse>(apiPath, true, {} as GetCommentThreadResponse,
+     const outcome = await getAsync<GetCommentThreadResponse>(apiPath, false, {} as GetCommentThreadResponse,
             feedController.signal
         )
         
@@ -170,9 +168,9 @@ function buildAncestorChains(source: SourceContentDto, focus: CommentListDto, an
             comment.engagement.isFavorite = favSet.has(comment.commentId);
             comment.engagement.hasFlagged = flagSet.has(comment.commentId);
             
-            if (upSet.has(comment.commentId)) comment.engagement.myVote = 'Upvote';
-            else if (downSet.has(comment.commentId)) comment.engagement.myVote = 'Downvote';
-            else comment.engagement.myVote = 'None';
+            if (upSet.has(comment.commentId)) comment.engagement.myReaction = 'Upvote';
+            else if (downSet.has(comment.commentId)) comment.engagement.myReaction = 'Downvote';
+            else comment.engagement.myReaction = 'None';
 }
 
           });

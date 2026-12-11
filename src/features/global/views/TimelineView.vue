@@ -10,7 +10,8 @@ import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
 import TimelineComponent from '../components/TimelineComponent.vue' // 🎯 Reusable Component Import
-import { useLoginHint } from '@/utils/authHelper'
+import SvgIcons from '@/components/SvgIcons.vue'
+import type { SortType } from '@/utils/enumHelper.ts';
 
 // --- INITIALIZE STORES ---
 const timelineStore = useTimelineStore();
@@ -36,32 +37,26 @@ async function initPage() {
 
   console.log('🚀 [Timeline View]: Presence verified via hint. Dispatching data fetch...')
 
-  // 1. Hydrate and check if the incoming URL string was pristine
   const { isClean } =  timelineFilterStore.rehydrate(route.query);
 
-  // 2. 🛑 INTERCEPT TRASH: If parameters were stripped, update browser bar and halt!
   if (!isClean) {
 
     console.log('[Firewall] Stomping out double API call. Syncing browser string first...')
     
-    wasCleaned.value  = true
+    wasCleaned.value  = true;
+    isLoading.value = true;
+
 
     await router.replace({
       path: route.path,
       query: timelineFilterStore.getAsDictionary()
     })
-    
-    // Abort this execution flow completely! 
-    // The router update triggers your route.query watcher, handling the fetch smoothly.
+   
     return
   }
 
-
-  // 2. Build the targeted API request endpoint string from those validated details
-  // 🛡️ Fix 4: Changed 'filterStore' to your actual variable 'taleFilterStore'
   const cleanApiPath = timelineFilterStore.buildApiPath(timelineStore.baseRoute);
   
-  // 3. Fetch from store
   const { success, error } = await timelineStore.loadTimelines(cleanApiPath)
 
   if (!success) {
@@ -81,21 +76,39 @@ async function initPage() {
   isLoading.value = false
 }
 
-// --- MOUNT PAGE ---
-onMounted(async () => {
-  await initPage();
-})
+// --- Watch Route Changes ---
+watch(
+  () => route.fullPath,
+  async (newPath, oldPath) => {
+    if (newPath === oldPath) return
 
-// Watch for browser navigation query parameters changing (Handles back/forward buttons cleanly)
-watch(() => route.query, () => {
-  initPage();
-}, { deep: true });
+    loadingError.value = null
+    isLoading.value = true;
 
+    await initPage() // fetch only; apiUrl/pageTitle already correct
+  },
+  { immediate: true }
+)
 
 // inside your HomeView.vue
 onUnmounted(() => {
   timelineStore.abort();
 });
+
+async function setSort(sort: SortType) {
+  // 1. Update the store
+  timelineFilterStore.sort = sort;
+  isLoading.value = true;
+
+  // 2. Push/Replace the URL query. 
+  // This single call updates the browser URL AND automatically triggers your route watcher 
+  // (or page reload hook) to fetch the data cleanly without a double-firewall trip.
+  await router.replace({
+    path: route.path,
+    query: timelineFilterStore.getAsDictionary()
+  });
+}
+
 
 </script>
 
@@ -103,43 +116,52 @@ onUnmounted(() => {
 
   <template v-if="isLoading">
 
-    <div class="loader-container">
-      <p class="loader"></p>
-    </div>
+   <div class="loader" role="status" aria-label="Loading timeline">
+    <p class="loader__dot"></p>
+  </div>
 
   </template>
   
   <template v-else-if="loadingError">
 
-    <PageStatusMessage 
-      :title="loadingError.title || 'Error Loading Drafts'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
-      <template v-if="loadingError.status == 401" #actions>
-        <button class="btn primary" @click="redirectToLogin">Login</button>
+     <PageStatusMessage 
+      :title="loadingError.title || 'Error Loading Lists'" 
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+      icon="warning"
+      :is-standalone="true">
+        <template v-if="loadingError.status == 401" #actions>
+        <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
       </template>
+        <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
     </PageStatusMessage>
 
   </template>
 
   <template v-else>
    
-      <div class="shared__page-title">
-        <h1>Timelines</h1>
-        <button class="btn primary" @click="modalStore.push('TimelineFilter', 'Filter Timelines')">Filter</button>
-      </div>
-
-      <template v-if="wasCleaned">
-     <div class="shared__content-warning">
-       <span class="icon">⚠️</span>
-      <p>
-       Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the
-      <button @click="modalStore.push('TimelineFilter', 'Filter Timelines')">filter</button> link to filter correctly.
-      </p>
-      
-     </div>
+    <template v-if="wasCleaned">
+     <div class="container">
+          <PageStatusMessage 
+              title="Invalid Filters Removed!" 
+              message="Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the filter button above to filter correctly."
+              icon="warning" 
+              :is-bordered="true"
+            />
+        </div>
     </template>
 
   <template v-if="timelineStore.timelines && timelineStore.timelines.length > 0">
+
+  <header class="page-header">
+        <h1 class="page-header__title">Timelines</h1>
+        <p class="page-header__subtitle">
+          Your recent activities board
+        </p>
+      </header>
 
       <InfiniteScroller
       :has-next="timelineStore.hasNext"
@@ -148,7 +170,7 @@ onUnmounted(() => {
       @load-more="timelineStore.loadMoreTimelines"
       @retry="timelineStore.loadMoreTimelines">
 
-<div class="shared__container">
+<div class="container container--offset-top">
 
       <TimelineComponent 
         v-for="timeline in timelineStore.timelines" 
@@ -159,13 +181,57 @@ onUnmounted(() => {
     
     </InfiniteScroller>
 
+       <!-- Fixed Bottom Filter & Sort Footer -->
+    <footer class="page-footer-bar">
+      <div class="page-footer-bar__inner">
+        <!-- Quick Sort: Newest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: timelineFilterStore.sort === '-1' || timelineFilterStore.sort === 'MostRecent' }"
+          @click="setSort('MostRecent')"
+        >
+          Newest
+        </button>
+
+        <!-- Quick Sort: Oldest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: timelineFilterStore.sort === 'LeastRecent' }"
+          @click="setSort('LeastRecent')"
+        >
+          Oldest
+        </button>
+
+        <!-- More Filters Modal Trigger -->
+        <button 
+          type="button" 
+          class="footer-filter-btn footer-filter-btn--more" 
+          @click="modalStore.push('TimelineFilter', 'Filter Timelines')"
+        >
+         
+          More filters
+        </button>
+      </div>
+    </footer>
+
   </template>
 
   <template v-else>
-    <PageStatusMessage
-      title="404: Not Found!"
-      message="Sorry. No timelines were found matching your filter requirements.">
+    <div class="container">
+  <PageStatusMessage
+      title="No timeline found!"
+      message="Sorry. No timeline was found matching your search parameters."
+        icon="inbox" 
+         :is-standalone="true">
+        <template #actions>
+           <button class="btn btn--primary" click="modalStore.push('TimelineFilter', 'Filter Timelines')">
+            Refine Search
+          </button>
+        </template>
     </PageStatusMessage>
+    </div>
   </template>
   </template>
 

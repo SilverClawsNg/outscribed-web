@@ -59,36 +59,44 @@ async function handleModalUpdate(type: string, title: string) {
 
 <template>
       
-  <article class="comments-list__card">
+  <article class="comment-card">
 
-    <div class="shared__content-status">
+    <div class="content-status">
 
-      <span class="status-title">Status</span>
-       <span :class=CommentStatusClass[comment.status]>
-         {{ CommentStatusDescriptions[comment.status] }}
+      <span class="content-status__label">Status</span>
+      <span 
+        class="content-status__value" 
+        :class="`content-status__value--${CommentStatusClass[comment.status]}`"
+      >
+        {{ CommentStatusDescriptions[comment.status] }}
       </span>
     </div>
 
-    <section class="comments-list__metadata">
-        {{ toRelativeTime(comment.commentedAt) }}
-      <span class="divider circle"></span>
-       <RouterLink :to="`/${comment.contentType.toLowerCase()}/${comment.contentId}`">
-         {{ ContentTypeDescriptions[comment.contentType] }}
-      </RouterLink>
+    <header class="comment-card__header">
 
-    </section>
+      <div class="comment-card__header-left">
+          
+        <time class="comment-card__date">{{ toRelativeTime(comment.commentedAt) }}</time>
 
-    <section class="comments-list__text">
+      </div>
+
+           <RouterLink class="comment-card__content-type" :to="`/${comment.contentType.toLowerCase()}/${comment.contentId}`">
+            {{ ContentTypeDescriptions[comment.contentType] }}
+          </RouterLink>
+        
+    </header>
+
+    <section class="comment-card__text">
 
       <div 
         ref="commentElement" 
-        :class="['shared__richtext', { 'truncated': !isExpanded }]"
+        :class="['rich-text', { 'truncated': !isExpanded }]"
         v-html="props.comment.detail"
       ></div>
       
       <button 
         v-if="hasOverflow && !isExpanded" 
-        class="comments-list__show-text" 
+        class="comment-card__expand-btn" 
         @click="isExpanded = true"
       >
         <span class="caret-down"></span>
@@ -96,12 +104,12 @@ async function handleModalUpdate(type: string, title: string) {
       
     </section>
 
-     <section class="comment-lists__stats">
-      <p><span>{{ formatCounts(comment.engagement.commentsCount) }}</span> Replies</p>
-      <p><span>{{ formatCounts(comment.engagement.upvotesCount) }}</span> Upvotes</p>
-       <p><span>{{ formatCounts(comment.engagement.downvotesCount) }}</span> Downvotes</p>
-      <p><span>{{ formatCounts(comment.engagement.favoritesCount) }}</span> Saves</p>
-      <p><span>{{ formatCounts(comment.engagement.flagsCount) }}</span> Flags</p>
+     <section class="comment-card__stats">
+      <p class="comment-card__stat"><span>{{ formatCounts(comment.engagement.commentsCount) }}</span> Replies</p>
+      <p class="comment-card__stat"><span>{{ formatCounts(comment.engagement.upvotesCount) }}</span> Upvotes</p>
+       <p class="comment-card__stat"><span>{{ formatCounts(comment.engagement.downvotesCount) }}</span> Downvotes</p>
+      <p class="comment-card__stat"><span>{{ formatCounts(comment.engagement.favoritesCount) }}</span> Saves</p>
+      <p class="comment-card__stat"><span>{{ formatCounts(comment.engagement.flagsCount) }}</span> Flags</p>
       
     </section>
 
@@ -112,26 +120,22 @@ async function handleModalUpdate(type: string, title: string) {
         <template v-if="comment.status !== 'HiddenByAdmin' && comment.status !== 'HiddenByModeration'">
           
           <template v-if="comment.hasEngagement">
-            <button class="btn primary" @click="handleModalUpdate('UpdateCommentAddendum', 'Addendum')">
+            <button class="btn btn--primary"  @click="handleModalUpdate('UpdateCommentAddendum', 'Addendum')">
               Addendum
             </button>
               <template v-if="comment.status === 'Active' || comment.status === 'CertifiedByAdmin'">
-          <button class="btn secondary" @click="handleModalUpdate('ArchiveComment', 'Archive Comment')">
+          <button class="comment-card__action" @click="handleModalUpdate('ArchiveComment', 'Archive Comment')">
               Archive
             </button>
         </template>
-         <template v-if="comment.status === 'ActiveToArchivedByCreator' || comment.status === 'CertifiedToArchivedByCreator'">
-            <button class="btn secondary" @click="handleModalUpdate('UnarchiveComment', 'Unarchive Comment')">
-              Unarchive
-            </button>
-        </template>
+       
           </template>
 
           <template v-else>
-            <button class="btn primary" @click="handleModalUpdate('UpdateCommentDetail', 'Update Comment Detail')">
+            <button class="btn btn--primary"  @click="handleModalUpdate('UpdateComment', 'Update Comment')">
               Update
             </button>
-          <button class="btn secondary" @click="handleModalUpdate('DeleteComment', 'Delete Comment')">
+          <button class="comment-card__action"  @click="handleModalUpdate('DeleteComment', 'Delete Comment')">
             Delete
           </button>
           </template>
@@ -140,9 +144,13 @@ async function handleModalUpdate(type: string, title: string) {
 
       </template>
 
-      <button class="btn secondary" @click="modalStore.push('CommentThread', 'Thread', comment.commentId)">
+      <button class="comment-card__action" @click="modalStore.push('CommentThread', 'Thread', comment.commentId)">
         Thread
       </button>
+
+        <button class="comment-card__action"  @click="modalStore.push('SnapshotListModal', 'Daily Metrics', comment.commentId)">
+            Daily Metrics
+          </button>
 
     </section>
 
@@ -151,5 +159,6 @@ async function handleModalUpdate(type: string, title: string) {
 </template>
 
 <style lang="less" scoped>
-@import "@/assets/css/comment-lists.less";
+@import "@/assets/css/comment-card.less";
+@import "@/assets/css/rich-text.less";
 </style>

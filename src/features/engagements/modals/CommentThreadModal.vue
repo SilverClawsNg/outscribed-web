@@ -3,10 +3,10 @@ import { onMounted, ref, computed } from 'vue';
 import { useCommentThreadStore } from '../stores/CommentThreadStore.ts';
 import { APIError } from '@/api/apiTypes.ts'
 import PageStatusMessage from '@/components/PageStatusMessage.vue' 
-import Comment from './CommentModal.vue'
+import Comment from '../components/CommentComponent.vue'
 
 import {type CommentListDto,  type SourceContentDto} from '../types/EngagementTypes.ts';
-import SourceContentComponent from '../components/SourceContentComponent.vue';
+import Content from '@/components/Content.vue'
 
 const props = defineProps<{
   payload: unknown // Arrives untouched as the raw string AccountId from your container
@@ -20,7 +20,6 @@ const commentsStore = useCommentThreadStore();
 
 const isLoading = ref(true)
 const loadingError = ref<APIError | null>(null)
-
 
   // Pagination & Flow Guards
   const source = ref<SourceContentDto | null>(null);
@@ -48,14 +47,14 @@ async function loadData() {
       );
   }
   }
+  else{
 
   source.value = response.source
   focus.value = response.focus
   ancestors.value = response.ancestors
 
     console.log('--- Vue State Snapshot inside view---', JSON.parse(JSON.stringify(response.focus)));
-
-
+    
 // 2. Combine them into a single temporary execution batch
 const hydrationBatch: CommentListDto[] = [];
 
@@ -74,10 +73,12 @@ if (hydrationBatch.length !== 0) {
 // 📋 Flatten and snapshot the live state to see if hydration stuck
   console.log('--- Vue State Snapshot inside view---', JSON.parse(JSON.stringify(hydrationBatch)));
 
-  // No matter the result, stop loading
-  isLoading.value = false
 }
 
+}
+
+  // No matter the result, stop loading
+  isLoading.value = false
 }
 
 onMounted(async () => {
@@ -93,9 +94,9 @@ onMounted(async () => {
  
   <template v-if="isLoading">
 
-    <div class="loader-container">
-      <p class="loader"></p>
-    </div>
+   <div class="loader" role="status" aria-label="Loading thread">
+  <p class="loader__dot"></p>
+</div>
 
   </template>
 
@@ -103,16 +104,38 @@ onMounted(async () => {
 
     <PageStatusMessage 
       :title="loadingError.title || 'Error Loading Lists'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+        icon="warning"
+      :is-standalone="true">
     </PageStatusMessage>
 
   </template>
 
-   <template v-if="source">
-   
-    <SourceContentComponent :source="source" />
+  <template v-else>
 
-  </template>
+      <template v-if="source">
+             <Content
+            :title="source.title"
+            :slug="source.slug"
+            :creator-id="source.creatorId"
+            :creator-username="source.creatorUsername"
+            :created-at="source.date"
+            :content-type="source.contentType"
+            :summary="source.summary"
+            :is-bordered="true"
+          />
+        </template>
+
+        <template v-if="ancestors">
+          <Comment 
+            v-for="comment in ancestors" 
+            :key="comment.commentId" 
+            :comment="comment"/>
+        </template>
+
+        <template v-if="focus">
+          <Comment :comment="focus"/>
+        </template>
 
   <template v-if="ancestors">
    
@@ -131,6 +154,4 @@ onMounted(async () => {
 
 </template>
 
-<style lang="less" scoped>
-@import "@/assets/css/comment-lists.less";
-</style>
+</template>

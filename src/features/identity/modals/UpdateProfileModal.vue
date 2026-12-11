@@ -1,22 +1,17 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch, onBeforeMount } from 'vue'
 
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore'
 import { useModalStore } from '@/stores/modalStore'
 import { useFormProgress } from '@/composables/useFormProgress'
 import FormProgress from '@/components/FormProgress.vue'
 import { useProfileStore } from '../stores/ProfileStore' // 🚀 Import Profile Store
-import { APIError } from '@/api/apiTypes'
 import type { UpdateProfileRequest } from '../types/IdentityTypes'
 import { CountrySelectItems } from '@/utils/selectItemHelper'
 import { type Country } from '@/utils/enumHelper'
 import { getValidCountry } from '@/utils/validators'
 
-
-const authStore = useAuthStore()
 const modalStore = useModalStore()
 const profileStore = useProfileStore() // 💡 Instantiate Store
-const profile = computed(() => profileStore.profile!)
 
 // 🎯 1. INITIALIZE LOCAL FORM DATA CONTAINER
 // Give it a strict type so your v-models benefit from IDE autocomplete
@@ -60,6 +55,10 @@ onBeforeMount(() => {
 // 1. Tracks whether the user has at least attempted to submit the form once
 const formSubmitted = ref(false)
 
+// Clean character length derived directly from reactive state
+const titleLength = computed(() => formData.value.title?.length || 0)
+const bioLength = computed(() => formData.value.bio?.length || 0)
+
 // 2. Pure, derivative validation state. No tracking refs, no manual clearing.
 const validationErrors = computed(() => {
 
@@ -69,7 +68,7 @@ const bioText = formData.value.bio || '';
 
   return {
   
-    title: titleText === '' || titleText.length < 8 || titleText.length > 128
+    title: titleText === '' || titleText.length < 3 || titleText.length > 128
       ? 'Title must be between 8 and 128 characters'
       : '',
 
@@ -136,7 +135,6 @@ async function handleFormSubmission() {
   
   }
   
-
 }
 
 
@@ -160,6 +158,15 @@ onMounted(() => {
             class="form-field" 
             placeholder="Title" 
           />
+             <span 
+            class="character-counter"
+            :class="{ 
+              'is-warning': titleLength > 120 || titleLength == 128,
+              'is-over-limit': titleLength < 3 || titleLength > 128 
+            }"
+          >
+            {{ titleLength }}/128
+          </span>
         </fieldset>
 
          <span v-if="formSubmitted && validationErrors.title" class="validation-message">
@@ -188,6 +195,15 @@ onMounted(() => {
             class="form-field" 
             placeholder="Short Bio" 
           ></textarea>
+           <span 
+            class="character-counter"
+            :class="{ 
+              'is-warning': bioLength > 500 || bioLength == 512,
+              'is-over-limit': bioLength < 10 || bioLength > 512 
+            }"
+          >
+            {{ bioLength }}/512
+          </span>
         </fieldset>
 
          <span v-if="formSubmitted && validationErrors.bio" class="validation-message">
@@ -199,7 +215,7 @@ onMounted(() => {
         <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--primary"  
             :disabled="progressState.type === 'Loading'"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Update' }}

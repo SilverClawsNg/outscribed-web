@@ -6,7 +6,8 @@ import PageStatusMessage from '@/components/PageStatusMessage.vue'
 const props = defineProps<{
   hasNext: boolean // Determines if there are more pages to load
   isFetching: boolean            // Blocks multiple concurrent requests
-  error: APIError | null  // Displays error UI if present
+  error: APIError | null, // Displays error UI if present
+  isModal?: boolean
 }>()
 
 const emit = defineEmits(['loadMore', 'retry'])
@@ -60,23 +61,25 @@ onUnmounted(() => {
     <slot />
 
     <div ref="sentinelRef" id="scroll-sentinel" style="height: 1px;"></div>
+    
+     <div class="end-of-file">
+      
+       <PageStatusMessage v-if="error" 
+        :title="error.title || 'Loading Error!'" 
+        :message="error.detail || 'An unexpected error occured while loading contents'"
+        icon="warning">
+        <template #actions>
+          <button type="button" class="btn btn--primary"  @click="emit('retry')">
+            Retry
+          </button>
+        </template>
+      </PageStatusMessage>
 
-    <section class="shared__end-of-file">
+      <p v-else-if="hasNext" class="loader__dot"></p>
 
-   <PageStatusMessage v-if="error"
-      :title="error.title || 'Error Loading Drafts'" 
-      :message="error.detail || 'An unexpected error occurred.'">
-      <template #actions>
-         <button type="button" class="btn primary" @click="emit('retry')">
-          Retry
-        </button>
-      </template>
-    </PageStatusMessage>
+      <p v-else class="loaded"></p>
 
-      <p v-else-if="hasNext" class="shared__loader"></p>
-
-      <p v-else class="shared__loaded"></p>
-
-    </section>
-
+     </div>
+   
 </template>
+

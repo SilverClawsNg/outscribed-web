@@ -1,10 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, computed, nextTick } from 'vue'
 
+export type ModalHeaderType = 'standard' | 'editor'
+
 export interface ModalInstance {
   id: string
   type: string
   title: string
+  headerType?: ModalHeaderType
   payload?: any
   isEntering: boolean
   isLeaving: boolean
@@ -26,10 +29,12 @@ const activeModal = computed(() => modalStack.value.length > 0 ? modalStack.valu
   /**
    * Pushes a new modal onto the stack and returns a Promise if waitForResult is true
    */
+  
  function push(
   type: string, 
   title: string, 
   payload: any = null, 
+  headerType: ModalHeaderType = 'standard',
   waitForResult = false, // 🎯 Default inverted to match Vue's state model
   onSuccessCallback?: () => Promise<void> | void
 ): Promise<boolean> {
@@ -49,6 +54,7 @@ const activeModal = computed(() => modalStack.value.length > 0 ? modalStack.valu
     type,
     title,
     payload,
+    headerType,
     isEntering: true,
     isLeaving: false,
     resolve: resolver,
@@ -63,6 +69,69 @@ const activeModal = computed(() => modalStack.value.length > 0 ? modalStack.valu
   }
   
   return completionPromise
+}
+
+  /**
+   * Pushes a new modal onto the stack and returns a Promise if waitForResult is true
+   */
+ function editor(
+  type: string, 
+  title: string, 
+) {
+  
+  if (stackDepth.value === 0) {
+    lockBodyScroll()
+  }
+
+  let resolver: (value: boolean) => void = () => {}
+  
+  const completionPromise = new Promise<boolean>((resolve) => {
+    resolver = resolve
+  })
+
+  const newModal: ModalInstance = {
+    id: crypto.randomUUID(),
+    type,
+    title,
+    headerType:'editor',
+    isEntering: true,
+    isLeaving: false,
+  }
+
+  modalStack.value.unshift(newModal)
+
+  
+  return completionPromise
+}
+
+/**
+ * Replaces the current top modal with a new modal type in-place.
+ */
+function replace(
+  type: string, 
+  title: string, 
+  payload: any = null, 
+  onSuccessCallback?: () => Promise<void> | void
+): Promise<boolean> {
+  if (modalStack.value.length === 0) {
+    return push(type, title, payload, 'standard', false, onSuccessCallback);
+  }
+
+  const newModal: ModalInstance = {
+    id: crypto.randomUUID(),
+    type,
+    title,
+    payload,
+    isEntering: true,
+    isLeaving: false,
+    resolve: () => {},
+    onSuccessCallback
+  };
+
+  // Swap out top modal (Index 0)
+  modalStack.value[0] = newModal;
+
+  return Promise.resolve(true);
 }
 
   /**
@@ -131,6 +200,15 @@ const activeModal = computed(() => modalStack.value.length > 0 ? modalStack.valu
     remove(previousModal)
   }
 
+  /** Checks if the view directly beneath the CURRENT TOP modal matches target type */
+function isPreviousModal(modalType: string): boolean {
+  if (stackDepth.value < 2) return false;
+  
+  // Index 1 is the item directly beneath the current active top modal (Index 0)
+  return modalStack.value[1]?.type === modalType;
+}
+
+
   function popAncestors(commentId: string): void {
     console.log(`inside pop ancestors ${commentId}`)
 
@@ -193,13 +271,16 @@ const activeModal = computed(() => modalStack.value.length > 0 ? modalStack.valu
     isOpen,
     isContainerOpen,
     stackDepth,
+    replace,
     push,
+    editor,
     pop,
     cancel,
     closeAll,
     popPrevious,
     popAncestors,
     isActiveComment,
+    isPreviousModal,
     remove
   }
 })

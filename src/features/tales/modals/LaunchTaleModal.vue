@@ -7,6 +7,8 @@ import FormProgress from '@/components/FormProgress.vue'
 import { useFormProgress } from '@/composables/useFormProgress'
 import type { ConfirmRequest } from '../types/TalesTypes'
 import { useModalStore } from '@/stores/modalStore'
+import HelpIcon from '@/components/HelpIcon.vue'
+import PageStatusMessage from '@/components/PageStatusMessage.vue'
 
 // --- INITIALIZE STORES ---
 const taleStore = useTaleDraftStore()
@@ -120,15 +122,33 @@ async function handleFormSubmission() {
 
 <template>
 
+    <template v-if="taleStore.CannotPublish()">
+
+       <PageStatusMessage
+        title="Incomplete Tale!"
+        message="Tale cannot be published without a title, category, country, details, summary, or reality check"
+        icon="warning"
+        :is-standalone="true"
+        />
+
+    </template>
+
+    <template v-else>
+
      <div class="form-container">
 
-    <h2>Get this tale on the road!!!</h2>
+        <div class="form-header">
+    
+           <h2>Get this tale on the road!!!</h2>
+        <HelpIcon topic="CreateTale" />
+    </div>
+   
 
     <FormProgress :progress="progressState" />
 
     <form @submit.prevent="handleFormSubmission" autocomplete="off">
 
-        <fieldset :disabled="progressState.type === 'Loading' || lockSubmission">
+        <fieldset class="no-borders" :disabled="progressState.type === 'Loading' || lockSubmission">
          <div class="ticks">
             <input 
                   v-model="formData.confirm" 
@@ -146,7 +166,7 @@ async function handleFormSubmission() {
    <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--secondary"  
               :disabled="progressState.type === 'Loading' || lockSubmission"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Launch' }}
@@ -154,6 +174,8 @@ async function handleFormSubmission() {
         </div>
     </form>
   </div>
+
+    </template>
 
 </template>
 

@@ -1,80 +1,150 @@
 @import "variables.less";
 
+/* Base Button */
 .btn {
-    width: auto;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    height: 2rem;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 0.6rem;
-    border-radius: 99999px;
+    gap: 0.25rem;
+    padding: 0 0.9rem;
+    font-size: 1rem;
+    height: 2.5rem;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.25s ease;
+    position: relative;
     text-transform: capitalize;
-    color: var(--text-color);
-    border: 2px solid transparent;
-     min-width: 100px;
-
-
-    @media @smallDevice {
-        font-size: 0.85rem;
+    font-size: 0.9rem;
+    opacity: 1;
+   
+    &:hover{
+     opacity: 0.65;
     }
 
-    @media @largeDevice {
-        font-size: 0.9rem;
+    & svg{
+        stroke-width: 1.5;
+        margin-right: 0.25rem;
+    }
+   
+    
+/* Secondary Button */
+&--secondary {
+    color: var(--primary-button-text-color);
+    border: 1.6px solid var(--border-color);
+
+    &-white{
+        border-color:@white-color;
+        color: @white-color;
     }
 
-    &.primary {
-        background-color: inherit;
-
-       border-color: var(--hero-background-color);
-
-       
-
-        
-        //border-color: var(--hero-background-color);
-        /*&:hover {
-            box-shadow: var(--hightlight-shadow-color);
-        }*/
-        &:hover {
-            /*box-shadow: var(--hightlight-shadow-color);*/
-            box-shadow: @box-shadow;
-        }
-        
+       &-rounded{
+         border-radius: 9999px;
+      }
+ 
+    &:hover{
+        border-color: var(--surface-border-color);
     }
 
-    &.secondary {
-        background-color: var(--hero-background-color);
-        border-color: var(--secondary-button-border-color);
-        border-color: var(--hero-background-color);
- border-color: var(--native-background-color);
-        &:hover {
-            /*box-shadow: var(--hightlight-shadow-color);*/
-            box-shadow: @box-shadow;
-        }
-    }
+}
 
-    &.contrast {
-        background-color: var(--text-color);
-        color: var(--background-color);
-        border-color: var(--text-color);
+/* Primary Button */
+&--primary {
+    color: @white-color;
+    background-color:@link-color;
+}
 
-        &:hover {
-            /*box-shadow: var(--hightlight-shadow-color);*/
-            background-color: var(--hover-color);
-        }
+&--danger {
+    color: @danger-text-color;
+    background: @danger-background-color;
+    border-color:@danger-border-color;
+ 
+    &:hover {
+        background: darken(@danger-background-color, 10%);
     }
 }
 
+&--success {
+    color: @success-text-color;
+    background: @success-background-color;
+    border-color:@success-border-color;
+ 
+    &:hover {
+        background: darken(@success-background-color, 10%);
+    }
+}
+
+  &--warning {
+     color: @warning-text-color;
+    background: @warning-background-color;
+    border-color:@warning-border-color;
+ 
+    &:hover {
+        background: darken(@warning-background-color, 10%);
+    }
+  }
+
+  &--outscribe{
+    border-radius: 9999px;
+
+      &-gold{
+         color: @white-color;
+         background-color:@link-color;
+      }
+
+        &-link{
+         color: @white-color;
+         background-color:@link-color;
+      }
+
+        &-plain{
+         color: var(--texr-color);
+         background-color:var(--background-color);
+         border: 1.6px solid var(--border-color);
+      }
+
+    // ::before pseudo-element creating the clean circled plus sign
+    &::before {
+      content: "+";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      width: 20px;
+      height: 100%;
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-weight: inherit;
+      line-height: 1;
+      margin-top: -0.25rem;
+      color:inherit;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+  }
+
+ &--hide-text{
+
+        
+        @media @phone, @phablet {
+            display: none;
+        }
+    }
+  
+}
+
 .btn-group {
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 0.25rem;
+    gap: 1rem;
 
     &.bordered {
+         padding-bottom: 1rem;
+        margin-bottom: 1rem;
         border-bottom: 1px solid var(--border-color);
+    }
+
+    & .btn{
+         min-width: 100px;
     }
 
 }

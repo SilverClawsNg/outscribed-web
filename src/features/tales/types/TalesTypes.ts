@@ -1,8 +1,8 @@
-import type { Country, Category, TaleStatus, VoteType, ContentType } from '@/utils/enumHelper' // 🎯 Import your clean semantics
+import type { Country, Category, TaleStatus, ReactionType, ContentType } from '@/utils/enumHelper' // 🎯 Import your clean semantics
 import { type Engageable, createDefaultUiState, type CommentPageListDto } from '@/features/engagements/types/EngagementTypes' // 🎯 Import your clean semantics
 import { reactive } from 'vue';
 import { type CreatorDto } from '@/features/identity/types/IdentityTypes' // 🎯 Import your clean semantics
-import { type InsightLatestListDto } from '@/features/insights/types/InsightsTypes' // 🎯 Import your clean semantics
+import type{  TagDto} from '@/features/global/types/GlobalTypes' // 🎯 Import your clean semantics
 
 /**
  * 🧱 BASE TALE COMPONENT
@@ -46,10 +46,10 @@ export interface TaleDraftListDto {
   photo: string | null;
   photoCaption: string | null;
   hasEngagement: boolean;
-  country: Country | null;
+  country: Country;
   category: Category;
   status: TaleStatus,
-  tags: TagDraftDto[];
+  tags: TagDto[];
   realityCheckTitle: string | null;
   realityCheckSummary: string | null;
   realityCheckSource: string | null;
@@ -73,13 +73,11 @@ export interface TaleListDto {
   readingTime: number;
   summary: string;
   photo: string;
-  insightsCount: number;
-  country: Country | null;
+  country: Country;
   category: Category;
   isVisible: boolean;
   engagement: Engageable
 }
-
 
 export interface TaleDetailDto {
   taleId: string;
@@ -93,11 +91,10 @@ export interface TaleDetailDto {
   photoCaption: string;
   addendum: string | null;
   addendumDate: string | null;
-  country: Country | null;
+  country: Country;
   category: Category;
   status: TaleStatus,
-  tags: TagDraftDto[];
-  insightscount: number;
+  tags: TagDto[];
   readingTime: number;
   isArchived: boolean;
   realityCheckTitle: string;
@@ -110,6 +107,8 @@ export interface TaleDetailDto {
 export interface CreateRequest {
     title: string; 
     category: Category;
+    country: Country | null;
+    dailyPromptId: string | null;
 }
 
 export interface CreateResponse { 
@@ -118,15 +117,18 @@ export interface CreateResponse {
     createdAt: string 
 }
 
-export interface TagDraftDto {
-  tagId: string; // Using string to handle backend Ulid representation
-  name: string;
+export interface CreateTalePayload {
+  category?: string | null;
+  country?: string | null; // ISO code or slug, e.g., 'NG', 'ZZ'
+  dailyPromptId?: string | null;
 }
 
 export interface UpdateRequest {
   taleId: string;
   title: string;
+  summary: string;
   category: Category | '-1';
+  country: Country | '-1';
 }
 
 export interface UpdateCountryRequest {
@@ -183,7 +185,7 @@ export interface GetTaleDetailPersonalizeResponse {
  hasFlagged: boolean;
   isFavorite: boolean;
   iscreatorFavorite: boolean;
-  myVote: VoteType;
+  myReaction: ReactionType;
 }
 
 export function initializeTaleListEngagement(rawTale: any): TaleListDto {
@@ -201,16 +203,20 @@ export function initializeTaleListEngagement(rawTale: any): TaleListDto {
       viewsCount: rawTale.viewsCount || 0,
       upvotesCount:rawTale.upvotesCount || 0,
       downvotesCount: rawTale.downvotesCount || 0,
+      transformedPerspectivesCount: rawTale.transformedPerspectivesCount || 0,
+      exposesRealitiesCount: rawTale.exposesRealitiesCount || 0,
+      sparksDebatesCount: rawTale.sparksDebatesCount || 0,
+      missedCriticalContextsCount: rawTale.missedCriticalContextsCount || 0,
+      lacksRealWorldRelevancesCount: rawTale.lacksRealWorldRelevancesCount || 0,
       commentsCount: rawTale.commentsCount || 0,
       favoritesCount: rawTale.favoritesCount || 0,
       sharesCount: rawTale.sharesCount || 0,
       flagsCount: rawTale.flagsCount || 0,
-      insightsCount: rawTale.insightsCount || 0,
       
       // 🔒 Phase 1 Personalization Defaults (Overwritten during Auth check sync)
       isFavorite: false,
       hasFlagged: false,
-      myVote: 'None', // 🎯 Establishes 'Upvote' | 'Downvote' | 'None' baseline
+      myReaction: 'None', // 🎯 Establishes 'Upvote' | 'Downvote' | 'None' baseline
 
       isEngagementLoaded: false,
 
@@ -235,14 +241,18 @@ export function initializeTaleDetailEngagement(rawTale: any): TaleDetailDto {
       commentsCount: 0,
       upvotesCount: 0,
       downvotesCount: 0,
+      transformedPerspectivesCount: 0,
+      exposesRealitiesCount: 0,
+      sparksDebatesCount: 0,
+      missedCriticalContextsCount: 0,
+      lacksRealWorldRelevancesCount: 0,
       favoritesCount: 0,
       flagsCount: 0,
-      insightsCount: 0,
       
       // 🔒 Phase 1 Personalization Defaults
       isFavorite: false,
       hasFlagged: false,
-      myVote: 'None', 
+      myReaction: 'None', 
 
       isEngagementLoaded: false,
       
@@ -265,7 +275,6 @@ export function hydrateTaleEngagement(targetEngagement: Engageable, stats: Engag
     downvotesCount: stats.downvotesCount ?? 0,
     favoritesCount: stats.favoritesCount ?? 0,
     flagsCount: stats.flagsCount ?? 0,
-    insightsCount: stats.insightsCount ?? 0
 
   });
 }
@@ -277,12 +286,10 @@ export interface TaleStatDto {
       commentsCount: 0;
       favoritesCount: 0;
       sharesCount: 0;
-      insightsCount: 0;
       flagsCount: 0;
 }
 
 export interface GetTalePageEnrichmentResponse {
-  insights: InsightLatestListDto[];
       comments: CommentPageListDto[];
       stats: Engageable;
 }

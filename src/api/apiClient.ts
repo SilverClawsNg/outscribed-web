@@ -1,28 +1,7 @@
 import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import axiosRetry from 'axios-retry'
 import { APIError } from '../api/apiTypes'
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore'
-
-/**
- * 🔒 Private internal utility to extract device tracking context safely from cookies.
- * Contains safety fallbacks for Server-Side Rendering (SSR) or browser environments with disabled cookies.
- */
-function getDeviceIdInternal(): string | null {
-  if (typeof document === 'undefined' || !document.cookie) return null
-
-  try {
-    const name = "DeviceId="
-    const decodedCookie = decodeURIComponent(document.cookie)
-    const ca = decodedCookie.split(';')
-    for (let i = 0; i < ca.length; i++) {
-      const c = (ca[i] ?? '').trim()
-      if (c.indexOf(name) === 0) return c.substring(name.length, c.length)
-    }
-  } catch (err) {
-    console.error('[Network Engine]: Failed to decode tracking fingerprint cookies:', err)
-  }
-  return null
-}
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore'
 
 const commonConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -56,6 +35,7 @@ export const authApiClient = axios.create({
 // 🎯 APPLIED EXCLUSIVELY TO RESOURCE API CALLS, NOT AUTH CALLS
 axiosRetry(apiClient, {
   retries: 3,
+  shouldResetTimeout: true,
   retryDelay: axiosRetry.exponentialDelay,
   retryCondition: (error: AxiosError) => {
     const isIdempotent = axiosRetry.isNetworkOrIdempotentRequestError(error)
@@ -76,24 +56,17 @@ axiosRetry(apiClient, {
 })
 
 // 🎯 REQUEST INTERCEPTOR: Pure security token and metadata injection
+// 🎯 REQUEST INTERCEPTOR: Pure security token injection
+
 apiClient.interceptors.request.use(
-  async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => { // 🔄 Force strict type here
+  async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
+    
+    // Ensure cross-origin requests include the HttpOnly Device ID Cookie
+    config.withCredentials = true;
 
-    // 1. AUTOMATIC DEVICE ID INJECTION
-    const authEndpoints = ['/api/login', '/api/access', '/api/logout', '/api/token/refresh']
-    const currentUrl = config.url?.toLowerCase() || ''
-
-    if (authEndpoints.some(endpoint => currentUrl.endsWith(endpoint))) {
-      const deviceId = getDeviceIdInternal()
-      if (deviceId) {
-        config.headers['X-Device-Id'] = deviceId
-        console.log(`[Network Engine]: Fingerprint X-Device-Id attached to ${config.url}`)
-      }
-    }
-
-    // 2. CRYPTOGRAPHIC ACCESS TOKEN INJECTION
+    // CRYPTOGRAPHIC ACCESS TOKEN INJECTION
     if (config.meta?.requiresAuth) {
-      const authStore = useAuthStore()
+      const authStore = useAuthenticationStore()
       const tokenResult = await authStore.getAccessToken()
       
       if (tokenResult.status === 200 && tokenResult.token) {
@@ -109,7 +82,7 @@ apiClient.interceptors.request.use(
       }
     }
     
-    return config // 🎯 This must remain an InternalAxiosRequestConfig
+    return config
   },
   (error) => Promise.reject(error)
 )

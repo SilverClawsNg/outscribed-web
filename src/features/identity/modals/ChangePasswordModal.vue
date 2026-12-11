@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, computed, onBeforeMount } from 'vue'
 
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore'
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore'
 import { useModalStore } from '@/stores/modalStore'
 import { useFormProgress } from '@/composables/useFormProgress'
 import FormProgress from '@/components/FormProgress.vue'
 import { APIError } from '@/api/apiTypes'
 import type { ChangePasswordRequest } from '../types/IdentityTypes'
 
-const authStore = useAuthStore()
+const authStore = useAuthenticationStore()
 const modalStore = useModalStore()
 
 // 🎯 1. INITIALIZE LOCAL FORM DATA CONTAINER
@@ -138,7 +138,7 @@ onMounted(() => {
         v-model="formData.oldPassword" 
         :type="oldPasswordVisible ? 'text' : 'password'" 
         class="form-field" 
-        placeholder="Password" 
+        placeholder="Old Password" 
       />
     </fieldset>
 
@@ -158,7 +158,7 @@ onMounted(() => {
         v-model="formData.newPassword" 
         :type="newPasswordVisible ? 'text' : 'password'" 
         class="form-field" 
-        placeholder="Password" 
+        placeholder="New Password" 
       />
     </fieldset>
 
@@ -166,7 +166,7 @@ onMounted(() => {
         {{ validationErrors.newPassword }}
       </span>
 
-         <fieldset :disabled="progressState.type === 'Loading'">
+         <fieldset class="no-borders" :disabled="progressState.type === 'Loading'">
       <div class="ticks">
 
   <input 
@@ -186,7 +186,7 @@ onMounted(() => {
         <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--primary"  
             :disabled="progressState.type === 'Loading'"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Change' }}

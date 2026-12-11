@@ -33,31 +33,72 @@ const contentTypeClass = computed(() => {
     : 'unknown'
 })
 
-
 </script>
-
 <template>
-  <article class="timeline-details__card">
-    <section class="timeline-details__metadata">
-      <p class="timeline-details__date">— {{ toTimelineDate(timeline.happenedAt) }}</p>
+  <article class="timeline-card">
+    <section class="timeline-card__metadata">
+      <p class="timeline-card__date"> — {{ toTimelineDate(timeline.happenedAt) }}</p>
       
-      <h2 :class="['timeline-details__type', contentTypeClass]">
-        <RouterLink :to="`/timeline?content=${timeline.contentType}`">
+      <RouterLink 
+          :to="`/timelines?contenttype=${timeline.contentType.toLowerCase()}`" 
+          class="timeline-card__type"
+          :class="['timeline-card__type', contentTypeClass ? `timeline-card__type--${contentTypeClass}` : '']"
+        >
           {{ ContentTypeDescriptions[timeline.contentType] || timeline.contentType }}
         </RouterLink>
-      </h2>
     </section>
 
-    <section class="timeline-details__text">
-      <TimelineActivityDispatcher 
+     <TimelineActivityDispatcher 
         :timeline="timeline" 
         @open-profile="emitOpenProfile" 
       />
-    </section>
+  
   </article>
 </template>
 
-
 <style lang="less" scoped>
-@import "@/assets/css/timeline.less";
+@import "@/assets/css/variables.less";
+
+.timeline-card {
+  padding: 1.5rem 0.5rem;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--border-color);
+ 
+  &__metadata {
+    height: auto;
+    display: flex;
+    margin-bottom: 1rem;
+    gap: 0.5rem;
+    justify-content: space-between;
+
+  }
+
+
+  &__date {
+    text-transform: capitalize;
+    font-size: 0.9rem;
+    color: var(--muted-text-color);
+    
+  }
+ 
+      &__type{
+         display: inline-block;
+          padding: 1px 2px;
+          border-radius: 4px;
+          border: 1px solid var(--surface-border-color);
+          background-color: var(--surface-background-color);
+          font-size: 0.725rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          transition: opacity 0.2s ease;
+    &:hover {
+      opacity: 0.85;
+    }
+
+      }
+
+   
+
+}
 </style>

@@ -65,21 +65,11 @@ onUnmounted(() => {
 </script>
 
 <template>
- 
-    <template v-if="!isLoggedIn">
-      <PageStatusMessage 
-        title="401: Unauthorized!" 
-        message="It appears you are not logged in or have been logged out. Login to continue to the timeline">
-        <template #actions>
-          <button class="btn primary" @click="redirectToLogin">Login</button>
-        </template>
-      </PageStatusMessage>
-    </template>
-    
-    <template v-else-if="isLoading">
-      <div class="loader-container">
-        <p class="loader"></p>
-      </div>
+     
+    <template v-if="isLoading">
+    <div class="loader" role="status" aria-label="Loading account">
+  <p class="loader__dot"></p>
+</div>
     </template>
 
     <template v-else-if="loadingError">
@@ -87,14 +77,17 @@ onUnmounted(() => {
         :title="loadingError.title" 
         :message="loadingError.detail">
         <template v-if="loadingError.status === 401" #actions>
-          <button class="btn primary" @click="redirectToLogin">Login</button>
+          <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
         </template>
-        
+          <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
       </PageStatusMessage>
     </template>
 
      <template v-else-if="accountStatus">
-    
     
   <div class="page-status-message-container">
 
@@ -126,7 +119,7 @@ onUnmounted(() => {
          <p class="alt">Your past published work remains accessible on OutScribed, but your profile page is hidden. You can restore your profile and publishing privileges. To continue, click the link below</p>
        <div class="actions">
         <button 
-              class="btn primary"
+              class="btn btn--primary" 
               aria-label="Unarchive Profile"
               title="Unarchive"
                 @click="modalStore.push('UnarchiveProfile', 'Unarchive Profile')"
@@ -145,7 +138,7 @@ onUnmounted(() => {
         <p class="alt">Your account has been <strong>suspended by administrative action</strong>.</p>
         <p class="alt">Publishing privileges have been paused. If you believe this action was taken in error, you may file an appeal with support. To continue, click the link below</p>
         <button 
-              class="btn primary"
+              class="btn btn--primary" 
               aria-label="Appeal Suspension"
               title="Appeal Suspension"
                 @click="modalStore.push('AppealSuspension', 'Appeal Suspension')"
@@ -166,10 +159,12 @@ onUnmounted(() => {
     </template>
 
     <template v-else>
-     <PageStatusMessage
-         title='Unknown Error'
-        message="An unknown error occured loading profile. Refresh page and try again.">
-      </PageStatusMessage>
+      <PageStatusMessage
+        title="Unknown Error!"
+        message="An unknown error occured loading profile. Refresh page and try again."
+        icon="warning"
+        :is-standalone="true"
+        />
     </template>
 
 </template>

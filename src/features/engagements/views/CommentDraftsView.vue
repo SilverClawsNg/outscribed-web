@@ -1,7 +1,7 @@
 <script setup lang="ts"> 
 
 // --- IMPORTS ---
-import { ref, onMounted, watch, onUnmounted } from 'vue' // 🛡️ Fix 2: Added missing 'watch' hook import
+import { ref, watch, onUnmounted } from 'vue' // 🛡️ Fix 2: Added missing 'watch' hook import
 import { useDraftCommentsStore } from '../stores/DraftCommentsStore'; 
 import { useDraftCommentsFilterStore } from '../stores/DraftCommentsFilterStore.ts'; 
 import { useRouter, useRoute } from 'vue-router'
@@ -10,7 +10,8 @@ import CommentDraftComponent from '../components/CommentDraftComponent.vue'
 import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
-import { useLoginHint } from '@/utils/authHelper'
+import SvgIcons from '@/components/SvgIcons.vue'
+import type { SortType } from '@/utils/enumHelper.ts';
 
 // --- INITIALIZE STORES ---
 const commentStore = useDraftCommentsStore();
@@ -43,7 +44,9 @@ async function initPage() {
   if (!isClean) {
     console.log('[Firewall] Stomping out double API call. Syncing browser string first...')
     
-    wasCleaned.value  = true
+    wasCleaned.value  = true;
+    isLoading.value = true;
+    loadingError.value = null;
 
     await router.replace({
       path: route.path,
@@ -82,22 +85,41 @@ async function initPage() {
   isLoading.value = false
 }
 
-// --- MOUNT PAGE ---
-onMounted(async () => {
-  await initPage();
-})
-
 // Watch for browser navigation query parameters changing (Handles back/forward buttons cleanly)
-watch(() => route.query, () => {
-  loadingError.value = null
-  initPage();
-}, { deep: true });
+watch(
+  () => route.fullPath,
+  async (newPath, oldPath) => {
+    if (newPath === oldPath) return
 
+    loadingError.value = null;
+    isLoading.value = true;
+
+    await initPage() 
+  },
+  { immediate: true }
+)
 
 // inside your HomeView.vue
 onUnmounted(() => {
   commentStore.abort();
 });
+
+async function setSort(sort: SortType) {
+  // 1. Update the store
+  commentFilterStore.sort = sort;
+
+  isLoading.value = true;
+  loadingError.value = null;
+
+  // 2. Push/Replace the URL query. 
+  // This single call updates the browser URL AND automatically triggers your route watcher 
+  // (or page reload hook) to fetch the data cleanly without a double-firewall trip.
+  await router.replace({
+    path: route.path,
+    query: commentFilterStore.getAsDictionary()
+  });
+}
+
 
 </script>
 
@@ -105,43 +127,52 @@ onUnmounted(() => {
 
   <template v-if="isLoading">
 
-    <div class="loader-container">
-      <p class="loader"></p>
-    </div>
+  <div class="loader" role="status" aria-label="Loading comments">
+  <p class="loader__dot"></p>
+</div>
 
   </template>
 
   <template v-else-if="loadingError">
 
     <PageStatusMessage 
-      :title="loadingError.title || 'Error Loading Drafts'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
-      <template v-if="loadingError.status == 401" #actions>
-        <button class="btn primary" @click="redirectToLogin">Login</button>
+      :title="loadingError.title || 'Error Loading Lists'" 
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+      icon="warning"
+      :is-standalone="true">
+        <template v-if="loadingError.status == 401" #actions>
+        <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
       </template>
+        <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
     </PageStatusMessage>
 
   </template>
 
    <template v-else>
    
-      <div class="shared__page-title">
-        <h1>My Comments</h1>
-        <button class="btn primary" @click="modalStore.push('DraftCommentsFilter', 'Filter Drafts')">Filter</button>
-      </div>
-
-      <template v-if="wasCleaned">
-     <div class="shared__content-warning">
-       <span class="icon">⚠️</span>
-      <p>
-      Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the
-      <button @click="modalStore.push('DraftCommentsFilter', 'Filter Drafts')">filter</button> link to filter correctly.
-      </p>
-      
-     </div>
+    <template v-if="wasCleaned">
+     <div class="container">
+          <PageStatusMessage 
+              title="Invalid Filters Removed!" 
+              message="Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the filter button above to filter correctly."
+              icon="warning" 
+              :is-standalone="true"
+            />
+        </div>
     </template>
 
   <template v-if="commentStore.comments && commentStore.comments.length > 0">
+
+     <header class="page-header">
+        <h1 class="page-header__title">Commentaries</h1>
+        <p class="page-header__subtitle">
+         Discussions help diagnose issues raised by tales
+        </p>
+      </header>
 
        <InfiniteScroller
         :has-next="commentStore.hasNext"
@@ -150,8 +181,7 @@ onUnmounted(() => {
         @load-more="commentStore.loadMoreComments"
         @retry="commentStore.loadMoreComments">
 
-        <div class="shared__container">
-
+      <div class="container container--offset-top">
        <CommentDraftComponent 
         v-for="comment in commentStore.comments" 
         :key="comment.commentId" 
@@ -160,14 +190,57 @@ onUnmounted(() => {
     
        </InfiniteScroller>
 
+             
+       <!-- Fixed Bottom Filter & Sort Footer -->
+    <footer class="page-footer-bar">
+      <div class="page-footer-bar__inner">
+        <!-- Quick Sort: Newest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: commentFilterStore.sort === '-1' || commentFilterStore.sort === 'MostRecent' }"
+          @click="setSort('MostRecent')"
+        >
+          Newest
+        </button>
+
+        <span class="footer-divider">|</span>
+
+        <!-- Quick Sort: Oldest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: commentFilterStore.sort === 'LeastRecent' }"
+          @click="setSort('LeastRecent')"
+        >
+          Oldest
+        </button>
+
+        <span class="footer-divider">|</span>
+
+        <!-- More Filters Modal Trigger -->
+        <button 
+          type="button" 
+          class="footer-filter-btn footer-filter-btn--more" 
+            @click="modalStore.push('DraftCommentsFilter', 'Filter Drafts')"
+        >
+         
+          More filters
+        </button>
+      </div>
+    </footer>
+
   </template>
 
   <template v-else>
     <PageStatusMessage
-      title="404: Not Found!"
-      message="No drafts found. Any draft comments created offline or in-progress will show up here.">
+      title="No Comment Found!"
+      message="We could not find any comment for this account. Any comment made will show up here."
+      icon="inbox"
+      :is-standalone="true">
     </PageStatusMessage>
-  </template>
+    </template>
+
   </template>
 
 </template>

@@ -7,7 +7,7 @@ import { getAsync } from '@/api/apiGetServices'
 import {postAsync } from '@/api/apiPostServices'
 import type{UserListDto, GetUserListResponse} from '../types/IdentityTypes.ts';
 import {initializeUserListEngagement} from '../types/IdentityTypes.ts';
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore.ts';
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore';
 import { useLoginHint } from '@/utils/authHelper'
 import { useUserListFilterStore } from './UserListFilterStore.ts'
 
@@ -46,15 +46,17 @@ export const useUserListStore = defineStore('userList', () => {
    */
 
 // 1. Initial Load Path
-async function loadUsers(apiPathWithFilters: string): Promise<{ success: boolean; error: APIError | null }> {
+async function loadUsers(apiPathWithFilters: string, isAuthorized: boolean): Promise<{ success: boolean; error: APIError | null }> {
 
+  reset()
+  
   try {
 
       // Spawn a fresh controller instance for this specific execution pass
         feedController = new AbortController();
 
     // Note: Assuming getAsync is part of your API client layer
-    const outcome = await getAsync<GetUserListResponse>(apiPathWithFilters, true, {} as GetUserListResponse,
+    const outcome = await getAsync<GetUserListResponse>(apiPathWithFilters, isAuthorized, {} as GetUserListResponse,
       feedController.signal
     );
 
@@ -281,7 +283,16 @@ async function loadMoreUsers() {
 
 
   }
-
+  
+  function reset() {
+    users.value = [];
+    pointer.value = '1';
+    hasNext.value = false;
+     anchor.value = null;
+     loadMoreError.value = null;
+     baseRoute.value = 'api/users';
+     isFetchingMore.value = false;
+  }
 
    function abort() {
     if (feedController) {
@@ -294,6 +305,8 @@ async function loadMoreUsers() {
       hydrateController = null;
       console.log('[Store]: Requests successfully canceled.');
     }
+
+    reset()
   }
 
   return {

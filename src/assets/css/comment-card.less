@@ -1,0 +1,148 @@
+@import "variables.less";
+
+.comment-card {
+  width: 100%;
+   padding: 1.5rem 0;
+  border-bottom: 2px dotted var(--border-color);
+  
+   &__header {
+    display: flex;
+    align-items: center;
+    justify-content:space-between;
+    margin-bottom: 1rem;
+    column-gap: 0.5rem;
+
+
+  }
+
+  &__header-left{
+    display: flex;
+    align-items:center;
+     column-gap: 0.25rem;
+  }
+
+  
+   &__content-type {
+         display: inline-block;
+          padding: 1px 2px;
+          border-radius: 4px;
+          border: 1px solid var(--surface-border-color);
+          background-color: var(--surface-background-color);
+          font-size: 0.725rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          transition: opacity 0.2s ease;
+
+          &--focus{
+
+            @media @phablet, @largeDevice{
+              --body-text-color: #52525B;
+            }
+          }
+
+    &:hover {
+      opacity: 0.85;
+    }
+
+      }
+
+  &__author-link {
+    column-gap: 0.25rem;
+  }
+
+  &__date {
+    font-size: 0.9rem;
+  }
+  
+  &__text {
+    position: relative;
+    margin-bottom: 1rem;
+
+    &--system {
+      font-style: italic;
+    }
+
+    .rich-text {
+      max-height: 7.8rem;
+      overflow: hidden;
+      transition: max-height 0.8s ease;
+
+      &:not(.truncated) {
+        max-height: 200rem;
+      }
+    }
+
+  }
+
+  
+  &__expand-btn {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3rem;
+    background: linear-gradient(to bottom, transparent, var(--background-color));
+    border: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    cursor: pointer;
+
+    .caret-down {
+      width: 0;
+      height: 0;
+      border-left: 0.35rem solid transparent;
+      border-right: 0.35rem solid transparent;
+      border-top: 0.35rem solid var(--body-text-color);
+    }
+
+    &:hover .caret-down {
+      border-top-color: var(--hover-background-color);
+    }
+  }
+
+  &__action{
+    font-weight: normal;
+    text-decoration: underline;
+
+    &:hover{
+      text-decoration: none;
+    }
+  }
+
+ 
+  // --- Metrics ---
+  &__stats {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  &__stat {
+    display: flex;
+    align-items: center;
+    column-gap: 0.25rem;
+
+    span {
+      font-weight: 600;
+    }
+  }
+
+  // --- Footer Actions ---
+  &__footer {
+    display: flex;
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  &__save-btn {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25rem;
+    height: 40px;
+  }
+
+}

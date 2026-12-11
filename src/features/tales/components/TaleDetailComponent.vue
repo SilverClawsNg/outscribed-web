@@ -1,26 +1,28 @@
 <script setup lang="ts">
 
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useModalStore } from '@/stores/modalStore'
 import SvgIcons from '@/components/SvgIcons.vue'
 import { useTaleDetailStore } from '../stores/TaleDetailStore';
 import { useEngagement } from '@/composables/useEngagement';
 import LatestCommentComponent from '@/features/engagements/components/LatestCommentComponent.vue'
-import LatestInsightComponent from '@/features/insights/components/LatestInsightComponent.vue'
+import { useContentCommentsStore } from '@/features/engagements/stores/ContentCommentsStore.ts';
 
-import { formatAddendum, formatCounts } from '@/utils/stringHelpers'
-import { toRelativeTime, toShortDate } from '@/utils/dateExtensions'
-import { mediaHelper } from '@/utils/mediaHelper'
-import { getEngagementMetadata, type ActiveContentContext } from '@/features/engagements/types/EngagementTypes'
+import { formatCounts } from '@/utils/stringHelpers'
+import { toShortDate } from '@/utils/dateExtensions'
+import { getEngagementMetadata, type ActiveContentContext, type Engageable } from '@/features/engagements/types/EngagementTypes'
 import { type TaleDetailDto } from '../types/TalesTypes';
-import { CategoryDescriptions, CountryDescriptions } from '@/utils/descriptors'
-import { sanitizeHtml } from '@/utils/markupHelper';
-import ShareBar from '@/components/ShareBar.vue';
+import PageStatusMessage from '@/components/PageStatusMessage.vue'
+import { postAsync } from '@/api/apiPostServices'
+import { useLoginHint } from '@/utils/authHelper'
+import type { ReactionType } from '@/utils/enumHelper';
+import StoryContent from './StoryContentComponent.vue';
 
 // 2. Setup Shared Store Hooks
 const modalStore = useModalStore()
 const engage = useEngagement()
+const contentStore = useContentCommentsStore();
 
 const taleStore = useTaleDetailStore();
 
@@ -40,355 +42,963 @@ const content: ActiveContentContext = {
     title: tale.value.title,
     contentType: 'Tale',
     engagement: tale.value.engagement, // Live reactive proxy reference
-    writeCommentFromInline: false,
     pinnedComment: null
   };
 
 function viewComments() {
-  modalStore.push('ContentComments', 'Comments', content)
+  contentStore.setActiveContent(content);
+  modalStore.push('ContentComments', 'Comments')
 }
 
 function createComment() {
-  modalStore.push('CreateComment', 'New Comment', content)
+  contentStore.setActiveContent(content);
+  modalStore.push('CreateComment', 'New Comment')
 }
+
+interface ReactionConfig {
+  reactionType: ReactionType
+  label: string
+  description: string
+  countKey: keyof Engageable
+}
+
+const activeReaction = ref<string | null>(null)
+const expandedHelpId = ref<string | null>(null)
+const reactionConfigs: ReactionConfig[] = [
+  {
+    reactionType: 'TransformedPerspective',
+    label: 'Transformed my perspective',
+    description: 'This story completely changed how I see this issue and made me rethink what I used to believe.',
+    countKey: 'transformedPerspectiveCount' as keyof Engageable
+  },
+  {
+    reactionType: 'ExposesReality',
+    label: 'Exposes crucial realities',
+    description: 'Brings hidden rules, legal truths, or behind-the-scenes facts to light in a way that directly impacts everyday life.',
+    countKey: 'exposesRealityCount' as keyof Engageable
+  },
+  {
+    reactionType: 'SparksDebate',
+    label: 'Sparks necessary debate',
+    description: 'Raises important real-world questions that deserve open discussion, honest debate, and different points of view.',
+    countKey: 'sparksDebateCount' as keyof Engageable
+  },
+  {
+    reactionType: 'MissedCriticalContext',
+    label: 'Missed critical context',
+    description: 'Leaves out important background information or key legal facts needed to get the full picture.',
+    countKey: 'missedCriticalContextCount' as keyof Engageable
+  },
+  {
+    reactionType: 'LacksRealWorldRelevance',
+    label: 'Lacks real-world relevance',
+    description: 'Does not connect to actual everyday laws, practical situations, or real problems ordinary people face.',
+    countKey: 'lacksRealWorldRelevanceCount' as keyof Engageable
+  }
+]
+// Check active vote state directly against engagement model
+function isVoteActive(type: ReactionType): boolean {
+  return tale.value.engagement?.myReaction === type
+}
+
+function handleVoteClick(type: ReactionType) {
+  if (uiMeta.value.isVoteDisabled || tale.value.isArchived) return
+  engage.react(tale.value.engagement, type)
+}
+
+function toggleHelp(type: ReactionType) {
+  expandedHelpId.value = expandedHelpId.value === type ? null : type
+}
+
+type SupportedIconName = 'whatsapp' | 'twitter' | 'linkedin' | 'facebook' | 'email' | 'chain' | 'bookmark' | 'stats' | 'flag' | 'share'
+
+interface DirectShareLink {
+  name: string
+  type: string
+  iconName: SupportedIconName
+  url: string
+  modifier: string
+}
+
+const isNativeShareSupported = ref(false)
+const linkCopied = ref(false)
+const isLoggedIn = useLoginHint()
+
+onMounted(() => {
+  isNativeShareSupported.value = !!navigator.share
+})
+
+// --- SHARE METRIC LOGGING ---
+const logShareMetric = async (platformType: string) => {
+  try {
+    const endpoint = isLoggedIn.value ? 'api/sharing/authenticated' : 'api/sharing/anonymous'
+    const outcome = await postAsync(
+      endpoint,
+      {
+        contentId: tale.value.taleId,
+        content: 'Tale',
+        contact: platformType
+      },
+      isLoggedIn.value
+    )
+
+    if (outcome.value) {
+      Object.assign(tale.value.engagement, outcome.value)
+    }
+
+    localStorage.removeItem('tale:anchor:shares')
+  } catch (err) {
+    console.warn('Failed to log share metric:', err)
+  }
+}
+
+// --- NATIVE DEVICE SHARE ---
+const handleNativeShare = async () => {
+  try {
+    await navigator.share({
+      title: tale.value.title,
+      text: tale.value.summary,
+      url: tale.value.slug
+    })
+    await logShareMetric('native_share_sheet')
+  } catch (err) {
+    // User cancelled share sheet
+  }
+}
+
+// --- COPY DIRECT LINK ---
+const handleCopyLink = async () => {
+  try {
+    await navigator.clipboard.writeText(tale.value.slug)
+    linkCopied.value = true
+    await logShareMetric('CopyLink')
+
+    setTimeout(() => {
+      linkCopied.value = false
+    }, 2000)
+  } catch (err) {
+    console.error('Copy failed:', err)
+  }
+}
+
+// --- COMPUTED SOCIAL LINKS ---
+const encodedUrl = computed(() => encodeURIComponent(tale.value.slug || ''))
+const encodedTitle = computed(() => encodeURIComponent(tale.value.slug || ''))
+const shareText = computed(() => encodeURIComponent(`${tale.value.title} - ${tale.value.slug}`))
+
+const socialLinks = computed<DirectShareLink[]>(() => [
+  {
+    name: 'WhatsApp',
+    type: 'WhatsApp',
+    iconName: 'whatsapp',
+    url: `https://api.whatsapp.com/send?text=${shareText.value}`,
+    modifier: 'whatsapp'
+  },
+  {
+    name: 'Facebook',
+    type: 'Facebook',
+    iconName: 'facebook',
+    url: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl.value}`,
+    modifier: 'facebook'
+  },
+  {
+    name: 'X',
+    type: 'Twitter',
+    iconName: 'twitter',
+    url: `https://twitter.com/intent/tweet?text=${encodedTitle.value}&url=${encodedUrl.value}`,
+    modifier: 'twitter'
+  },
+  {
+    name: 'LinkedIn',
+    type: 'LinkedIn',
+    iconName: 'linkedin',
+    url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl.value}`,
+    modifier: 'linkedin'
+  },
+  {
+    name: 'Email',
+    type: 'Email',
+    iconName: 'email',
+    url: `mailto:?subject=${encodedTitle.value}&body=${encodeURIComponent(`I thought you might find this interesting:\n\n${tale.value.title}\n\n${tale.value.slug}`)}`,
+    modifier: 'email'
+  }
+])
 
 </script>
 
 <template>
 
-  <article class="content-details">
-    <section class="content-details__header-container">
-      <div class="content-details__header">
-        <h1 class="content-details__title">{{ tale.title }}</h1>
+<article class="story">
 
-        <div class="content-details__metadata-writer">
-          By 
-          <button 
-            class="at" 
-            @click="modalStore.push('Profile', 'Profile', tale.creator.accountId)"
+     <!-- Archive Banner -->
+        <template v-if="tale.isArchived">
+            <PageStatusMessage 
+              title="Tale is archived!" 
+              message="This tale has been archived by the author and is no longer publicly visible. We are showing you this archived version as a reference for discussions. Certain features such as voting, saving, and commenting have been disabled."
+              icon="archive" 
+              :is-bordered="true"
+            />
+      </template>
+      
+     <div class="story-options">
+
+        <button 
+              type="button"
+              class="story-options__btn" 
+              @click="modalStore.push('TaleStats', 'Tale Stats', tale)"
+              title="Tale Metrics"
+            >
+              <span class="story-options__btn--dot"></span>
+              <span class="story-options__btn--dot"></span>
+              <span class="story-options__btn--dot"></span>
+            </button>
+     </div>
+
+<StoryContent 
+      :title="tale.title"
+      :date="tale.createdAt"
+      :summary="tale.summary"
+      :photo="tale.photo"
+      :photo-caption="tale.photoCaption"
+      :content="tale.detail"
+      :reading-time="tale.readingTime"
+      :reality-check-title="tale.realityCheckTitle"
+      :reality-check-summary="tale.realityCheckSummary"
+      :reality-check-source="tale.realityCheckSource"
+      :reality-check-url="tale.realityCheckUrl"
+      :category="tale.category"
+      :country="tale.country"
+      :tags="tale.tags"
+      :addendum="tale.addendum"
+      :addendum-date="tale.addendumDate"
+    />
+      
+  <section class="story-reactions">
+
+    <h3 class="story-reactions__title">How did this tale impact you?</h3>
+
+    <div class="story-reactions__grid">
+      <div
+        v-for="item in reactionConfigs"
+        :key="item.reactionType"
+        class="story-reactions-card"
+        :class="{ 'story-reactions-card--expanded': expandedHelpId === item.reactionType }"
+      >
+        <!-- TWO-COLUMN ROW CONTAINER -->
+        <div class="story-reactions-card__row">
+          <!-- COLUMN 1: VOTE SELECTION BUTTON -->
+          <button
+            type="button"
+            class="reaction-column"
+            :class="{ 
+              'reaction-column--active': isVoteActive(item.reactionType),
+              'reaction-column--disabled': uiMeta.isVoteDisabled || tale.isArchived
+            }"
+            :disabled="uiMeta.isVoteDisabled || tale.isArchived"
+            @click="handleVoteClick(item.reactionType)"
           >
-            {{ tale.creator.username }}
+            <div class="reaction-column__checkbox-wrapper">
+              <span class="reaction-column__custom-checkbox" :class="{ 'is-checked': isVoteActive(item.reactionType) }">
+                <SvgIcons name="checkbox" />
+              </span>
+            </div>
+
+            <span class="reaction-column__label">{{ item.label }}</span>
+
+            <span class="reaction-column__count">
+              {{ formatCounts(tale.engagement[item.countKey] as number) }}
+            </span>
+          </button>
+
+          <!-- COLUMN 2: SOLID HELP TOGGLE BUTTON (2.5rem / 40px) -->
+          <button
+            type="button"
+            class="reaction-help-column"
+            :class="{ 'reaction-help-column--active': expandedHelpId === item.reactionType }"
+            @click="toggleHelp(item.reactionType)"
+            :title="`Learn what '${item.label}' means`"
+            aria-label="Toggle reaction description"
+          >
+            ?
           </button>
         </div>
 
-        <section class="content-details__metadata">
-          <div class="content-details__metadata-date">
-            <SvgIcons name='clock' /> {{ toShortDate(tale.createdAt) }}
-          </div>
-
-          <div class="content-details__metadata-category">
-           <SvgIcons name='tag' /> 
-            <router-link 
-              :to="`/tales?category=${tale.category}`" 
-              class="content-details__category">
-              {{ CategoryDescriptions[tale.category] }}
-            </router-link>
-          </div>
-
-          <div v-if="tale.country" class="content-details__metadata-country">
-             <SvgIcons name='globe' />
-            <router-link 
-              :to="`/tales?country=${tale.country}`" 
-              class="content-details__country"
-            >
-              {{ CountryDescriptions[tale.country] }}            
-              </router-link>
-          </div>
-
-          <div class="content-details__hamburger">
-            <button @click="modalStore.push('TaleStats', 'Tale Stats', tale)">
-              <div></div><div></div><div></div>
-            </button>
-          </div>
-        </section>
-
-        <section class="content-details__summary">
-          {{ tale.summary }}
-        </section>
-      </div>
-    </section>
-
-    <section class="content-details__main-container">
-      <figure v-if="tale.photo" class="content-details__image">
-        <img :src="mediaHelper.getUrl(tale.photo, 'tales', 'full') || undefined" :alt="tale.photoCaption" />
-        <figcaption class="content-details__image-caption">
-          {{ tale.photoCaption }}
-        </figcaption>
-      </figure>
-
-      <section class="content-details__reading-time">
-        — {{ tale.readingTime }} Minutes Read
-      </section>
-
-      <template v-if="tale.isArchived">
-        <section class="content-details__warning">
-            <p>
-                This tale has been archived by the author and is no longer publicly visible. We are showing you this archived version as a reference for the discussions and learnings that have stemmed from it. Certain features such as upvoting, downvoting, favoriting, and commenting have been disabled to respect the author's decision to archive. We encourage you to explore the author's other insights and tales for more of their perspectives and contributions.
+        <!-- EXPANDABLE DESCRIPTION DRAWER -->
+        <Transition name="expand-help">
+          <div v-if="expandedHelpId === item.reactionType" class="reaction-card__help-drawer">
+            <p class="help-text">
+              <strong>What this means:</strong> {{ item.description }}
             </p>
-        </section>
-      </template>
-
-      <!-- Renders safe HTML details -->
-      <section class="shared__rich-text" v-html="sanitizeHtml(tale.detail)"></section>
-
-      <section v-if="tale.addendum && tale.addendumDate" class="content-details__addendum">
-        <h4>Addendum - Last Updated {{ toShortDate(tale.addendumDate) }}</h4>
-        <ol>
-          <li v-for="(addendum, index) in formatAddendum(tale.addendum)" :key="index">
-            {{ addendum }}
-          </li>
-        </ol>
-      </section>
-
-      <section v-if="tale.realityCheckTitle" class="content-details__realitycheck">
-       
-        <h2 class="content-details__realitycheck-source">
-         / <span>reality check</span> / {{ tale.realityCheckSource }}
-        </h2>
-        <h3 class="content-details__realitycheck-title">
-          {{ tale.realityCheckTitle }}
-        </h3>
-        <div class="content-details__realitycheck-summary">
-          {{ tale.realityCheckSummary }}
-          <button @click="showExternalLink = !showExternalLink">...Continue Reading</button>
-          
-          <div v-if="showExternalLink" class="shared__popover">
-            <div class="shared__popover-arrow"></div>
-            <p class="shared__popover-text">You would be redirected to {{ tale.realityCheckUrl }}</p>
-            <div class="shared__popover-actions">
-              <a 
-                :href="tale.realityCheckUrl" 
-                target="_blank" 
-                class="content-details__realitycheck-action"
-                @click="showExternalLink = false">
-                Yes
-              </a>
-              <button class="btn-cancel" @click="showExternalLink = false">No</button>
-            </div>
           </div>
-        </div>
-      </section>
-
-      <section v-if="tale.tags && tale.tags.length > 0" class="content-details__tags">
-        <h4>Tagged In</h4>
-        <span class="divider line"></span>
-        <span v-for="tag in tale.tags" :key="tag.tagId">
-          #<router-link :to="`/tales?tag=${tag.tagId}`">{{ tag.name }}</router-link>
-        </span>
-      </section>
-
-      <section class="content-disclaimer">
-        Disclaimer: This story is a product of the writer's imaginations and artistic freedom. 
-         <button @click="modalStore.push('TaleDisclaimer', 'Disclaimer')">
-              [Read full disclaimer]
-            </button>
-      </section>
-
-      <section class="content-details__engagement-container">
-        <div class="content-details__engagement">
-          <h4>Was this tale helpful?</h4>
-
-          <div class="content-details__engagement-rating-buttons">
-            <button 
-              class="btn primary" 
-              :disabled="uiMeta.isVoteDisabled || tale.isArchived"
-              @click="engage.vote(tale.engagement, 'Upvote')"
-            >
-              <span :class="['check-box', uiMeta.isUpvoteChecked]">✓</span>
-              <span class="label">Yes</span>
-              <span class="stats">{{ formatCounts(tale.engagement.upvotesCount) }}</span>
-            </button>
-
-            <button 
-              class="btn secondary" 
-              :disabled="uiMeta.isVoteDisabled || tale.isArchived"
-              @click="engage.vote(tale.engagement, 'Downvote')"
-            >
-              <span :class="['check-box', uiMeta.isDownvoteChecked]">✓</span>
-              <span class="label">No</span>
-              <span class="stats">{{ formatCounts(tale.engagement.downvotesCount) }}</span>
-            </button>
-          </div>
-
-          <div class="content-details__engagement-favorite">
-            <button 
-              :disabled="uiMeta.isFavoriteDisabled || tale.isArchived" 
-              aria-label="Bookmark this tale"
-              title="Bookmark"
-               @click="engage.favorite(tale.engagement)"
-            >
-             <SvgIcons name="bookmark" /> {{ uiMeta.favoriteLongText }}
-            </button>
-          </div>
-
-          <div class="content-details__engagement-flag">
-            <button 
-              :disabled="uiMeta.isFlagDisabled" 
-              aria-label="Report this tale"
-              title="Flag"
-                @click="modalStore.push('FlagContent', 'Flag Tale', tale.engagement)"
-            >
-              <SvgIcons name="flag" /> {{ uiMeta.flagLongText }}
-            </button>
-          </div>
-
-          <div class="content-details__engagement-stats">
-            <button @click="modalStore.push('TaleStats', 'Tale Stats', tale)">
-              <SvgIcons name="stats" /> View full stats for tale
-            </button>
-          </div>
-
-          <ShareBar 
-            :title="tale.title"
-            :summary="tale.summary"
-            :url="tale.slug"
-            :content-id="tale.taleId"
-            content-type='Tale'
-            :engageable="tale.engagement"
-          />
-          
-        </div>
-
-        <div class="content-details__creator-details">
-          <div class="content-details__creator-details-title">
-            <h4>Written By</h4>
-            <button 
-              title="Creator Profile"
-              class="at"
-              @click="modalStore.push('Profile', 'Profile', tale.creator.accountId)"
-            >
-              {{ tale.creator.username }}
-            </button>
-          </div>
-
-          <section class="content-details__creator-details-actions">
-            <button 
-              title="Creator Profile"
-              @click="modalStore.push('Profile', 'Profile', tale.creator.accountId)"
-            >
-               <SvgIcons name="user" /> Profile
-            </button>
-
-            <button 
-              title="Follow Creator"
-              :disabled="creatorUiMeta.isFavoriteDisabled"
-              @click="engage.favorite(tale.creator.engagement)"
-            >
-               <SvgIcons name="bookmark" /> {{ creatorUiMeta.favoriteAltText }}
-            </button>
-          </section>
-
-          <div class="content-details__creator-details-links">
-            <router-link 
-              :to="`/tales?username=${tale.creator.username}`" 
-              class="btn secondary" 
-              title="Tales"
-            >
-              <span class="value">{{ formatCounts(tale.creator.talesCount) }}</span> 
-              <span class="field">Tales</span>
-            </router-link>
-            <router-link 
-              :to="`/insights?username=${tale.creator.username}`" 
-              class="btn secondary" 
-              title="Insights"
-            >
-              <span class="value">{{ formatCounts(tale.creator.insightsCount) }}</span> 
-              <span class="field">Insights</span>
-            </router-link>
-            <router-link 
-              :to="`/comments?username=${tale.creator.username}`" 
-              class="btn secondary" 
-              title="Comments"
-            >
-              <span class="value">{{ formatCounts(tale.creator.engagement.commentsCount) }}</span> 
-              <span class="field">Comments</span>
-            </router-link>
-          </div>
-        </div>
-      </section>
-
-      <div class="shared__page-title">
-        <h1>Featured Insights</h1>
-        <router-link 
-          v-if="tale.engagement.insightsCount > 0" 
-          :to="`/insights?taleId=${tale.taleId}`" 
-          class="btn primary" 
-          title="View Insights"
-        >
-          View {{ formatCounts(tale.engagement.insightsCount) }}
-        </router-link>
-        <a 
-          v-else 
-          href="#" 
-          title="No Insights" 
-          class="disabled btn primary" 
-          @click.prevent
-        >
-          View {{ tale.engagement.insightsCount }}
-        </a>
+        </Transition>
       </div>
+    </div>
+  </section>
+ 
+  <section class="story-comments">
 
-      <section :class="['content-details__enrichment', taleStore.hasLoadedEnrichment ? 'show' : '']">
-
-        <template v-if="taleStore.hasLoadedEnrichment">
-          <LatestInsightComponent 
-            v-for="insight in taleStore.latestInsights" 
-            :key="insight.insightId" 
-            :insight="insight" 
-          />
-        </template>
-
-      </section>
-
-      <section class="content-details__enrichment-action">
-        <h5>
-          If this tale has started a fire, use an insight to direct the heat. With insights, you can present evidence-based analysis of issues raised by tales, explore its real world consequences, and address matters arising.
-        </h5>
-        <button title="Create Insight" @click="modalStore.push('CreateInsight', 'Create Insight', { taleId: tale.taleId, category: tale.category })">
-          <SvgIcons name="edit" /> Write an insight
-        </button>
-      </section>
-
-      <div class="shared__page-title">
-        <h1>Featured Comments</h1>
-        <button 
-          v-if="tale.engagement.commentsCount > 0" 
-          class="btn primary" 
+    <header class="section-header section-header--max">
+    <h2 class="section-header__title">
+     Recent Comments
+    </h2>
+    <div class="section-header__lines">
+      <p class="section-header__lines--item"></p>
+      <p class="section-header__lines--item"></p>
+    </div>
+             <button 
+          type="button"
+          class="btn btn--secondary"  
+          :disabled="tale.engagement.commentsCount === 0"
           @click="viewComments"
         >
           View {{ formatCounts(tale.engagement.commentsCount) }}
         </button>
-        <button v-else class="btn primary" disabled>
-          View {{ tale.engagement.commentsCount }}
-        </button>
-      </div>
-
-      <div :class="['content-details__enrichment', taleStore.hasLoadedEnrichment ? 'show' : '']">
-        <template v-if="taleStore.hasLoadedEnrichment">
+            </header>
+   
+      <div :class="['story-comments__recent', taleStore.hasLoadedEnrichment ? 'story-comments__recent--visible' : '']">
+        <template v-if="taleStore.hasLoadedEnrichment && taleStore.latestComments?.length">
           <LatestCommentComponent 
             v-for="comment in taleStore.latestComments" 
             :key="comment.commentId" 
             :comment="comment" 
           />
         </template>
+         <template v-else>
+          <PageStatusMessage 
+            title="No Comments Found!" 
+            message="There are currently no comments attached to this tale."
+            icon="inbox" 
+          />
+          </template>
       </div>
 
-      <div class="content-details__enrichment-action">
-        <h5>
-          If this tale has exposed the symptoms, comments help diagnose the cause. Join the on-going discussions and offer your perspectives on variety of issues raised by this tale.
-        </h5>
-        <button 
-         :disabled="tale.isArchived"
-        title="Create Comment" 
-        @click="createComment">
-          <SvgIcons name="edit" /> Write a comment
+      <div class="story-comments__action">
+        <p class="story-comments__action--prompt">
+        Comments help diagnose the causes of rots exposed by tales. Join ongoing discussions and share your perspective on variety of issues raised by this tale.
+        </p>
+       <p class="story-comments__action--btn">
+         <button 
+          type="button" 
+          class="btn btn--primary btn--outscribe"
+          :disabled="tale.isArchived"
+          @click="createComment"
+        >
+         Write a comment
         </button>
+       </p>
       </div>
-    </section>
+  </section>
+
+  <footer class="story-footer">
+
+        <section class="story-credits">
+
+           <p class="story-credits__intro">
+              OutScribed By
+          </p>
+
+            <p class="story-credits__username">
+              <button 
+                type="button"
+                class="at"
+                @click="modalStore.push('Profile', 'Profile', tale.creator.accountId)"
+              >
+              {{ tale.creator.username }}
+              </button>
+            </p>
+
+             <time class="story-credits__date">{{toShortDate(tale.createdAt)}}</time>
+        
+        <div class="story-credits__actions">
+
+             <button 
+                type="button"
+                class="btn btn--secondary"
+                title="Follow Creator"
+                :disabled="creatorUiMeta.isFavoriteDisabled"
+                @click="engage.favorite(tale.creator.engagement)"
+              >
+              {{ creatorUiMeta.favoriteAltText }}
+            </button>
+
+            <RouterLink 
+             class="story-credits__metric-link"
+              :to="`/tales?username=${tale.creator.username}`" 
+              :disabled="tale.creator.talesCount <= 0"
+              title="Tales"
+            >
+              <span class="story-credits__metric-value">{{ formatCounts(tale.creator.talesCount  || 0) }} </span> 
+              <span class="story-credits__metric-label">Tales&rarr;</span>
+            </RouterLink>
+
+        </div>
+
+      </section>
+
+      <div class="divider-multi divider-multi--thick"><span></span></div>
+
+      <!-- ROW 1: PRIMARY ACTIONS -->
+    <div class="story-utility__primary">
+      <!-- 1. FAVORITE / BOOKMARK -->
+      <button
+        type="button"
+        class="action-btn"
+        :class="{ 'action-btn--active': tale.engagement?.isFavorite }"
+        :disabled="uiMeta.isFavoriteDisabled || tale.isArchived"
+        title="Bookmark tale"
+        aria-label="Bookmark this tale"
+        @click="engage.favorite(tale.engagement)"
+      >
+        <SvgIcons name="bookmark" :sze="20" />
+        <span class="btn-label">{{ uiMeta.favoriteLongText || 'Add to Favorites' }}</span>
+      </button>
+
+      <!-- 2. NATIVE DEVICE SHARE (ONLY RENDERED WHEN NATIVE IS SUPPORTED) -->
+      <button
+        v-if="isNativeShareSupported"
+        type="button"
+        class="action-btn"
+        title="Share tale"
+        aria-label="Share this tale"
+        @click="handleNativeShare"
+      >
+        <SvgIcons name="share" :sze="20" />
+        <span class="btn-label">Share Tale</span>
+      </button>
+
+      <!-- 3. METRICS / STATS -->
+      <button
+        type="button"
+        class="action-btn"
+        title="View story statistics"
+        aria-label="View story statistics"
+        @click="modalStore.push('TaleStats', 'Stats', tale)"
+      >
+        <SvgIcons name="stats" :sze="20" />
+        <span class="btn-label">View Metrics</span>
+      </button>
+
+      <!-- 4. REPORT / FLAG -->
+      <button
+        type="button"
+        class="action-btn action-btn--flag"
+        :disabled="uiMeta.isFlagDisabled"
+        title="Report this content"
+        aria-label="Report content"
+        @click="modalStore.push('FlagContent', 'Flag Content', tale.engagement)"
+      >
+        <SvgIcons name="flag" :sze="20" />
+         <span class="btn-label">Report Tale</span>
+      </button>
+    </div>
+
+          <div class="divider-multi divider-multi--thick"><span></span></div>
+
+    <!-- ROW 2: DIRECT SOCIAL ICONS (ONLY RENDERED WHEN NATIVE SHARE IS UNSUPPORTED) -->
+    <div v-if="!isNativeShareSupported" class="story-utility__secondary">
+      <a
+        v-for="link in socialLinks"
+        :key="link.type"
+        :href="link.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        :class="['social-icon-btn', `social-icon-btn--${link.modifier}`]"
+        :title="`Share on ${link.name}`"
+        @click="logShareMetric(link.type)"
+      >
+        <SvgIcons :name="link.iconName" :size="24" />
+      </a>
+
+      <!-- COPY LINK ICON BUTTON -->
+      <button
+        type="button"
+        class="social-icon-btn social-icon-btn--copy"
+        :class="{ 'social-icon-btn--copied': linkCopied }"
+        :title="linkCopied ? 'Link Copied!' : 'Copy direct link'"
+        @click="handleCopyLink"
+      >
+        <SvgIcons name="chain" />
+      </button>
+    </div>
+
+  </footer>
+
   </article>
+
 </template>
 
 <style lang="less" scoped>
-@import "@/assets/css/content-details.less";
 @import "@/assets/css/rich-text.less";
+
+.story {
+  width: @mid-width;
+  max-width: calc(100% - 20px);
+  margin: 0 auto;
+  padding: 3rem 0;
+  background-color: var(--background-color);
+}
+
+  
+//STORY HEADER
+
+.story-options{
+      display: flex;
+      justify-content:center;
+      margin-bottom: 2rem;
+      
+  &__btn {
+    width: auto;
+    height: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    border-radius: 4px;
+    padding: 4px 6px;
+
+    &--dot {
+      width: 4px;
+      height: 4px;
+      background-color: var(--heading-text-color);
+      border-radius: 50%;
+    }
+
+    &:hover {
+      background-color: var(--hover-background-color);
+    }
+  }
+    }
+
+
+
+
+.story-reactions {
+  width: 100%;
+  margin: 2rem 0;
+
+  &__title {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  &__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+}
+
+.story-reactions-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+
+  &--expanded {
+    border-width: 2px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 2.5rem; // Vote column takes available space; Help column fixed at 40px (2.5rem)
+    align-items: stretch;
+  }
+}
+
+/* COLUMN 1: VOTE SELECTION BUTTON */
+.reaction-column {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-color);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+
+  &:hover:not(&--disabled) {
+    background-color:var(--hover-background-color);
+
+    .reaction-column__custom-checkbox {
+      border-color: var(--surface-border-color);
+    }
+  }
+
+  &--active {
+   //background-color:var(--light-background-color);
+
+    .reaction-column__label {
+      font-weight: 600;
+    }
+
+    .reaction-column__count {
+      font-weight: 600;
+    }
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &__checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    margin-right: 0.85rem;
+  }
+
+  &__custom-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all 0.15s ease;
+
+    &.is-checked {
+      background-color: var(--background-color);
+      border-color: var(--surface-border-color);
+      color: var(--text-color);
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  &__label {
+    flex: 1;
+    font-weight:normal;
+     //color: var(--muted-link-color);
+  }
+
+  &__count {
+    color: var(--text-color);
+    font-weight:normal;
+  }
+}
+
+/* COLUMN 2: SOLID HELP TOGGLE BUTTON */
+.reaction-help-column {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--muted-text-color);
+  font-size: 1.1rem;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--surface-background-color);
+  }
+
+  &--active {
+    color: var(--heading-text-color);
+  }
+}
+
+/* EXPANDABLE DESCRIPTION DRAWER */
+.reaction-card__help-drawer {
+  padding: 0.75rem 1rem 0.85rem 1rem;
+  border-top: 1px solid var(--border-color);
+
+  .help-text {
+    color: var(--body-text-color)
+  }
+}
+
+/* TRANSITION ANIMATION */
+.expand-help-enter-active,
+.expand-help-leave-active {
+  transition: all 0.2s ease-out;
+  max-height: 120px;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.expand-help-enter-from,
+.expand-help-leave-to {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.story-footer{
+  background-color: var(--surface-background-color);
+  padding: 1.5rem 0.75rem;
+  border-top: 5px solid var(--surface-border-color);
+}
+
+.story-credits {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items:center;
+    row-gap: 0.25rem;
+    padding-bottom: 0.5rem;
+
+      &__intro {
+          font-size: 0.95rem;
+          font-weight: 600;
+        }
+ 
+    &__username{
+      & button{
+        font-size: clamp(1.2rem, 3vw, 1.6rem);
+      }
+       
+    }
+
+
+&__date{
+  
+  font-size: 0.9rem;
+
+   &--focus{
+      color:@white-color;
+    }
+
+  & span{
+    font-style: italic;
+  }
+}
+
+
+  &__metrics {
+    display: flex;
+    gap: 0.75rem;
+    
+  }
+
+  &__metric-link {
+   display: inline-flex;
+    align-items: center;
+    column-gap: 0.25rem;
+
+     &--categories{
+    color:@white-color;
+  }
+
+  }
+
+  &__metric-value {
+    font-weight: 700;
+  }
+
+  &__metric-label {
+    font-weight: 400;
+    
+  }
+
+  &__actions{
+    display: flex;
+    column-gap: 1rem;
+     margin-top: 1.5rem;
+
+  }
+
+}
+
+.story-utility-wrapper {
+  width: 100%;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+ padding-top: 0.5rem;
+ 
+}
+
+.story-utility {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+padding-top: 0.5rem;
+  
+&__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  background: transparent;
+  //border-right: 1px solid var(--border-color);
+  font-weight: 600;
+  font-size:0.95rem;
+  width: 25%;
+  color: var(--muted-text-color);
+
+  &:last-child{
+    border-right:none;
+  }
+
+  &--active,
+  &:hover:not(:disabled) {
+    color: @link-color;
+    background-color: var(--surface-background-color);
+  }
+
+  &--flag {
+    margin-left: auto;
+    padding: 0.45rem;
+    color: #94a3b8;
+
+    &:hover:not(:disabled) {
+      color: @logo-red;
+      border-color: transparent;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+&__drawer {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border-color);
+}
+}
+ 
+/* TRANSITION ANIMATION */
+.expand-share-enter-active,
+.expand-share-leave-active {
+  transition: all 0.2s ease-out;
+  max-height: 120px;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.expand-share-enter-from,
+.expand-share-leave-to {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.story-comments{
+  margin-bottom: 2rem;
+
+  &__recent {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.6s ease-out, opacity 0.5s ease-in;
+
+    &--visible {
+      max-height: 1200px;
+      opacity: 1;
+    }
+  
+  }
+
+  &__action {
+    padding: 1rem 0;
+
+     &--prompt {
+      font-style: italic;
+      color:var(--muted-text-color);
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+    }
+
+    &--btn{
+      display: flex;
+      justify-content: flex-end;
+
+    }
+  }
+}
+
+  /* PRIMARY ACTIONS ROW */
+  .story-utility__primary {
+    display: flex;
+    align-items: center;
+     justify-content: center;
+     flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  /* SECONDARY SOCIAL ICON ROW (FALLBACK) */
+ .story-utility__secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+     width: 100%;
+     padding-top:0.5rem;
+  }
+      
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    color: var(--muted-text-color);
+    border-radius: 99999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+      }
+
+
+
+/* COMPACT SOCIAL ICON BADGES */
+.social-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: #ffffff;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+    color: #ffffff;
+  }
+
+ 
+
+  /* Brand Colors */
+  &--whatsapp { background: @whatsapp-color; }
+  &--facebook { background: @facebook-color; }
+  &--linkedin { background: @linkedin-color; }
+  &--email { background: @email-color; }
+  &--copy { background: @logo-purple; }
+
+  &--twitter {
+    background: var(--x-background-color, #0f172a);
+    color: var(--x-color, #ffffff);
+  }
+
+  &--copied {
+    background: #16a34a !important; // Green feedback state on copy
+  }
+}
 </style>

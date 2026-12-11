@@ -1,0 +1,256 @@
+@import "variables.less";
+
+.auth-card{
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+ 
+
+  &__header{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    margin-bottom: 1rem;
+    row-gap:0.75rem;
+    position:relative;
+
+    &--logo {
+      width: 40px;
+      height: 40px;
+    }
+
+    &--title {
+      font-size: clamp(1.125rem, 1.5vw + 0.875rem, 1.5rem); 
+      line-height:1;
+      font-weight: 400;
+
+      
+    }
+
+    &--subtitle {
+      font-size: 0.9rem;
+      
+    }
+
+    .help-icon-btn{
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      color: @link-color;
+       &:hover { color: @link-alt-color; }
+       font-size: 0.85rem;
+    }
+
+  }
+
+  &__form{
+    width: 100%;
+
+  &--label {
+    font-size: 0.95rem;
+    line-height: 1.25rem;
+    margin-bottom: 0.5rem;
+    
+    font-weight: normal;
+    font-style: italic;
+    display:block;
+    
+    & button {
+      background: none;
+      border: none;
+      color: @link-color;
+      text-decoration: underline;
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: none;
+        color: @link-alt-color
+      }
+    }
+  }
+
+  &--show-password {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        right: 0.5rem;
+        z-index: 100;
+      
+        height: auto;
+        cursor: pointer;
+
+        &:hover::before {
+          color: var(--hover-color);
+        }
+      }
+
+  &--username {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 1rem;
+        z-index: 100;
+        
+        &.at:before {
+        color: @black-color;
+        }
+      
+      }
+
+  &--group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.25rem;
+
+      &.has-password {
+      position: relative;
+    }
+
+    &:last-child { margin-bottom: 0; }
+  }
+
+  &--error{
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+  
+    &--input {
+      width: 100%;
+      padding: 0 0.9rem;
+      height: 3.2rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1rem;
+      box-shadow:var(--inset-box-shadow);
+      &:focus { border-color: @link-color; outline: none; }
+    }
+
+  
+    &--input-wrapper{
+      position:relative;
+
+      & .auth-card__form--input-password{
+        padding-right: 3.2rem;
+      }
+
+       & .auth-card__form--input-username{
+        padding-left: 2rem;
+      }
+    }
+
+  &--action {
+    width: 100%;
+    padding: 0 0.9rem;
+    height: 3.2rem;
+    background-color: @link-color;
+    color:@white-color;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items:center;
+    justify-content:center;
+    margin-top: 0.75rem;
+    &:hover { 
+      opacity:0.65; 
+      color: @white-color; }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+
+  &--option {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+    
+    margin-top: 1.25rem;
+
+    & a, & button {
+      color: @link-color;
+
+      &:hover {
+         opacity:0.65;
+      }
+    }
+  }
+  }
+
+  &__captcha{
+    margin-bottom: 1.25rem;
+
+    
+  &--error {
+    font-size: 0.9rem;
+    color: @red-color;
+
+    & button{
+      color: @link-color;
+      &:hover { color: @link-alt-color; }
+      display: inline;
+    }
+  }
+
+  }
+  
+&__providers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &--btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: @white-color;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-weight: normal;
+    &:hover {  opacity:0.65; }
+    img { width: 20px; height: 20px; }
+  }
+}
+
+    
+  // --- OTP Input Group ---
+  &__tokenbits {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.5rem 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+
+    &--box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: calc((100% - 50px) / 6);
+      height: 60px;
+      font-size: 1rem;
+      line-height: 1;
+      text-align: center;
+      color: var(--text-color);
+      background-color: inherit;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      outline: none;
+
+      &:focus {
+        border-color: var(--hover-color);
+        box-shadow: var(--box-shadow);
+      }
+    }
+  }
+
+
+}
+

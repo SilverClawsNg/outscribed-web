@@ -34,7 +34,7 @@ function applyFilter() {
             type="text" 
             id="Keyword" 
             class="form-field" 
-            placeholder="-- enter keyword --" 
+            placeholder="Keyword"  
           />
         </fieldset>
           <fieldset>
@@ -43,7 +43,7 @@ function applyFilter() {
             type="text" 
             id="Username" 
             class="form-field" 
-            placeholder="-- enter username --" 
+            placeholder="Username"  
           />
         </fieldset>
       </section>
@@ -64,14 +64,14 @@ function applyFilter() {
 
       <!-- 5. Form Actions Layout Triggers -->
       <div class="filter-buttons">
-        <button type="button" @click="resetFilters" class="btn primary">Reset</button>
-        <button type="submit" class="btn secondary">Filter</button>
+        <button type="button" @click="resetFilters" class="btn btn--primary" >Reset</button>
+        <button type="submit" class="btn btn--secondary" >Filter</button>
       </div>
 
     </form>
   </div>
 </template>
 
-<style scoped>
+<style lang="less" scoped>
 @import "@/assets/css/form-input.less";
 </style>

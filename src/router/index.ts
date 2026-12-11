@@ -2,6 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
 import FormLayout from '@/layouts/FormLayout.vue'
 import { checkIsLoggedIn } from '@/utils/authHelper'
+import { useModalStore } from '@/stores/modalStore'
+import PlainLayout from '@/layouts/PlainLayout.vue'
+import EditorLayout from '@/layouts/EditorLayout.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -65,54 +68,6 @@ const router = createRouter({
           component: () => import('@/features/tales/views/TaleDetailView.vue'),
           meta: { requiresAuth: true, authContext: 'archived_tales' }
         },
-         {
-          path: 'tales/editor', // Renders at outscribed.com/tales/editor
-          name: 'TaleDrafts',
-          component: () => import('@/features/tales/views/TaleDraftsView.vue'),
-          meta: { requiresAuth: true, authContext: 'create_tales' }
-        },
-        {
-          path: 'insights', // Renders at outscribed.com/insights
-          name: 'InsightLists',
-          component: () => import('@/features/insights/views/InsightListsView.vue')
-        },
-        {
-          path: 'insights/my/:relationType', 
-          name: 'MyInsightLists',
-          component: () => import('@/features/insights/views/InsightListsView.vue'),
-          meta: { requiresAuth: true, authContext: 'my_insights' }
-        },
-        {
-          path: 'insights/:creatorUsername/:relationType', 
-          name: 'UserInsightLists',
-          component: () => import('@/features/insights/views/InsightListsView.vue')
-        },
-        {
-          path: 'insight/archives/insightId', 
-          name: 'ArchivedInsightDetail',
-          component: () => import('@/features/insights/views/InsightDetailView.vue'),
-          meta: { requiresAuth: true, authContext: 'archived_insights' }
-        },
-         {
-          path: 'insights/editor', // Renders at outscribed.com/insights/editor
-          name: 'InsightDrafts',
-          component: () => import('@/features/insights/views/InsightDraftsView.vue'),
-          meta: { requiresAuth: true, authContext: 'create_insights' }
-        },
-         {
-          // Matches: /insight/01KTZD9M
-          path: '/insight/:insightId([A-Z0-9]{26})',
-          name: 'InsightDetailById',
-          component: () => import('@/features/insights/views/InsightDetailView.vue'),
-          props: true
-        },
-        {
-          // Matches: /insight/celesteaurora AND /insight/celesteaurora/01KTZD9M/the-art-of-the-deal
-          path: '/insight/:username/:insightId?/:insightTitle?',
-          name: 'InsightDetail',
-          component: () => import('@/features/insights/views/InsightDetailView.vue'),
-          props: true // Automatically forwards params into the component as props
-        },
         {
           path: 'comments', // Renders at outscribed.com/comments
           name: 'CommentLists',
@@ -141,9 +96,19 @@ const router = createRouter({
           component: () => import('@/features/authoring/views/WriterListsView.vue')
         },
         {
-          path: 'faqs', // Renders at outscribed.com/tales
+          path: 'faqs', // Renders at outscribed.com/faqs
           name: 'FaqLists',
           component: () => import('@/features/support/views/FaqListsView.vue')
+        },
+        {
+          path: 'about-us', // Renders at outscribed.com/about-us
+          name: 'AboutUs',
+          component: () => import('@/features/support/views/AboutUsView.vue')
+        },
+         {
+          path: 'use-cases', // Renders at outscribed.com/use-cases
+          name: 'UseCases',
+          component: () => import('@/features/support/views/UseCasesView.vue')
         },
          {
           path: 'users/my/:relationType', 
@@ -161,6 +126,71 @@ const router = createRouter({
           name: 'AccountResolution',
           component: () => import('@/features/identity/views/AccountResolutionView.vue'),
           meta: { requiresAuth: true, authContext: 'account_resolution' }
+        },
+        {
+          path: 'country/metrics', // Renders at outscribed.com/country/metrics
+          name: 'CountryMetrics',
+          component: () => import('@/features/global/views/CountryMetricsView.vue')
+        },
+        {
+          path: 'tags', // Renders at outscribed.com/tags
+          name: 'Tags',
+          component: () => import('@/features/tales/views/TagListsView.vue')
+        },
+        {
+          path: '/oauth-callback',
+          name: 'oauth-callback',
+          component: () => import('@/features/authentication/views/OAuthCallbackView.vue')
+        },
+        {
+          path: '/disclaimers',
+          name: 'disclaimer',
+          component: () => import('@/features/support/views/DisclaimerView.vue')
+        },
+        {
+          path: '/dmca-copyright-policies',
+          name: 'copyright',
+          component: () => import('@/features/support/views/CopyrightView.vue')
+        },
+        {
+          path: '/privacy-statement',
+          name: 'privacy',
+          component: () => import('@/features/support/views/PrivacyView.vue')
+        },
+        {
+          path: '/terms-of-use',
+          name: 'terms',
+          component: () => import('@/features/support/views/TermsOfUseView.vue')
+        },
+        {
+          path: '/writers-structural-guidelines',
+          name: 'structural',
+          component: () => import('@/features/support/views/StructuralView.vue')
+        },
+        {
+          path: '/writers-liability-guidelines',
+          name: 'liability',
+          component: () => import('@/features/support/views/LiabilityView.vue')
+        },
+        {
+          path: '/contact-us',
+          name: 'contact',
+          component: () => import('@/features/support/views/ContactView.vue')
+        },
+         {
+          path: 'categories', // Renders at outscribed.com/categories
+          name: 'categories-metrics',
+          component: () => import('@/features/global/views/CategoryMetricsView.vue')
+        },
+         {
+          path: 'countries', // Renders at outscribed.com/countries
+          name: 'countries-metrics',
+          component: () => import('@/features/global/views/CountryMetricsView.vue')
+        },
+         {
+          path: 'prompts', // Renders at outscribed.com/prompts
+          name: 'daily-prompts',
+          component: () => import('@/features/prompting/views/PromptsView.vue')
         }
       ]
     },
@@ -171,26 +201,69 @@ const router = createRouter({
       children: [
         {
           path: 'register', // Renders at outscribed.com/register
-          name: 'submit-tale',
-          component: () => import('@/features/gatekeeper/views/RegisterView.vue')
+          name: 'register',
+          component: () => import('@/features/authentication/views/RegisterView.vue')
         },
         {
           path: 'logout', // Renders at outscribed.com/logout
           name: 'logout',
-          component: () => import('@/features/gatekeeper/views/LogoutView.vue')
+          component: () => import('@/features/authentication/views/LogoutView.vue')
         },
         {
           path: 'login', // Renders at outscribed.com/login
           name: 'login',
-          component: () => import('@/features/gatekeeper/views/LoginView.vue')
+          component: () => import('@/features/authentication/views/LoginView.vue')
         },
         {
           path: 'reset', // Renders at outscribed.com/reset
           name: 'reset-password',
-          component: () => import('@/features/gatekeeper/views/ResetView.vue')
+          component: () => import('@/features/authentication/views/ResetView.vue')
+        },
+         {
+          path: 'switch', // Renders at outscribed.com/switch
+          name: 'switch-account',
+          component: () => import('@/features/authentication/views/SwitchView.vue')
+        }
+      ]
+    },
+     {
+      // --- PLAIN LAYOUT FOR 404S, REDIRECTS, ETC. ---
+      path: '/',
+      component: PlainLayout,
+      children: [
+        {
+          path: 'oauth-callback',
+          name: 'oauth-callback',
+          component: () => import('@/features/authentication/views/OAuthCallbackView.vue')
+        }
+      ]
+    },
+     {
+      // --- PLAIN LAYOUT FOR 404S, REDIRECTS, ETC. ---
+      path: '/:pathMatch(.*)*',
+     component: PlainLayout,
+      children: [
+        {
+          path: '',
+          name: 'not-found',
+          component: () => import('@/features/global/views/NotFoundView.vue')
+        }
+      ]
+    },
+     {
+      // --- Tale Editor ---
+      path: '/',
+     component: EditorLayout,
+      children: [
+        {
+          path: 'studio',
+          name: 'write-studio',
+          component: () => import('@/features/tales/views/TaleDraftsView.vue'),
+          meta: { requiresAuth: true, authContext: 'create_tales' }
         }
       ]
     }
+
   ],
 
   // Automatically scroll to the top on page navigation
@@ -218,6 +291,13 @@ router.onError((error, to) => {
   }
 });
 
+router.afterEach(() => {
+  if (document.body.style.position === 'fixed') {
+    document.body.style.position = '';
+    document.body.style.width = '';
+  }
+});
+
 // src/router/index.ts
 router.beforeEach((to, from) => {
   const hasUserHint = checkIsLoggedIn()
@@ -239,6 +319,14 @@ router.beforeEach((to, from) => {
 
   // 🟢 If authentication passes, returning undefined or true allows navigation to proceed
   return true 
+})
+
+router.afterEach(() => {
+  const modalStore = useModalStore()
+  // Automatically pops/clears active modal stack on route change
+  if (modalStore.isOpen) {
+    modalStore.pop()
+  }
 })
 
 export default router

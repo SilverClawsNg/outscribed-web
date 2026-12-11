@@ -1,46 +1,124 @@
 @import "variables.less";
 
+/* Outer Wrapper for Full-Page Layout Control */
 .page-status-message-container {
-    width: @mid-width;
-    max-width:calc(100% - 20px);
-    height: auto;
-    margin: 0 auto;
-    z-index: 998;
-  
+ width: 100%;
+ padding: 1rem 0;
 
+  &--standalone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 5rem;
+     max-width: calc(100% - 20px);
+     width: @min-width;
+     margin: 0 auto 1rem auto;
+  }
 }
 
+/* Base Component */
 .page-status-message {
-    width: 500px;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  // Inline Border Option
+  &--bordered {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px dotted var(--border-color);
+  }
+
+  // Standalone Full-Page Centered Variant
+  &--standalone {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: @mid-width;
     max-width: calc(100% - 20px);
+    margin: 0 auto;
+    padding: 0;
 
-    & h1 {
-        margin-bottom: 0.25rem;
-        letter-spacing: 0.2px;
-        font-size: clamp(1.3rem, 3vw + 1rem, 1.5rem);
-        line-height: clamp(1.5rem, 3vw + 1rem, 1.7rem);
+    .page-status-message__icon-wrapper {
+      margin-bottom: 1rem;
     }
 
-    & p:not(.alt) {
-        color: red;
+    .page-status-message__icon {
+      width: 80px;
+      height: 80px;
     }
 
-    & svg {
-        width: 80px;
-        height: 80px;
-        stroke: var(--muted-text-color);
+    .page-status-message__body {
+      width: 100%;
     }
 
-    & .actions {
-        width: 100%;
-        padding-top: 0.5rem;
-        display: flex;
-        justify-content: flex-start;
-        gap: 0.25rem;
-
-        & svg {
-            width: 18px;
-            height: 18px;
-        }
+    .page-status-message__title {
+      font-size: 1.8rem;
+      line-height: 2.2rem;
+      margin-bottom: 0.5rem;
     }
+
+    .page-status-message__text {
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .page-status-message__actions {
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+  }
+
+  &__icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__icon {
+    width: 40px;
+    height: 40px;
+    stroke: var(--muted-text-color);
+    fill: none;
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+
+  &__body {
+    flex-grow: 1;
+   
+  }
+
+   &__description {
+    flex-grow: 1;
+    font-style: italic;
+    margin: 0.5rem 0;
+  }
+
+  &__title {
+    font-weight: 600;
+    margin: 0 0 0.25rem 0;
+    letter-spacing: 0.1px;
+  }
+
+  &__text {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  &__actions {
+    width: 100%;
+    padding-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
 }

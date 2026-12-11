@@ -1,4 +1,6 @@
 <script setup lang="ts"> 
+
+// --- IMPORTS ---
 import { ref, onMounted, watch, computed, onUnmounted } from 'vue'
 import { useCommentListStore } from '../stores/CommentListStore'; 
 import { useCommentListFilterStore } from '../stores/CommentListFilterStore'; 
@@ -9,6 +11,8 @@ import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
 import { EngagementTypes, type RelationType } from '@/utils/anchorStorage';
+import SvgIcons from '@/components/SvgIcons.vue'
+import type { SortType } from '@/utils/enumHelper.ts';
 
 // --- INITIALIZE STORES & ROUTER ---
 const commentStore = useCommentListStore();
@@ -21,65 +25,82 @@ const modalStore = useModalStore()
 const isLoading = ref(true)
 const loadingError = ref<APIError | null>(null)
 const wasCleaned = ref(false)
-const isAuthorized = ref<boolean>(false)
-const type = ref<string>('invalid');
-
-const apiUrl = ref('')
-const pageTitle = ref('')
 
 const currentPath = computed(() => encodeURIComponent(route.fullPath))
- const username = ref('')
- 
 
-// --- 1. DYNAMIC ROUTE RESOLVER ---
-// Evaluated every time the route path or params change
-function resolveRouteConfig() {
- const relationType = (route.params.relationType as string) || ''
- const creatorUsername = (route.params.creatorUsername as string) || ''
- username.value = creatorUsername
+// --- Reactive Route Params ---
+const relationType = computed(() => ((route.params.relationType as string) || '').toLowerCase())
+const creatorUsername = computed(() => (route.params.creatorUsername as string) || '')
 
-  if (!relationType && !creatorUsername) {
-    apiUrl.value = 'api/comments'
-    pageTitle.value = 'Browse Comments'
-    isAuthorized.value = false
-    commentFilterStore.setActiveType('comment', null) // Public Feed
-  } else {
-    type.value = relationType.toLowerCase()
+// --- Determine route validity ---
+const isValidType = computed(() => {
+  if (!relationType.value) return true // If no relationType is provided, it's the base public feed (valid)
+  return EngagementTypes.includes(relationType.value as RelationType)  // Otherwise, it must match your defined engagement types
+})
 
-    if (!EngagementTypes.includes(type.value as RelationType)) {
+// Authorized ONLY when viewing "My" relational feeds (has relationType, but no creatorUsername)
+const isAuthorized = computed(() => Boolean(relationType.value) && !creatorUsername.value)
+
+// --- Calculate API Url ---
+const apiUrl = computed(() => {
+  if (!relationType.value && !creatorUsername.value) {
+    return 'api/comments'
+  }
+
+ if (!isValidType.value) return ''
+
+  return creatorUsername.value
+    ? `api/comments/${creatorUsername.value}/${relationType.value}`
+    : `api/comments/my/${relationType.value}`
+})
+
+// --- Calculate Page Title ---
+const pageTitle = computed(() => {
+  if (!relationType.value && !creatorUsername.value) {
+    return 'Discover Comments'
+  }
+  return creatorUsername.value
+    ? `${creatorUsername.value}'s ${relationType.value}`
+    : `My ${relationType.value}`
+})
+
+// --- Watch Route Changes ---
+watch(
+  () => route.fullPath,
+  async (newPath, oldPath) => {
+    if (newPath === oldPath) return
+
+     isLoading.value = true;
+    loadingError.value = null;
+
+    if (!isValidType.value) {
       router.push('/404')
       return
     }
 
-    // Is private list if viewing /my/... instead of /creatorUsername/...
-    isAuthorized.value = !creatorUsername
+    commentFilterStore.setActiveType(
+      'comment',
+      isAuthorized.value ? relationType.value : null
+    )
 
-    apiUrl.value = creatorUsername
-      ? `api/comments/${creatorUsername}/${type.value}`
-      : `api/comments/my/${type.value}`
-
-    pageTitle.value = creatorUsername
-      ? `${creatorUsername}'s ${relationType}`
-      : `My ${relationType}`
-
-    // Synchronize active type in filter store based on authorization state
-    commentFilterStore.setActiveType('comment', isAuthorized.value ? type.value : null)
-  }
-}
-
+    await initPage() // fetch only; apiUrl/pageTitle already correct
+  },
+  { immediate: true }
+)
+ 
 // --- 2. PAGE INITIALIZATION ---
 async function initPage() {
-  // Re-sync endpoint URLs & active types before initializing
-  resolveRouteConfig()
-
-  console.log(`🚀 [Comment Lists View]: Fetching for path -> ${apiUrl.value}`)
+  
+  console.log(`🚀 [Comment Lists View]: Fetching for path -> ${apiUrl.value}. Fetching for full path -> ${currentPath.value}`)
 
   // Hydrate and validate filter state
   const { isClean } = commentFilterStore.rehydrate(route.query);
 
   if (!isClean) {
     console.log('[Firewall] Stomping out double API call. Syncing browser string first...')
-    wasCleaned.value = true
+    wasCleaned.value = true;
+     isLoading.value = true;
+    loadingError.value = null;
 
     await router.replace({
       path: route.path,
@@ -117,73 +138,79 @@ function redirectToLogin() {
   router.push(`/login?returnUrl=${currentPath.value}`)
 }
 
-// --- MOUNT & WATCHERS ---
-onMounted(async () => {
-  await initPage();
-})
-
-// 🛡️ FIX: Watch fullPath instead of route.query so path transitions (/my/votes -> /comments) trigger re-fetch
-watch(
-  () => route.fullPath,
-  async (newPath, oldPath) => {
-    if (newPath !== oldPath) {
-      loadingError.value = null
-      await initPage();
-    }
-  }
-);
-
 onUnmounted(() => {
   commentStore.abort();
 });
+
+
+async function setSort(sort: SortType) {
+  // 1. Update the store
+  commentFilterStore.sort = sort;
+
+   isLoading.value = true;
+    loadingError.value = null;
+
+  // 2. Push/Replace the URL query. 
+  // This single call updates the browser URL AND automatically triggers your route watcher 
+  // (or page reload hook) to fetch the data cleanly without a double-firewall trip.
+  await router.replace({
+    path: route.path,
+    query: commentFilterStore.getAsDictionary()
+  });
+}
+
 </script>
 
 <template>
   
   <template v-if="isLoading">
 
-    <div class="loader-container">
-      <p class="loader"></p>
-    </div>
+   <div class="loader" role="status" aria-label="Loading comments">
+  <p class="loader__dot"></p>
+</div>
 
   </template>
   
   <template v-else-if="loadingError">
 
-    <PageStatusMessage 
+      <PageStatusMessage 
       :title="loadingError.title || 'Error Loading Lists'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+      icon="warning"
+      :is-standalone="true">
         <template v-if="loadingError.status == 401" #actions>
-        <button class="btn primary" @click="redirectToLogin">Login</button>
+        <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
       </template>
+        <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
     </PageStatusMessage>
 
   </template>
 
    <template v-else>
-   
-      <div class="shared__page-title">
-        <h1>Comments</h1>
-        <template v-if="pageTitle">
-          <p :class="{ at: username }">
-            {{ pageTitle }}
-          </p>
-        </template>
-        <button class="btn primary" @click="modalStore.push('CommentListFilter', 'Filter Lists')">Filter</button>
-      </div>
 
-      <template v-if="wasCleaned">
-     <div class="shared__content-warning">
-       <span class="icon">⚠️</span>
-      <p>
-      Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the
-      <button @click="modalStore.push('CommentListFilter', 'Filter Lists')">filter</button> link to filter correctly.
-      </p>
-      
-     </div>
+    <template v-if="wasCleaned">
+     <div class="container">
+          <PageStatusMessage 
+              title="Invalid Filters Removed!" 
+              message="Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the filter button above to filter correctly."
+              icon="warning" 
+              :is-bordered="true"
+            />
+        </div>
     </template>
 
   <template v-if="commentStore.comments && commentStore.comments.length > 0">
+    
+   <header class="page-header">
+        <h1 class="page-header__title">Commentaries</h1>
+        <p class="page-header__subtitle">
+         Discussions help diagnose issues raised by tales
+        </p>
+      </header>
 
        <InfiniteScroller
         :has-next="commentStore.hasNext"
@@ -191,10 +218,8 @@ onUnmounted(() => {
         :error="commentStore.loadMoreError"
         @load-more="commentStore.loadMoreComments"
         @retry="commentStore.loadMoreComments">
-
         
-  <div class="shared__container">
-
+<div class="container container--offset-top">
       <CommentListComponent 
         v-for="comment in commentStore.comments" 
         :key="comment.commentId" 
@@ -203,14 +228,53 @@ onUnmounted(() => {
   </div>
 
        </InfiniteScroller>
+         
+       <!-- Fixed Bottom Filter & Sort Footer -->
+    <footer class="page-footer-bar">
+      <div class="page-footer-bar__inner">
+        <!-- Quick Sort: Newest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: commentFilterStore.sort === '-1' || commentFilterStore.sort === 'MostRecent' }"
+          @click="setSort('MostRecent')"
+        >
+          Newest
+        </button>
+
+        <span class="footer-divider">|</span>
+
+        <!-- Quick Sort: Oldest -->
+        <button 
+          type="button" 
+          class="footer-filter-btn link-background" 
+          :class="{ active: commentFilterStore.sort === 'MostRecommended' }"
+          @click="setSort('MostRecommended')"
+        >
+          Most Popular
+        </button>
+
+        <span class="footer-divider">|</span>
+
+        <!-- More Filters Modal Trigger -->
+        <button 
+          type="button" 
+          class="footer-filter-btn footer-filter-btn--more" 
+           @click="modalStore.push('CommentListFilter', 'Filter Lists')"
+        >
+         
+         More filters
+        </button>
+      </div>
+    </footer>
 
   </template>
 
   <template v-else>
     <PageStatusMessage
-      title="No Content!"
-      message="No comments was found matching your search filters.">
-    </PageStatusMessage>
+      title="No Comment Found!"
+      message="We could not retrieve any comment matching your search criteria."
+       :is-bordered="true" />
   </template>
   </template>
 

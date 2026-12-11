@@ -6,12 +6,11 @@ import { useTaleDraftStore } from '../stores/TaleDraftStore';
 import { useTaleDraftFilterStore } from '../stores/TaleDraftFilterStore'; 
 import { useRouter, useRoute } from 'vue-router'
 import { APIError } from '@/api/apiTypes.ts'
-import TaleDraftComponent from '../components/TaleDraftComponent.vue'
+import TaleDraftComponent from '../components/DraftListComponent.vue'
 import PageStatusMessage from '@/components/PageStatusMessage.vue'
 import { useModalStore } from '@/stores/modalStore'
 import InfiniteScroller from '@/components/InfiniteScroller.vue'
-import { useLoginHint } from '@/utils/authHelper'
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore'
+import SvgIcons from '@/components/SvgIcons.vue'
 
 // --- INITIALIZE STORES ---
 const taleStore = useTaleDraftStore();
@@ -20,8 +19,6 @@ const router = useRouter()
 const route = useRoute()
 const modalStore = useModalStore()
 const isInitializing = ref(true)
-const isLoggedIn = useLoginHint()
-const authStore = useAuthStore()
 
 // --- DEFINE & INITIALIZE LOCAL VARIABLES ---
 const isLoading = ref(true)
@@ -70,10 +67,10 @@ async function initPage() {
   const cleanApiPath = taleFilterStore.buildApiPath(taleStore.baseRoute);
   
   // 3. Fetch from store
-  const { success, error } = await taleStore.loadTales(cleanApiPath)
+  const outcome = await taleStore.loadTales(cleanApiPath)
 
-  if (!success) {
-       loadingError.value = error ?? new APIError(500, 'Unknown Error!', 'Unknown error occured while retrieving drafts. Refresh page and try again.')
+  if (!outcome) {
+       loadingError.value = taleStore.loadingError ?? new APIError(500, 'Unknown Error!', 'Unknown error occured while retrieving drafts. Refresh page and try again.')
   }
 
   // No matter the result, stop loading
@@ -82,33 +79,20 @@ async function initPage() {
 
 // --- MOUNT PAGE ---
 onMounted(async () => {
-  
-  //start with initializing set to true so page starts on loading
-
-  if(!isLoggedIn.value){ //if there is no hint, show login form
-    isInitializing.value = false 
-  }
-  else{
-
-      // 1. Force the store to finish its network/hint verification routine completely
-      var result = await authStore.verifyAuthoring()
-
-      if(result){
-      // 2. Hand control over to the store's computed workflow state
-      isInitializing.value = false
-      }
-  
-  }
-
+ 
   await initPage();
 })
 
-// Watch for browser navigation query parameters changing (Handles back/forward buttons cleanly)
-watch(() => route.query, () => {
-  loadingError.value = null
-  initPage();
-}, { deep: true });
+watch(
+  () => route.fullPath,
+  async (newPath, oldPath) => {
+    if (newPath === oldPath || isInitializing.value) return
 
+    loadingError.value = null
+
+    await initPage()
+  }
+)
 
 // inside your HomeView.vue
 onUnmounted(() => {
@@ -119,40 +103,10 @@ onUnmounted(() => {
 
 <template>
 
-  <template v-if=isInitializing>
-      <p class="shared__loader"></p>
-  </template>
+  <template v-if="isLoading">
 
-  
-  <template v-else-if="!isLoggedIn || !authStore.hasAccessToken">
-
-      <PageStatusMessage 
-        title="401: Unauthorized!" 
-        message="It appears you are not logged in or have been logged out. Login or register to continue."
-      >
-        <template #actions>
-          <button class="btn primary" @click="modalStore.push('CreateTale', 'Create Tale')">Continue</button>
-        </template>
-
-      </PageStatusMessage>
-
-    </template>
-
-     <template v-else-if="authStore.writerStatus === 'None'">
-      <PageStatusMessage 
-        title="401: Unauthorized!" 
-        message="Your account is not currently authorized to publish tales. Upgrade now. It is free and easy."
-      >
-        <template #actions>
-          <button class="btn primary" @click="modalStore.push('CreateTale', 'Create Tale')">Continue</button>
-        </template>
-      </PageStatusMessage>
-    </template>
-   
-  <template v-else-if="isLoading">
-
-    <div class="loader-container">
-      <p class="loader"></p>
+    <div class="loader" role="status" aria-label="Loading tales">
+      <p class="loader__dot"></p>
     </div>
 
   </template>
@@ -161,33 +115,42 @@ onUnmounted(() => {
 
     <PageStatusMessage 
       :title="loadingError.title || 'Error Loading Drafts'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+      icon="broken-chain"
+      :is-standalone="true">
       <template v-if="loadingError.status == 401" #actions>
-        <button class="btn primary" @click="redirectToLogin">Login</button>
+        <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
       </template>
+        <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
     </PageStatusMessage>
 
   </template>
 
    <template v-else>
    
-      <div class="shared__page-title">
+     <header class="section-header section-header--max">
         <h1>Tale Drafts</h1>
-        <button class="btn primary" @click="modalStore.push('TaleDraftFilter', 'Filter Drafts')">Filter</button>
-      </div>
+          <button type="button" class="btn btn--secondary"  
+      @click="modalStore.push('TaleDraftFilter', 'Filter Drafts')">Filter</button>
+    </header>
+  
 
-      <template v-if="wasCleaned">
-     <div class="shared__content-warning">
-       <span class="icon">⚠️</span>
-      <p>
-      Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the
-      <button @click="modalStore.push('TaleDraftFilter', 'Filter Drafts')">filter</button> link to filter correctly.
-      </p>
-      
-     </div>
+    <template v-if="wasCleaned">
+
+        <PageStatusMessage 
+              title="Invalid Filters Removed!" 
+              message="Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the filter button above to filter correctly."
+              icon="warning" 
+              :is-bordered="true"
+            />
+   
     </template>
 
-  <template v-if="taleStore.tales && taleStore.tales.length > 0">
+    <template v-if="taleStore.tales && taleStore.tales.length > 0">
 
        <InfiniteScroller
         :has-next="taleStore.hasNext"
@@ -196,25 +159,33 @@ onUnmounted(() => {
         @load-more="taleStore.loadMoreTales"
         @retry="taleStore.loadMoreTales">
 
-        <div class="shared__container">
-
-       <TaleDraftComponent 
+         <TaleDraftComponent 
         v-for="tale in taleStore.tales" 
         :key="tale.taleId" 
         :tale="tale"/>
-  </div>
-    
 
        </InfiniteScroller>
 
-  </template>
+          <button 
+          type="button" 
+          class="filter-trigger" 
+          aria-label="Filter content"
+           @click="modalStore.push('TaleDraftFilter', 'Filter Drafts')"
+        >
+         <SvgIcons name="filter" />
+        </button>
 
-  <template v-else>
+    </template>
+
+    <template v-else>
     <PageStatusMessage
-      title="404: Not Found!"
-      message="No drafts found. Any draft tales created offline or in-progress will show up here.">
+      title="No Tale Found!"
+      message="We could not find any tale for this account. Tale created offline or in-progress will show up here."
+      icon="inbox"
+      :is-standalone="true">
     </PageStatusMessage>
-  </template>
+    </template>
+
   </template>
 
 </template>

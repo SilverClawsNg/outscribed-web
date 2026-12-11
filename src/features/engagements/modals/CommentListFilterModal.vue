@@ -5,7 +5,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCommentListFilterStore } from '../stores/CommentListFilterStore'
 import { useModalStore } from '@/stores/modalStore'
-import { GeneralSortTypeSelectItems, SortTypeSelectItems, LimitedContentTypeSelectItems } from '@/utils/selectItemHelper'
+import { SortTypeSelectItems, LimitedContentTypeSelectItems } from '@/utils/selectItemHelper'
 import type { PrivateList } from '@/utils/enumHelper'
 
 const router = useRouter()
@@ -43,16 +43,6 @@ const typeSelected = computed({
   }
 })
 
-const sortSelected = computed({
-  // What the HTML dropdown sees: translate null to '-1'
-  get() {
-    return filterStore.sort || '-1'
-  },
-  // What the store sees: translate '-1' back to null
-  set(newValue: string) {
-    filterStore.sort = newValue === '-1' ? null : newValue
-  }
-})
 </script>
 
 <template>
@@ -60,8 +50,9 @@ const sortSelected = computed({
     <form @submit.prevent="applyFilter">
       
       <!-- 1. Text Searching Content Inputs -->
-      <section>
-        <h3 class="form-heading">Search</h3>
+      <section class="form-filter-section">
+         
+        <h3>Search</h3>
         <fieldset>
             
           <input 
@@ -69,44 +60,46 @@ const sortSelected = computed({
             type="text" 
             id="Keyword" 
             class="form-field" 
-            placeholder="-- enter keyword --" 
+            placeholder="Keyword"  
           />
         </fieldset>
-           <fieldset>
-              
+             <fieldset class="has-username">
+             <span class="at-symbol" aria-hidden="true">@</span>
           <input 
             v-model="filterStore.username" 
             type="text" 
             id="Username" 
             class="form-field" 
-            placeholder="-- enter username --" 
+            placeholder="Username"  
           />
         </fieldset>
       </section>
 
    <!-- 3. Dataset Result Record Filtering Parameters -->
-    <section>
-<h3 class="form-heading">Filter</h3>
+    <section class="form-filter-section">
+         
+        <h3>Filter</h3>
 
 <fieldset class="with-ticks">
-    
+
 <template v-for="item in LimitedContentTypeSelectItems" :key="item.value">
   
       <div class="ticks">
        <input
-          type="checkbox"
+          type="radio"
+          name="contenttype"
           :value="item.value"
-          v-model="typeSelected"
+          :id="item.value"
+          v-model="filterStore.contenttype"
         />
-           <label>
+           <label :for="item.value">
         {{ item.label }}
       </label>
       </div>
   
   </template>
   </fieldset>
- 
-  
+   
       <template v-if="type === 'saves'">
         <fieldset>
           <div class="ticks">
@@ -128,8 +121,8 @@ const sortSelected = computed({
                 type="radio" 
                 id="Upvote" 
                 value="Upvote" 
-                name="votetype" 
-                v-model="filterStore.votetype"
+                name="reactiontype" 
+                v-model="filterStore.reactiontype"
               />
               <label for="Upvote">Only Upvotes</label>
             </p>
@@ -138,8 +131,8 @@ const sortSelected = computed({
                 type="radio" 
                 id="Downvote" 
                 value="Downvote" 
-                name="votetype" 
-                v-model="filterStore.votetype"
+                name="reactiontype" 
+                v-model="filterStore.reactiontype"
               />
               <label for="Downvote">Only Downvotes</label>
             </p>
@@ -152,13 +145,14 @@ const sortSelected = computed({
    
      
       <!-- 4. Dataset Result Record Ordering Parameters -->
-      <section>
-        <h3 class="form-heading">Order</h3>
+      <section class="form-filter-section">
+         
+        <h3>Filter</h3>
         <template v-if="type">
             <fieldset>
                 <select v-model="filterStore.sort"  class="form-field">
                     <option value="-1">-- sort by --</option>
-                    <option v-for="item in GeneralSortTypeSelectItems" :key="item.value" :value="item.value">
+                    <option v-for="item in SortTypeSelectItems" :key="item.value" :value="item.value">
                     {{ item.label }}
                     </option>
                 </select>
@@ -177,17 +171,16 @@ const sortSelected = computed({
       
       </section>
 
-
       <!-- 5. Form Actions Layout Triggers -->
       <div class="filter-buttons">
-        <button type="button" @click="resetFilters" class="btn primary">Reset</button>
-        <button type="submit" class="btn secondary">Filter</button>
+        <button type="button" @click="resetFilters" class="btn btn--secondary" >Reset</button>
+        <button type="submit" class="btn btn--primary" >Filter</button>
       </div>
 
     </form>
   </div>
 </template>
 
-<style scoped>
+<style lang="less" scoped>
 @import "@/assets/css/form-input.less";
 </style>

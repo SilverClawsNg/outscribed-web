@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-import { useContentCommentsFilterStore } from './ContentCommentsFilterStore.ts'
 import { APIError } from '@/api/apiTypes.ts'
 import { getAsync } from '@/api/apiGetServices'
 import {postAsync } from '@/api/apiPostServices'
@@ -9,11 +8,12 @@ import {initializeCommentPageListEngagement,
     type LoadingPageCommentsResponse,
     type GetPageCommentsResponse, type CommentPageListDto, type GetFavoriteIdsResponse
 } from '../types/EngagementTypes.ts';
-import {initializeCommentListEngagement} from '../types/EngagementTypes.ts';
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore.ts';
 import { useLoginHint } from '@/utils/authHelper'
 import { setStoredAnchor } from '@/utils/anchorStorage';
 import { useCommentListFilterStore } from './CommentListFilterStore.ts'
+
+// Native JS Set wrapper implementation shortcut
+class HashSetOrSet extends Set<string> {}
 
 export const useCommentListStore = defineStore('commentList', () => {
 
@@ -36,11 +36,11 @@ export const useCommentListStore = defineStore('commentList', () => {
     const pointer = ref<string | null>('1');
     const anchor = ref<string | null>(null);
     const baseRoute = ref<string>('api/comments'); 
-    const loadMoreError = ref<APIError | null>(null)
+   const loadMoreError = ref<APIError | null>(null)
   const markAsAuthorized = ref(false)
 
   
-  function resetState() {
+  function reset() {
     comments.value = [];
     pointer.value = '1';
     hasNext.value = false;
@@ -49,11 +49,10 @@ export const useCommentListStore = defineStore('commentList', () => {
      loadMoreError.value = null;
      baseRoute.value = 'api/comments';
      isFetchingMore.value = false;
-     setBaseRoute;
   }
 
     
-  // Sets the target insight before a modal opens
+  // Sets the target comment before a modal opens
   function setBaseRoute(apiUrl: any) {
     // We clone it using spread operator so the user doesn't alter 
     // the background list until they actually hit 'Save'
@@ -63,25 +62,14 @@ export const useCommentListStore = defineStore('commentList', () => {
   // --- Core Actions ---
 
   /**
-   * 1. LoadComments (Initial setup for a Tale or Insight comment list)
+   * 1. LoadComments (Initial setup for a Tale or comment list)
    */
 
-  /**
-   * 1. LoadComments (Initial setup for a Tale or Insight comment list)
-   */
-
-  async function loadComments(apiPathWithFilters: string, isAuthorized: boolean) : Promise<LoadingPageCommentsResponse>{
+  async function loadComments(apiPathWithFilters: string, isAuthorized: boolean) : Promise<{ success: boolean; error: APIError | null }>{
   
       // 2. Initialize the default response layout envelope right at the entrance gate
-        const response: LoadingPageCommentsResponse = {
-          success: false,
-          comments: [],
-          hasNext: false,
-          pointer: null,
-          anchor: null,
-          error: null
-        };
-        
+        reset();
+
     try {
 
       feedController = new AbortController();
@@ -91,18 +79,17 @@ export const useCommentListStore = defineStore('commentList', () => {
         feedController.signal);
 
      if (outcome.isFailure) {
-      response.error = outcome.error || null
-        return response;
+      return { success: false, error: outcome.error || null };
       }
        
      if (outcome.isSuccess && outcome.value?.comments?.length) {
-        response.hasNext = outcome.value.hasNext;
-        response.pointer = outcome.value.pointer;
-        response.anchor = outcome.value.anchor;
+        hasNext.value = outcome.value.hasNext;
+      pointer.value = outcome.value.pointer;
+      anchor.value = outcome.value.anchor;
 
            // Persist fresh anchor to local storage for private lists
-            if (response.anchor && filterStore.activeType) {
-                        setStoredAnchor(filterStore.activeTypeLabel, filterStore.activeType, response.anchor);
+            if (anchor.value && filterStore.activeType) {
+                        setStoredAnchor(filterStore.activeTypeLabel, filterStore.activeType, anchor.value);
                       }   
         // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
       const freshItems = outcome.value.comments.map((item: any) => initializeCommentPageListEngagement(item));
@@ -110,17 +97,20 @@ export const useCommentListStore = defineStore('commentList', () => {
       comments.value.push(...freshItems);
      awaitingHydration.value.push(...freshItems);
 
-      console.log('--- Vue State Snapshot inside loading contents store ---', JSON.parse(JSON.stringify(response.comments)));
+      console.log('--- Vue State Snapshot inside loading contents store ---', JSON.parse(JSON.stringify(comments.value)));
 
-      } 
-      response.success = true
+      } else {
+      // Clear store list if server explicitly returned nothing/null to prevent stale state bleed
+      comments.value = [];
+       hasNext.value = false;
+      pointer.value = '-1';
+    }
+
     // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
-    return response;
-
+    return { success: true, error: null };
     } catch (err: any) {
     // Fail-safe catch-all wrapper
-    response.error = err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.', 'Client.Exception')
-    return response;
+    return { success: false, error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.', 'Client.Exception') };
   }
   }
 
@@ -129,26 +119,18 @@ async function loadMoreComments() {
   await executeLoadMoreComments();
 
   // 2. Clear out the new batch references immediately after the scroll render cycle
-  if (isLoggedIn.value) {
-    await hydratePersonals(); 
-  }
+ await hydratePersonals(); 
 }
 
   /**
    * 2. LoadMoreComments (Infinite scroll continuation pipeline)
    */
-  async function executeLoadMoreComments() : Promise<LoadingPageCommentsResponse> {
+  async function executeLoadMoreComments() {
 
-      // 2. Initialize the default response layout envelope right at the entrance gate
-        const response: LoadingPageCommentsResponse = {
-          success: false,
-          comments: [],
-          hasNext: false,
-          pointer: null,
-          anchor: null,
-          error: null
-        };
-        
+       if (isFetchingMore.value || !hasNext.value) return;
+
+    isFetchingMore.value = true;
+
     try {
 
   // Spawn a fresh controller instance for this specific execution pass
@@ -162,43 +144,54 @@ async function loadMoreComments() {
         )
 
           if (outcome.isFailure) {
-      response.error = outcome.error || null
-        return response;
-      }
+          if (outcome.error) {
+            loadMoreError.value = outcome.error
+          }
+            else{
+                loadMoreError.value = new APIError(
+                    500,
+                    'Unknown Error!',
+                    'Unknown error occured while retrieving comments. Refresh page and try again.'
+                );
+            }
+
+            return
+        }
 
         
     // Consideration 2: Reconcile updates if data was retrieved
        if (outcome.isSuccess && outcome.value?.comments?.length) {
           // Reconcile updates against incoming block (handles slower message brokers)
           
-          // Commit clean data to store state
-          response.hasNext = outcome.value.hasNext;
-          response.pointer = outcome.value.pointer;
+            // Commit clean data to store state
+          hasNext.value = outcome.value.hasNext;
+          pointer.value = outcome.value.pointer;
 
-            // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
-      const freshItems = outcome.value.comments.map((item: any) => initializeCommentPageListEngagement(item));
+            // Filter duplicates already caught by state or top navigation creations
+          const existingIds = new HashSetOrSet(comments.value.map(t => t.commentId));
 
+              // 1. Filter out duplicates and immediately shape the raw inputs into valid DTO structures
+                  const freshItems = outcome.value.comments
+                    .filter((t: any) => !existingIds.has(t.commentId))
+                    .map((item: any) => initializeCommentPageListEngagement(item));
+          
         comments.value.push(...freshItems);
       
       // 📌 Append the new batch to the staging queue
       awaitingHydration.value.push(...freshItems);
 
         } else{ // stop infinite scrolling by setting has next to false
-           response.hasNext = false
-           response.pointer ='-1'
+           hasNext.value = false
+          pointer.value ='-1'
         }
 
-         response.success = true
-    // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
-    return response;
-
-    } catch (err: any) {
-    // Fail-safe catch-all wrapper
-    response.error = err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.', 'Client.Exception')
-    return response;
-  } 
+   
+        } catch (err) {
+  console.error("Handled gracefully:", err)
+}finally {
+          isFetchingMore.value = false;
+        }
   }
-
 
   
   /**
@@ -221,6 +214,13 @@ async function loadMoreComments() {
    */
   async function executeHydration(currentBatch: CommentPageListDto[]) {
   
+     // 1. Guard Clause: Skip entirely if anonymous or batch package is empty
+    if (!isLoggedIn || currentBatch.length === 0) {
+      activateEngagementButtons(currentBatch);
+      console.log('[HydratePersonals]: Not logged in or empty batch.');
+      return;
+    }
+
      const maxRetries = 2; // Loops: 0, 1, 2 (Total 3 attempts)
     const commentIds = currentBatch.map(x => x.commentId);
 
@@ -306,6 +306,7 @@ async function loadMoreComments() {
     if (feedController) {
       feedController.abort();
       feedController = null;
+      
       console.log('[Store]: Requests successfully canceled via feedController.');
     }
    if (hydrateController) {
@@ -313,12 +314,14 @@ async function loadMoreComments() {
       hydrateController = null;
       console.log('[Store]: Requests successfully canceled.');
     }
+
+    reset()
   }
 
   return {
    
   comments, isFetchingMore, loadMoreError,hasNext, pointer, baseRoute,
-    hydratePersonals, activateEngagementButtons, setBaseRoute, loadComments, loadMoreComments, resetState, abort
+    hydratePersonals, activateEngagementButtons, setBaseRoute, loadComments, loadMoreComments, abort
 
   };
 });

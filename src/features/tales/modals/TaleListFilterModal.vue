@@ -4,7 +4,7 @@
 import { useRouter } from 'vue-router'
 import { useTaleListFilterStore } from '../stores/TaleListFilterStore'
 import { useModalStore } from '@/stores/modalStore'
-import { SortTypeSelectItems, CountrySelectItems, CategorySelectItems, GeneralSortTypeSelectItems} from '@/utils/selectItemHelper'
+import { SortTypeSelectItems, CountrySelectItems, CategorySelectItems} from '@/utils/selectItemHelper'
 import { computed } from 'vue'
 import type { PrivateList } from '@/utils/enumHelper'
 
@@ -42,32 +42,38 @@ function applyFilter() {
     <form @submit.prevent="applyFilter">
       
       <!-- 1. Text Searching Content Inputs -->
-      <section>
-        <h3 class="form-heading">Search</h3>
+       <section class="form-filter-section">
+         
+        <h3>Search</h3>
+
         <fieldset>
           <input 
             v-model="filterStore.keyword" 
             type="text" 
             id="Keyword" 
             class="form-field" 
-            placeholder="-- enter keyword --" 
+            placeholder="Keyword"  
           />
         </fieldset>
-         <fieldset>
+          <fieldset>
+          <div class="input-wrapper">
+          <span class="username at" aria-hidden="true"></span>
           <input 
             v-model="filterStore.username" 
             type="text" 
             id="Username" 
-            class="form-field" 
-            placeholder="-- enter username --" 
+            class="form-field input-username" 
+            placeholder="Username"  
           />
+          </div>
+        
         </fieldset>
       </section>
 
    <!-- 3. Dataset Result Record Filtering Parameters -->
-      <section>
-
-        <h3 class="form-heading">Filter</h3>
+     <section class="form-filter-section">
+         
+        <h3>Filter</h3>
        
              <fieldset>
                 <select v-model="filterStore.category" class="form-field">
@@ -108,8 +114,8 @@ function applyFilter() {
                 type="radio" 
                 id="Upvote" 
                 value="Upvote" 
-                name="votetype" 
-                v-model="filterStore.votetype"
+                name="reactiontype" 
+                v-model="filterStore.reactiontype"
               />
               <label for="Upvote">Only Upvotes</label>
             </p>
@@ -118,8 +124,8 @@ function applyFilter() {
                 type="radio" 
                 id="Downvote" 
                 value="Downvote" 
-                name="votetype" 
-                v-model="filterStore.votetype"
+                name="reactiontype" 
+                v-model="filterStore.reactiontype"
               />
               <label for="Downvote">Only Downvotes</label>
             </p>
@@ -129,13 +135,14 @@ function applyFilter() {
       </template>
 
       <!-- 4. Dataset Result Record Ordering Parameters -->
-      <section>
-        <h3 class="form-heading">Order</h3>
+       <section class="form-filter-section">
+         
+        <h3>Order</h3>
         <template v-if="type">
             <fieldset>
                 <select v-model="filterStore.sort"  class="form-field">
                     <option value="-1">-- sort by --</option>
-                    <option v-for="item in GeneralSortTypeSelectItems" :key="item.value" :value="item.value">
+                    <option v-for="item in SortTypeSelectItems" :key="item.value" :value="item.value">
                     {{ item.label }}
                     </option>
                 </select>
@@ -156,8 +163,8 @@ function applyFilter() {
 
       <!-- 5. Form Actions Layout Triggers -->
       <div class="filter-buttons">
-        <button type="button" @click="resetFilters" class="btn primary">Reset</button>
-        <button type="submit" class="btn secondary">Filter</button>
+        <button type="button" @click="resetFilters" class="btn btn--primary" >Reset</button>
+        <button type="submit" class="btn btn--secondary" >Filter</button>
       </div>
 
     </form>

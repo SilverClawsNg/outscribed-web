@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { AccountStatusDescriptions, CountryDescriptions } from '@/utils/descriptors'
+import { AccountStatusClass, AccountStatusDescriptions, CountryDescriptions, CountryFlags } from '@/utils/descriptors'
 import { type ContactType } from '@/utils/enumHelper.ts'
-import { formatCounts, truncateText } from '@/utils/stringHelpers'
+import { formatCounts } from '@/utils/stringHelpers'
 import { toShortDate } from '@/utils/dateExtensions'
 import UpdateProfilePhotoComponent from './UpdateProfilePhotoComponent.vue'
 import SvgIcons from '@/components/SvgIcons.vue'
@@ -12,6 +13,8 @@ import { useProfileStore } from '../stores/ProfileStore.ts' // 🚀 Import Profi
 const profileStore = useProfileStore() // 💡 Instantiate Store
 const profile = computed(() => profileStore.profile!)
 
+const activeActivityTab = ref<string>('tale')
+
 import { useModalStore } from '@/stores/modalStore'
 const modalStore = useModalStore()
 
@@ -19,8 +22,101 @@ const emit = defineEmits<{
   (e: 'refresh'): void
 }>()
 
-// --- 🎨 LOCAL COMPUTED VIEW-LOGIC PIPELINE ---
+// 🎯 Strict union matching SvgIcons.vue supported names
+export type IconName =
+  | 'facebook'
+  | 'twitter'
+  | 'linkedin'
+  | 'instagram'
+  | 'tiktok'
+  | 'whatsapp'
+  | 'telephone'
+  | 'website'
+  | 'email'
+  | 'inbox'
+  | 'edit'
 
+interface ContactDisplayConfig {
+  type: Exclude<ContactType, 'CopyLink'>
+  label: string
+  icon: IconName
+  prefix?: string
+  value: string | null
+  link: string
+}
+
+// 🎯 Reactive list rendering all contact types dynamically
+const contactDisplayList = computed<ContactDisplayConfig[]>(() => [
+  {
+    type: 'Facebook',
+    label: 'Facebook',
+    icon: 'facebook',
+    prefix: 'https://facebook.com/',
+    value: profileStore.facebook,
+    link: profileStore.facebookLink ?? '#'
+  },
+  {
+    type: 'Twitter',
+    label: 'X',
+    icon: 'twitter',
+    prefix: 'https://x.com/',
+    value: profileStore.twitter,
+    link: profileStore.twitterLink ?? '#'
+  },
+  {
+    type: 'LinkedIn',
+    label: 'LinkedIn',
+    icon: 'linkedin',
+    prefix: 'https://linkedin.com/in/',
+    value: profileStore.linkedin,
+    link: profileStore.linkedinLink ?? '#'
+  },
+  {
+    type: 'Instagram',
+    label: 'Instagram',
+    icon: 'instagram',
+    prefix: 'https://instagram.com/',
+    value: profileStore.instagram,
+    link: profileStore.instagramLink ?? '#'
+  },
+  {
+    type: 'TikTok',
+    label: 'TikTok',
+    icon: 'tiktok',
+    prefix: 'https://tiktok.com/@',
+    value: profileStore.tiktok,
+    link: profileStore.tiktokLink ?? '#'
+  },
+  {
+    type: 'WhatsApp',
+    label: 'WhatsApp',
+    icon: 'whatsapp',
+    prefix: 'https://wa.me/',
+    value: profileStore.whatsapp,
+    link: profileStore.whatsappLink ?? '#'
+  },
+  {
+    type: 'Telephone',
+    label: 'Phone',
+    icon: 'telephone',
+    value: profileStore.telephone,
+    link: profileStore.telephoneLink ?? '#'
+  },
+  {
+    type: 'Website',
+    label: 'Website',
+    icon: 'website',
+    value: profileStore.website,
+    link: profileStore.websiteLink ?? '#'
+  },
+  {
+    type: 'Email',
+    label: 'Email Address',
+    icon: 'email',
+    value: profileStore.email,
+    link: profileStore.email ? `mailto:${profileStore.email}` : '#'
+  }
+])
 
 // --- ⚙️ INTERNAL EVENT PASS-THROUGHS ---
 function handleRefresh() {
@@ -39,234 +135,547 @@ function handleEditContactClick(platform: ContactType) {
 
 <template>
 
-  <div class="profile-details">
+<div class="profile-details">
 
-    <div class="shared__content-status">
-      <span>Status</span>
-      <span :class="profileStore.statusClass">
-         {{ AccountStatusDescriptions[profile.status] }}
-      </span>
+  <div class="profile-details__shaded-background"></div>
+
+<div class="profile-details__image-container">
+  
+  <UpdateProfilePhotoComponent :payload="profile" @completed="handleRefresh" />
+
+</div>
+
+<div class="profile-details__personal">
+  
+<h1 class="profile-details__username at">{{ profile.username }}</h1>
+      <h2 v-if="profile.title" class="profile-details__name">{{ profile.title }}</h2>
+       <time class="profile-details__date">Joined {{ toShortDate(profile.registeredAt) }}</time>
+        <p class="profile-details__country" v-if="profile.country">
+          <i>OutScribing from </i>  
+          <span class="flag">{{ CountryFlags(profile.country) }}</span> 
+          {{ CountryDescriptions[profile.country] }}
+      </p>
+</div>
+
+  <!-- Follow Statistics Bar -->
+  <div class="profile-metadata">
+    <RouterLink to="/users/my/follows" class="profile-metadata__item" title="Following">
+      <span class="profile-metadata__item--value">{{ formatCounts(profile.followsCount) }}</span>
+      <span class="profile-metadata__item--label">Following</span>
+    </RouterLink>
+
+    <RouterLink to="/users/my/followers" class="profile-metadata__item" title="Followers">
+      <span class="profile-metadata__item--value">{{ formatCounts(profile.followersCount) }}</span>
+      <span class="profile-metadata__item--label">Followers</span>
+    </RouterLink>
+
+    <div class="profile-metadata__item" title="Profile Views">
+      <span class="profile-metadata__item--value">{{ formatCounts(profile.viewsCount) }}</span>
+      <span class="profile-metadata__item--label">Views</span>
+    </div>
+   
+  </div>
+
+<div class="profile-details__bio-card-container">
+  <div class="profile-details__bio-card">
+    <template v-if="profile.bio">
+      <div  class="profile-details__bio-card--text">{{ profile.bio }}</div>
+    </template>
+    <template v-else>
+      <p class="profile-details__bio-card--empty">It appears you have not added a bio yet. 
+        Your writers' bio will appear on stories you publish and should contain a concise introduction
+        of your craft
+      </p>
+    </template>
+</div>
+</div>
+
+  
+<div class="action-wrapper">
+
+    <div class="double-update">
+
+    <button 
+      type="button" 
+      class="btn btn--primary"
+      @click="modalStore.push('UpdateProfile', 'Update Profile')"
+    >
+      Update Profile
+    </button>
+
+    <button 
+      type="button" 
+      class="change-password"
+      @click="modalStore.push('ChangePassword', 'Change Password')"
+    >
+      Password
+    </button>
+
+</div>
+
+</div>
+
+
+   <header class="profile-section-header">
+       <button 
+        type="button" 
+        class="profile-section-header__cta"
+        :class="{ 'profile-section-header__cta--active': activeActivityTab === 'tale' }"
+        @click="activeActivityTab = 'tale'"
+      >
+        Tales
+      </button>
+      <button 
+        type="button" 
+        class="profile-section-header__cta"
+        :class="{ 'profile-section-header__cta--active': activeActivityTab === 'comment' }"
+        @click="activeActivityTab = 'comment'"
+      >
+        Comments
+      </button>
+      
+       <button 
+        type="button" 
+        class="profile-section-header__cta"
+        :class="{ 'profile-section-header__cta--active': activeActivityTab === 'connect' }"
+        @click="activeActivityTab = 'connect'"
+      >
+        Connect
+      </button>
+    </header>
+
+<div class="profile-links" :class="{ 'profile-links--active': activeActivityTab === 'tale' }">
+  <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Published</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.talesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      :to="`/tales?username=${profile.username}`" title="Tales"  
+      :class="{ 'is-disabled': profile.talesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+   <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Saved</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.taleFavoritesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/tales/my/saves" title="Tales Saved"  
+      :class="{ 'is-disabled': profile.taleFavoritesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+    <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Shared</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.taleSharesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/tales/my/shares" title="Tales Shared"  
+      :class="{ 'is-disabled': profile.taleSharesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+   <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Reported</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.taleFlagsCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/tales/my/flags" title="Tales Reported"
+      :class="{ 'is-disabled': profile.taleFlagsCount === 0 }"  
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+   <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Transformed Perspectives</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.transformedPerspectivesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+     to="/tales/my/reactions?reactiontype=TransformedPerspective" title="Tales Transformed Perspective"
+     :class="{ 'is-disabled': profile.transformedPerspectivesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+    <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Exposes Realities</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.exposesRealitiesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+    to="/tales/my/reactions?reactiontype=ExposesReality" title="Tales Exposes Realities"
+    :class="{ 'is-disabled': profile.exposesRealitiesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+    <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Sparks Debates</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.sparksDebatesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+    to="/tales/my/reactions?reactiontype=SparksDebate" title="Tales Sparks Debates"
+    :class="{ 'is-disabled': profile.sparksDebatesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+   <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Missed Critical Contexts</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.missedCriticalContextsCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+    to="/tales/my/reactions?reactiontype=MissedCriticalContext" title="Tales Missed Critical Contexts"
+    :class="{ 'is-disabled': profile.missedCriticalContextsCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+   <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Lacks Real World Relevance</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.lacksRealWorldRelevancesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+    to="/tales/my/reactions?reactiontype=LacksRealWorldRelevance" title="Tales Lacks Real World Relevance"
+    :class="{ 'is-disabled': profile.lacksRealWorldRelevancesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+</div>
+
+<div class="profile-links" :class="{ 'profile-links--active': activeActivityTab === 'comment' }">
+     <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Published</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.commentsCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/comments/editor" title="Comments" 
+      :class="{ 'is-disabled': profile.commentsCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+    <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Saved</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.commentFavoritesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/comments/my/saves" title="Comments Saved"
+      :class="{ 'is-disabled': profile.commentFavoritesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+    <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Reported</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.commentFlagsCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/comments/my/flags" title="Comments Reported"
+      :class="{ 'is-disabled': profile.commentFlagsCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+   <div class="profile-links__item">
+
+<p>
+   <span class="profile-links__text--label">Upvoted</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.commentUpvotesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/comments/my/votes?reactiontype=Upvote" title="Comments Upvoted"
+      :class="{ 'is-disabled': profile.commentUpvotesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+    <div class="profile-links__item">
+
+<p  class="profile-links__text">
+   <span class="profile-links__text--label">Downvoted</span>
+          <span class="divider divider--circle"></span>
+          <span class="profile-links__text--value">{{ formatCounts(profile.commentDownvotesCount) }}</span>
+</p>
+
+<span class="profile-links__lines"></span>
+
+      <RouterLink 
+      to="/comments/my/votes?reactiontype=Downvote" title="Comments Downvoted"
+      :class="{ 'is-disabled': profile.commentDownvotesCount === 0 }"
+      class="profile-links__cta">
+         View
+        </RouterLink>
+  </div>
+</div>
+
+<div class="profile-links" :class="{ 'profile-links--active': activeActivityTab === 'connect' }">
+   
+    <div 
+      v-for="item in contactDisplayList" 
+      :key="item.type" 
+      class="profile-contacts__item"
+    >
+      <div 
+        class="profile-contacts__icon" 
+        :class="`profile-contacts__icon--${item.type.toLowerCase()}`"
+      >
+        <SvgIcons :name="item.icon" /> 
+      </div>
+
+      <div class="profile-contacts__content">
+        <div 
+          class="profile-contacts__label" 
+          :class="`profile-contacts__label--${item.type.toLowerCase()}`"
+        >
+          {{ item.label }}
+        </div>
+        
+        <div class="profile-contacts__value">
+          <p v-if="item.value" class="profile-contacts__definition">
+            <span v-if="item.prefix">{{ item.prefix }}</span>
+            <a :href="item.link" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
+          </p>
+          <p v-else class="profile-contacts__empty">
+            No {{ item.label }} Added!
+          </p>
+        </div>
+      </div>
+
+      <div class="profile-contacts__action">
+        <button :aria-label="`Edit ${item.label}`" @click="handleEditContactClick(item.type)">
+          <SvgIcons name="edit" />
+        </button>
+      </div>
     </div>
 
-    <h1 class="profile-details__title">{{ profile.title }}</h1>
-    <h2 class="at profile-details__username">{{ profile.username }}</h2>
+</div>
 
-    <div class="profile-details__metadata">
-      Joined {{ toShortDate(profile.registeredAt) }}
+<footer :class="['profile-footer', `profile-footer--${AccountStatusClass[profile.status]}`]">
+ 
+  <div class="profile-footer__details">
+   
+    <p class="profile-footer__status">
+
+      <SvgIcons v-if="profile.status === 'Active'" name="check" :size="60" />
+       <SvgIcons v-else name="close" :size="60" />
+
+    </p>
+
+  <div class="profile-footer__description">
+    <!-- Render appropriate buttons or contact links based on status -->
+    <template v-if="profile.status === 'Active'">
+      <p>
+        Your profile is public and visible. Archiving hides your profile page while keeping your published tales fully accessible.
+        Archiving is easily reversible.
+      </p>
+    </template>
     
-      <span class="divider circle"></span>
-      {{ formatCounts(profile.viewsCount) }} Views
-    </div>
-
-    <template v-if="profile.country">
-       <p class="profile-details__country">
-      <i>OutScribing from </i>{{ CountryDescriptions[profile.country] }}
-       </p>
+    <template v-else-if="profile.status === 'SelfArchived'">
+       <p>
+        Your profile is currently hidden from public view. Your published tales remain active. You can reactivate your profile at any time.
+      </p>
     </template>
 
-    <UpdateProfilePhotoComponent :payload="profile" @completed="handleRefresh" />
+     <template v-else-if="profile.status === 'HiddenByModeration'">
+       <p>
+        Your profile was automatically hidden because your content accumulated community moderation penalty points past the threshold. An administrator will review your account for reinstatement or penalties.
+      </p>
+    </template>
 
-       <div class="profile-details__bio">
-                     <template v-if="profile.bio">
-                {{ profile.bio }}
-                </template>
-                <template v-else>
-                    <p class="shared__no-content">
-              No bio found!
-          </p>
-            </template>
-                    </div>
+     <template v-else-if="profile.status === 'SuspendedByAdmin'">
+       <p>
+        Your account has been temporarily suspended by an administrator. If you believe this is a mistake, you can make a plea for pardon by reaching out directly.
+      </p>
+    </template>
 
-    <div class="profile-details__actions">
-      <button @click="modalStore.push('UpdateProfile', 'Update Profile')">
-         <SvgIcons name="user" /> Update profile
-      </button>
-      <button @click="modalStore.push('ChangePassword', 'Change Password')">
-        <SvgIcons name="padlock" />  Change password
-      </button>
-       <button @click="modalStore.push('Archive', 'Archive Profile')">
-        <SvgIcons name="archive" />  Archive profile
-      </button>
-    </div>
-
-    <div class="profile-details__content-links">
-      <RouterLink :to="`/tales?username=${profile.username}`" class="btn secondary" title="Tales">
-        <span class="value">{{ formatCounts(profile.talesCount) }}</span> 
-        <span class="field">Tales</span>
-      </RouterLink>
-      <RouterLink :to="`/insights?username=${profile.username}`" class="btn secondary" title="Insights">
-        <span class="value">{{ formatCounts(profile.insightsCount) }}</span> 
-        <span class="field">Insights</span>
-      </RouterLink>
-      <RouterLink :to="`/comments?username=${profile.username}`" class="btn secondary" title="Comments">
-        <span class="value">{{ formatCounts(profile.commentsCount) }}</span> 
-        <span class="field">Comments</span>
-      </RouterLink>
-    </div>
-
-    <div class="profile-details__follow-links">
-      <RouterLink to="/users/my/follows" class="btn primary" title="Following">
-        <span class="value">{{ formatCounts(profile.followsCount) }}</span> 
-        <span class="field">Following</span>
-      </RouterLink>
-      <RouterLink to="/users/my/followers" class="btn primary" title="Followers">
-        <span class="value">{{ formatCounts(profile.followersCount) }}</span> 
-        <span class="field">Followers</span>
-      </RouterLink>
-    </div>
-
-    <div class="profile-details__stats">
-      <h4 class="profile-details__stats-header">
-        <SvgIcons name="bookmark" />  Saves
-      </h4>
-      <div class="profile-details__stats-body">
-        <RouterLink to="/tales/my/saves" class="btn primary" title="Tales Upvotes">
-          <span class="value">{{ formatCounts(profile.taleFavoritesCount) }}</span> <span class="field">Tales</span>
-        </RouterLink>
-        <RouterLink to="/insights/my/saves" class="btn primary" title="Insights Upvotes">
-          <span class="value">{{ formatCounts(profile.insightFavoritesCount) }}</span> <span class="field">Insights</span>
-        </RouterLink>
-        <RouterLink to="/comments/my/saves" class="btn primary" title="Comments">
-          <span class="value">{{ formatCounts(profile.commentFavoritesCount) }}</span> <span class="field">Comments</span>
-        </RouterLink>
-      </div>
-    </div>
-
-    <div class="profile-details__stats">
-      <h4 class="profile-details__stats-header">
-         <SvgIcons name="upvote" />  Upvotes 
-      </h4>
-      <div class="profile-details__stats-body">
-        <RouterLink to="/tales/my/votes?votetype=Upvote" class="btn primary" title="Tales Upvotes">
-          <span class="value">{{ formatCounts(profile.taleUpvotesCount) }}</span> <span class="field">Tales</span>
-        </RouterLink>
-        <RouterLink to="/insights/my/votes?votetype=Upvote" class="btn primary" title="Insights Upvotes">
-          <span class="value">{{ formatCounts(profile.insightUpvotesCount) }}</span> <span class="field">Insights</span>
-        </RouterLink>
-        <RouterLink to="/comments/my/votes?votetype=Upvote" class="btn primary" title="Comments">
-          <span class="value">{{ formatCounts(profile.commentUpvotesCount) }}</span> <span class="field">Comments</span>
-        </RouterLink>
-      </div>
-    </div>
-
-    <div class="profile-details__stats">
-      <h4 class="profile-details__stats-header">
-         <SvgIcons name="downvote" />  Downvotes 
-      </h4>
-      <div class="profile-details__stats-body">
-        <RouterLink to="/tales/my/votes?votetype=Downvote" class="btn primary" title="Tales Downvotes">
-          <span class="value">{{ formatCounts(profile.taleDownvotesCount) }}</span> <span class="field">Tales</span>
-        </RouterLink>
-        <RouterLink to="/insights/my/votes?votetype=Downvote" class="btn primary" title="Insights Downvotes">
-          <span class="value">{{ formatCounts(profile.insightDownvotesCount) }}</span> <span class="field">Insights</span>
-        </RouterLink>
-        <RouterLink to="/comments/my/votes?votetype=Downvote" class="btn primary" title="Comments">
-          <span class="value">{{ formatCounts(profile.commentDownvotesCount) }}</span> <span class="field">Comments</span>
-        </RouterLink>
-      </div>
-    </div>
-
-    <div class="profile-details__stats">
-      <h4 class="profile-details__stats-header">
-        <SvgIcons name="flag" />  Flags
-      </h4>
-      <div class="profile-details__stats-body">
-        <RouterLink to="/tales/my/flags" class="btn primary" title="Tales Upvotes">
-          <span class="value">{{ formatCounts(profile.taleFlagsCount) }}</span> <span class="field">Tales</span>
-        </RouterLink>
-        <RouterLink to="/insights/my/flags" class="btn primary" title="Insights Upvotes">
-          <span class="value">{{ formatCounts(profile.insightFlagsCount) }}</span> <span class="field">Insights</span>
-        </RouterLink>
-        <RouterLink to="/comments/my/flags" class="btn primary" title="Comments">
-          <span class="value">{{ formatCounts(profile.commentFlagsCount) }}</span> <span class="field">Comments</span>
-        </RouterLink>
-      </div>
-    </div>
-
-    <div class="profile-details__stats">
-      <h4 class="profile-details__stats-header">
-        <SvgIcons name="share" />  Shares
-      </h4>
-      <div class="profile-details__stats-body">
-        <RouterLink to="/tales/my/shares" class="btn primary" title="Tales Shares">
-          <span class="value">{{ formatCounts(profile.taleSharesCount) }}</span> <span class="field">Tales</span>
-        </RouterLink>
-        <RouterLink to="/insights/my/shares" class="btn primary" title="Insights Shares">
-          <span class="value">{{ formatCounts(profile.insightSharesCount) }}</span> <span class="field">Insights</span>
-        </RouterLink>
-      </div>
-    </div>
-
-    <div class="profile-details__contacts" aria-label="Social and email contacts">
-      
-      <div class="profile-details__contact-item">
-        <div class="profile-details__contact-item-header">
-          <p class="facebook">
-             <SvgIcons name="facebook" />  Facebook
-          </p>
-          <button aria-label="Edit Facebook" @click="handleEditContactClick('Facebook')">
-             <SvgIcons name="edit" />
-          </button>
-        </div>
-        <p v-if="profileStore.facebook" class="profile-details__contact-item-definition">
-          <span>https://facebook.com/</span><a :href="profileStore.facebookLink" target="_blank">{{ profileStore.facebook }}</a>
-        </p>
-        <p v-else class="shared__no-content">Facebook contact not found!</p>
-      </div>
-
-      <div class="profile-details__contact-item">
-        <div class="profile-details__contact-item-header">
-          <p class="twitter">
-            <SvgIcons name="twitter" />  X
-          </p>
-          <button aria-label="Edit Twitter" @click="handleEditContactClick('Twitter')">
-             <SvgIcons name="edit" />
-          </button>
-        </div>
-        <p v-if="profileStore.twitter" class="profile-details__contact-item-definition">
-          <span>https://twitter.com/</span><a :href="profileStore.twitterLink" target="_blank">{{ profileStore.twitter }}</a>
-        </p>
-        <p v-else class="shared__no-content">X contact not found!</p>
-      </div>
-
-      <div class="profile-details__contact-item">
-        <div class="profile-details__contact-item-header">
-          <p class="linkedin">
-             <SvgIcons name="linkedin" />  LinkedIn
-          </p>
-          <button aria-label="Edit LinkedIn"@click="handleEditContactClick('LinkedIn')">
-             <SvgIcons name="edit" />
-          </button>
-        </div>
-        <p v-if="profileStore.linkedin" class="profile-details__contact-item-definition">
-          <span>https://linkedin.com/in/</span><a :href="profileStore.linkedinLink" target="_blank">{{ profileStore.linkedin }}</a>
-        </p>
-        <p v-else class="shared__no-content">LinkedIn contact not found!</p>
-      </div>
-
-      <div class="profile-details__contact-item">
-        <div class="profile-details__contact-item-header">
-          <p class="email">
-            <SvgIcons name="email" />  Email Address
-          </p>
-          <button aria-label="Edit Email Address" @click="handleEditContactClick('Email')">
-             <SvgIcons name="edit" />
-          </button>
-        </div>
-        <p v-if="profileStore.email" class="profile-details__contact-item-definition">
-          <a :href="`mailto:${profileStore.email}`">{{ profileStore.email }}</a>
-        </p>
-        <p v-else class="shared__no-content">Email contact not found!</p>
-      </div>
-
-    </div>
+     <template v-else-if="profile.status === 'BannedByAdmin'">
+       <p>
+        Your account has been permanently restricted due to policy violations. You may submit a formal appeal to the admin team if you wish to plead your case.
+      </p>
+    </template>
 
   </div>
-  
+
+  </div>
+
+  <div class="profile-footer__actions">
+
+    <template v-if="profile.status === 'Active'">
+      <button type="button" class="btn btn--danger">
+        Archive Profile
+      </button>
+    </template>
+    
+    <template v-else-if="profile.status === 'SelfArchived'">
+      <button type="button" class="btn btn--success">
+        Reactivate Profile
+      </button>
+    </template>
+
+    <template v-else-if="profile.status === 'SuspendedByAdmin' || profile.status === 'BannedByAdmin'">
+      <div class="profile-footer__contact-links">
+        <a href="https://twitter.com/yourhandle" target="_blank" rel="noopener">Twitter</a>
+        <a href="https://facebook.com/yourhandle" target="_blank" rel="noopener">Facebook</a>
+        <a href="mailto:support@outscribed.com">Email Admin</a>
+      </div>
+    </template>
+  </div>
+</footer>
+</div>
 </template>
 
 <style lang="less" scoped>
-/* You can safely drop your layout timeline.less or unique home rules down here */
 @import "@/assets/css/profile.less";
 
+.profile-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 0 0 12px 12px;
+  font-size: 0.95rem;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: top 0.5rem;
+  border-top: 1px solid var(--border-color);
+
+  &__icon-wrapper {
+    display: flex;
+    align-items: center;
+    padding-top: 0.2rem;
+  }
+
+  &__details {
+    flex: 1;
+    display: flex;
+    column-gap: 0.5rem;
+  }
+
+  &__title {
+    margin: 0 0 0.35rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &__description {
+    line-height: 1.5;
+    flex-grow: 1;
+    
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+   justify-content: flex-end;
+  }
+
+  &__status{
+  
+    display: flex;
+    align-items: center;
+
+    & svg{
+      stroke-width: 2;
+    }
+
+  }
+
+  &__contact-links {
+    display: flex;
+    gap: 1rem;
+    font-weight: 500;
+
+    a {
+      color: var(--primary-color, #2563eb);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
 </style>

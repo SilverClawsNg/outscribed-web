@@ -9,6 +9,8 @@ import type { UpdatePhotoRequest } from '../types/TalesTypes'
 import { useModalStore } from '@/stores/modalStore'
 import { mediaHelper } from '@/utils/mediaHelper'
 import SvgIcons from '@/components/SvgIcons.vue'
+import HelpIcon from '@/components/HelpIcon.vue'
+import ImageCropper from '@/components/ImageCropper.vue'
 
 // --- INITIALIZE STORES ---
 const taleStore = useTaleDraftStore()
@@ -24,6 +26,8 @@ const formData = ref<UpdatePhotoRequest>({
 
 // --- ⚙️ COMPONENT STATE ---
 const photo = ref<string | null>(null)
+const rawImageSource = ref<string | null>(null)
+const showCropper = ref(false)
 
 // --- SET GUARD FOR NULL DETAILS/ INITIALIZE FORM DATA ---
 onBeforeMount(() => {
@@ -53,6 +57,9 @@ onBeforeMount(() => {
 // 1. Tracks whether the user has at least attempted to submit the form once
 const formSubmitted = ref(false)
 
+// Clean character length derived directly from reactive state
+const captionLength = computed(() => formData.value.caption?.length || 0)
+
 // 2. Pure, derivative validation state. No tracking refs, no manual clearing.
 const validationErrors = computed(() => {
 
@@ -60,7 +67,7 @@ const photoText = formData.value.base64String || '';
 const captionText = formData.value.caption || '';
 
   return {
-    photo: photoText === null
+    photo: photoText === ''
       ? 'Please select an image to upload before submitting'
       : '',
 
@@ -111,70 +118,31 @@ function reset() {
 /**
  * 📸 CLEAN CLIENT-SIDE IMAGE READING PIPELINE (No Canvas Resizing)
  */
-async function displayPhotoUpload(event: Event) {
-
+function handleFileSelection(event: Event) {
   const target = event.target as HTMLInputElement
   if (!target.files || target.files.length === 0) return
 
-  startLoading()
-
   const file = target.files[0]
-  if (file == null) {
-    setWarning('No file has been uploaded')
-    return
-  }
+  
+  // 🛡️ Early return if file is undefined
+  if (!file) return
 
-  const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase()
-  const contentType = file.type.toLowerCase()
-  const fileSizeInMB = file.size / (1024 * 1024)
+  target.value = ''
 
-  // 1. VALIDATION CHECKS (Keep your rules, but allow modern formats if you want later)
-  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.avif']
-  const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-
-  if (!validExtensions.includes(fileExtension) || !validTypes.includes(contentType)) {
-    setWarning('Only JPG, PNG, WebP, or Avif files are allowed')
-    return
-  }
-
-  // Increased max size boundary since we want high-res master assets in R2
-  if (fileSizeInMB > 5) {
-    setWarning('Master file cannot exceed 5mb')
-    return
-  }
-
-  try {
-    // 2. READ RAW IMAGE TO BASE64
-    const base64Result = await convertToBase64(file)
-
-    // For local UI preview pane display
-    photoUrl.value = base64Result
-
-    // Strip metadata prefix for the backend string requirements
-    formData.value.base64String = base64Result.split(',')[1] ?? ''
-    
-    // Pass the actual content type so .NET can compute the extension dynamically
-    formData.value.contentType = contentType 
-    
-    setSuccess('File successfully attached.')
-
-  } catch (err) {
-    setWarning('An error occurred during file reading.')
-  } finally {
-    target.value = ''
+  const reader = new FileReader()
+  reader.readAsDataURL(file) // TypeScript now knows 'file' is strictly type 'File'
+  reader.onload = () => {
+    rawImageSource.value = reader.result as string
+    showCropper.value = true
   }
 }
 
-/**
- * 🎛️ HELPER: Simple FileReader Promise
- */
-function convertToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = (error) => reject(error)
-  })
+function handleCropComplete(cropResult: { base64String: string; contentType: string; dataUrl: string }) {
+  showCropper.value = false
+  photoUrl.value = cropResult.dataUrl
+  formData.value.base64String = cropResult.base64String
+  formData.value.contentType = cropResult.contentType
+  setSuccess('File cropped and ready for submission.')
 }
 
 /**
@@ -209,17 +177,33 @@ async function handleFormSubmission() {
 
 <template>
 
+  <!-- Teleport extracts the cropper out of the side modal and mounts it directly under <body> -->
+    <Teleport to="body">
+      <ImageCropper
+        v-if="showCropper"
+        :image-source="rawImageSource"
+        :target-width="750"
+        :target-height="562"
+        aspect-ratio-label="Tale Cover Photo (750 × 562)"
+        @crop-complete="handleCropComplete"
+        @cancel="showCropper = false"
+      />
+    </Teleport>
+
      <div class="form-container">
 
-    <h2>What image best captures this tale?</h2>
-
+      <div class="form-header">
+        <h2>What image best captures this tale?</h2>
+        <HelpIcon topic="CreateTale" />
+    </div>
+    
     <FormProgress :progress="progressState" />
 
- <div class="photo-preview">
+    <div class="photo-preview">
 
      <label class="large">
 
-            <input type="file" accept="image/jpeg,image/png" @change="displayPhotoUpload" style="display: none;" />
+    <input type="file" accept="image/*" @change="handleFileSelection" style="display: none;" />
 
              <img v-if="photoUrl" :src="photoUrl" alt="Staged Preview" />
             <img v-else-if="photo" :src="mediaHelper.getUrl(photo, 'tales','full') || undefined" alt="Photo" />
@@ -237,12 +221,22 @@ async function handleFormSubmission() {
     <form @submit.prevent="handleFormSubmission" autocomplete="off">
 
          <fieldset :disabled="progressState.type === 'Loading' || lockSubmission">
-          <textarea 
+          <input 
             v-model="formData.caption" 
             id="Caption" 
+            type="text"
             class="form-field" 
             placeholder="Photo caption" 
-          ></textarea>
+          >
+           <span 
+            class="character-counter" 
+            :class="{ 
+              'is-warning': captionLength > 120  && captionLength <= 128,
+              'is-over-limit': captionLength < 3  || captionLength > 128 
+            }"
+          >
+            {{ captionLength }}/128
+          </span>
         </fieldset>
                 <span v-if="formSubmitted && validationErrors.caption" class="validation-message">
         {{ validationErrors.caption }}
@@ -250,7 +244,7 @@ async function handleFormSubmission() {
    <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--secondary"  
               :disabled="progressState.type === 'Loading' || lockSubmission"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Update' }}

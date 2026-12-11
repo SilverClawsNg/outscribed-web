@@ -1,13 +1,14 @@
 <script setup lang="ts">
 
 // --- IMPORTS ---
-import { ref, onBeforeMount, onUnmounted, watch, computed } from 'vue'
+import { ref, onBeforeMount, watch, computed } from 'vue'
 import { useTaleDraftStore } from '../stores/TaleDraftStore'
 import FormProgress from '@/components/FormProgress.vue'
 import { useFormProgress } from '@/composables/useFormProgress'
 import type { TagRequest, UntagRequest } from '../types/TalesTypes'
 import { useModalStore } from '@/stores/modalStore'
-
+import PageStatusMessage from '@/components/PageStatusMessage.vue'
+import HelpIcon from '@/components/HelpIcon.vue'
 
 // --- INITIALIZE STORES ---
 const taleStore = useTaleDraftStore()
@@ -60,6 +61,9 @@ const lockSubmission = ref(false)
 
 // 1. Tracks whether the user has at least attempted to submit the form once
 const formSubmitted = ref(false)
+
+// Clean character length derived directly from reactive state
+const tagLength = computed(() => tagFormData.value.name?.length || 0)
 
 // 2. Pure, derivative validation state. No tracking refs, no manual clearing.
 const validationErrors = computed(() => {
@@ -121,8 +125,6 @@ async function handleTagSubmission() {
     }
   } else{
  
-    // Close down the active overlay panel instance securely
-   //modalStore.pop()
     setSuccess(tagFormData.value.name + ' was successfully added')
 
       tagFormData.value.name = ''
@@ -156,9 +158,6 @@ currentTag.value = tagId
  
     setSuccess(name + ' was successfully removed')
 
-    // Close down the active overlay panel instance securely
-    //modalStore.pop()
-  
   }
   
 }
@@ -167,13 +166,19 @@ currentTag.value = tagId
 
 <template>
 
-     <div class="form-container">
+  <div class="form-container">
 
-    <h2>Add your tale to trending issues</h2>
+      <div class="form-header">
+    
+        <h2>Add your tale to trending issues</h2>
+        <HelpIcon topic="TagContent" />
+    </div>
+    
 
     <FormProgress :progress="progressState" />
 
     <template v-if="taleStore.activeTale && taleStore.activeTale.tags.length < 10">
+
     <form @submit.prevent="handleTagSubmission" autocomplete="off">
         <fieldset :disabled="progressState.type === 'Loading' || lockSubmission">
           <input 
@@ -183,16 +188,25 @@ currentTag.value = tagId
             class="form-field" 
             placeholder="Title" 
           />
+           <span 
+            class="character-counter" 
+            :class="{ 
+              'is-warning': tagLength > 30  && tagLength <= 36,
+              'is-over-limit': tagLength < 3  || tagLength > 36 
+            }"
+          >
+            {{ tagLength }}/36
+          </span>
         </fieldset>
            <span v-if="formSubmitted && validationErrors.name" class="validation-message">
         {{ validationErrors.name }}
       </span>
 
 
-  <div class="button-holder">
+       <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--secondary"  
             :disabled="progressState.type === 'Loading' || lockSubmission"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Add' }}
@@ -204,13 +218,17 @@ currentTag.value = tagId
     
    <template v-else>
 
-  <p class="shared__no-content">
-      You have reached the limit of ten (10) tags per tale. To add a new tag, remove an existing one.
-    </p>
-
+     <PageStatusMessage
+        title="Tags Limit Reached!"
+        message="You have reached the limit of ten (10) tags per tale. To add a new tag, remove an existing one."
+        icon="warning"
+        :is-bordered="true"
+        />
+   
     </template>
 
     <template v-if="taleStore.activeTale?.tags && taleStore.activeTale.tags.length > 0">
+
       <form 
         v-for="tag in taleStore.activeTale.tags" 
         :key="tag.tagId" 
@@ -229,22 +247,29 @@ currentTag.value = tagId
     
           <button 
             type="button"
-            class="btn primary"
+            class="btn btn--primary" 
                :disabled="progressState.type === 'Loading' || lockSubmission"
             :class="{active: !isAdd && currentTag == tag.tagId && (progressState.type === 'Loading' || lockSubmission )}"
             @click="handleUntagSubmission(tag.tagId, tag.name)"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Remove' }}
           </button>
+
         </div>
+
       </form>
+
     </template>
     
      <template v-else>
 
-  <p class="shared__no-content">
-      You have not added any tag to your tale.
-    </p>
+       <PageStatusMessage
+        title="No Tags Found!"
+        message="Tag your tale to its relevant issues"
+        icon="inbox"
+        :is-standalone="true"
+        />
+
     </template>
 
   </div>

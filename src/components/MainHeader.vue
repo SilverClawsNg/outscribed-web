@@ -1,181 +1,552 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref} from 'vue'
 import { RouterLink } from 'vue-router'
 import { useModalStore } from '@/stores/modalStore'
 import SvgIcons from '@/components/SvgIcons.vue'
 import { useLoginHint } from '@/utils/authHelper'
-
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore';
+import { useRouter } from 'vue-router'
 
 // 1. Setup your services/stores
 const modalStore = useModalStore()
 const isLoggedIn = useLoginHint()
+const isMenuOpen = ref(false)
+const authStore = useAuthenticationStore();
+const router = useRouter()
 
-// 2. Define your component inputs and outputs (Props & Emits)
-const emit = defineEmits<{
-  (e: 'headerClassChanged', className: string): void
-}>()
+function handleCreateDraftClick() {
+  modalStore.push('CreateTale', 'Create Tale')
+  isMenuOpen.value = false;
+}
 
-// 3. Replicate the HeaderState Enum using string values
-type HeaderState = 'Neutral' | 'Public' | 'User'
-
-const currentState = ref<HeaderState>('Neutral')
-
-// 4. Computed property (mirrors your C# switch statement switch expression)
-const activeStateClass = computed(() => {
-  switch (currentState.value) {
-    case 'Public': return 'state-public-open'
-    case 'User': return 'state-user-open'
-    default: return 'state-neutral'
+function handleSavedDraftsClick() {
+  console.log(`is-logged = ${isLoggedIn.value}. writer status = ${authStore.writerStatus}`)
+  if(!isLoggedIn.value || authStore.writerStatus === 'None'){
+    modalStore.push('CreateTale', 'Create Tale')
   }
-})
-
-// 5. Component Methods
-const updateParent = () => {
-  emit('headerClassChanged', activeStateClass.value)
+  else{
+    router.push('/studio')
+  }
+      isMenuOpen.value = false;
 }
 
-const CloseMenu = () => {
-  currentState.value = 'Neutral'
-  updateParent()
-}
-
-
-const TogglePublicMenu = () => {
-  currentState.value = currentState.value === 'Public' ? 'Neutral' : 'Public'
-  updateParent()
-}
-
-const ToggleUserMenu = () => {
-  currentState.value = currentState.value === 'User' ? 'Neutral' : 'User'
-  updateParent()
+function handleSearchClick() {
+  modalStore.push('Search', 'Search')
+  isMenuOpen.value = false;
 }
 
 </script>
 
 <template>
+<header class="main-header-wrapper">
+  <div class="main-header">
 
-  <header class="main-header" id="main-header">
+    <!-- 1. Isolated Brand Section (Left Anchor) -->
+    <section class="main-header__brand-section">
 
-    <div class="main-header__wrapper" :class="activeStateClass">
-      
-      <section class="main-header__top-navigation-container">
+      <router-link to="/" class="main-header__brand-link" title="OutScribed Home" @click="isMenuOpen = false">
+        <img src="@/assets/images/icon.png" alt="OutScribed Icon" /> <SvgIcons name="logo" />
+      </router-link>
+    </section>
 
-        <section class="main-header__top-navigation">
+    <!-- 2. Navigation Cluster (Desktop Inline Bar / Mobile Collapsible Drawer) -->
+    <nav
+      class="main-header__nav"
+      :class="{ 'main-header__nav--open': isMenuOpen }"
+      aria-label="Primary Navigation"
+    >
+      <div class="main-header__inner-nav">
+
+        <section class="main-header__section main-header__features-section">
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
+          <router-link to="/tales" class="main-header__link" @click="isMenuOpen = false">
+            <span class="web-only">Tales</span>
+            <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="tale" :size="20" />
+              <span>Discover Tales</span>
+            </span>
+          </router-link>
+
+          <router-link to="/writers" class="main-header__link" @click="isMenuOpen = false">
+            <span class="web-only">Writers</span>
+            <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="writers" :size="20" />
+              <span>Meet The Writers</span>
+            </span>
+          </router-link>
+
+          <router-link to="/prompts" class="main-header__link" @click="isMenuOpen = false">
+            <span class="web-only">Prompts</span>
+            <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="star" :size="20" />
+              <span>Explore Daily Prompts</span>
+            </span>
+          </router-link>
+
+              <button
+            type="button"
+            @click="handleSavedDraftsClick(); isMenuOpen = false"
+            class="main-header__link mobile-only"
+            title="Open Write Studio & saved drafts"
+          >
+            <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="edit" :size="20" />
+              <span>Your Write Studio</span>
+            </span>
           
-          <div class="main-header__top-navigation-left">
+          </button>
 
-            <button class="hamburger" @click="TogglePublicMenu">
-              <div></div><div></div><div></div>
-            </button>
+          <button
+            type="button"
+            class="main-header__link mobile-only"
+            @click="handleCreateDraftClick(); isMenuOpen = false"
+            title="OutScribe a new tale"
+          >
+             <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="openbox" :size="20" />
+              <span>Create A New Tale</span>
+            </span>
+          
+          </button>
+        
+          <router-link to="/about-us" class="main-header__link" @click="isMenuOpen = false">
+            <span class="web-only">About Us</span>
+            <span class="mobile-only main-header__mobile-label">
+              <SvgIcons name="about" :size="20" />
+              <span>About OutScribed</span>
+            </span>
+          </router-link>
 
-            <button class="icon-btn" @click="ToggleUserMenu" aria-label="User Menu">
-             <SvgIcons name="user" :size="20" />
-            </button>
+           <router-link to="/faqs" class="main-header__link mobile-only" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="help" :size="20" />
+              <span>Frequently Asked Questions</span>
+            </span>
+          </router-link>
 
-          </div>
+            <router-link to="/use-cases" class="main-header__link mobile-only" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="usecase" :size="20" />
+              <span>Use Cases</span>
+            </span>
+          </router-link>
 
-          <div class="main-header__top-navigation-center">
+          <button type="button" class="main-header__link web-only" @click="handleSearchClick">
+            Search
+          </button>
 
-            <h1 class="logo">
-             <SvgIcons name="logo" />
-            </h1>
-
-          </div>
-
-          <div class="main-header__top-navigation-right">
-
-            <button class="btn primary" @click="modalStore.push('Search', 'Search Contents')">
-               <SvgIcons name="search" :size="20" /> <span>Search</span>
-            </button>
-
-            <button class="btn secondary" @click="modalStore.push('CreateTale', 'Create Tale')">
-              <SvgIcons name="edit" :size="20" /> <span>Spin-A-Tale</span>
-            </button>
-
-          </div>
+          <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
 
         </section>
 
-      </section>
+        <section class="main-header__section main-header__account-section">
+          <template v-if="isLoggedIn">
+            <router-link to="/profile" class="main-header__link" @click="isMenuOpen = false">
+              <span class="web-only">Profile</span>
+              <span class="mobile-only main-header__mobile-label">
+                <SvgIcons name="user" :size="20" />
+                <span>Your Profile</span>
+              </span>
+            </router-link>
 
-      <section class="main-header__menu-container">
+            <router-link to="/timelines" class="main-header__link" @click="isMenuOpen = false">
+              <span class="web-only">Timeline</span>
+              <span class="mobile-only main-header__mobile-label">
+                <SvgIcons name="timeline" :size="20" />
+                <span>Activity Timeline</span>
+              </span>
+            </router-link>
 
-        <button href="#" class="close-all" @click="CloseMenu">X</button>
+            <router-link to="/logout" class="main-header__link" @click="isMenuOpen = false">
+              <span class="web-only">Logout</span>
+              <span class="mobile-only main-header__mobile-label">
+                <SvgIcons name="logout" :size="20" />
+                <span>Log Out</span>
+              </span>
+            </router-link>
+          </template>
 
-        <div class="main-header__menu">
-          
-          <nav class="main-header__public-menu">
+          <template v-else>
+            <router-link to="/login" class="main-header__link" @click="isMenuOpen = false">
+              <span class="web-only">Log In</span>
+              <span class="mobile-only main-header__mobile-label">
+                <SvgIcons name="login" :size="20" />
+                <span>Log In</span>
+              </span>
+            </router-link>
 
-            <RouterLink to="/" title="Home" @click="CloseMenu">Home</RouterLink>
+            <router-link to="/register" class="main-header__link" @click="isMenuOpen = false">
+              <span class="web-only">Sign Up</span>
+              <span class="mobile-only main-header__mobile-label">
+                <SvgIcons name="register" :size="20" />
+                <span>Create Account</span>
+              </span>
+            </router-link>
+          </template>
 
-            <RouterLink to="/tales" title="Tales" @click="CloseMenu">Tales</RouterLink>
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
+        </section>
 
-            <RouterLink to="/insights" title="Insights" @click="CloseMenu">Insights</RouterLink>
+        <!-- Mobile-only discovery & search group inside expandable drawer -->
+        <section class="main-header__section main-header__directory-section mobile-only">
+          <button
+            type="button"
+            class="main-header__link"
+            @click="handleSearchClick(); isMenuOpen = false"
+          >
+            <span class="main-header__mobile-label">
+              <SvgIcons name="search" :size="20" />
+              <span>Search</span>
+            </span>
+          </button>
 
-            <RouterLink to="/comments" title="Comments" @click="CloseMenu">Comments</RouterLink>
+          <router-link to="/categories" class="main-header__link" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="category" :size="20" />
+              <span>Categories</span>
+            </span>
+          </router-link>
 
-            <RouterLink to="/writers" title="Writers" @click="CloseMenu">Writers</RouterLink>
+          <router-link to="/countries" class="main-header__link" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="globe" :size="20" />
+              <span>Countries</span>
+            </span>
+          </router-link>
 
-            <RouterLink to="/faqs" title="FAQs" @click="CloseMenu">FAQs</RouterLink>
-            
-            <template v-if="isLoggedIn">
+          <router-link to="/tags" class="main-header__link" @click="isMenuOpen = false">
+            <span class="main-header__mobile-label">
+              <SvgIcons name="tag" :size="20" />
+              <span>Trending Tags</span>
+            </span>
+          </router-link>
 
-              <RouterLink to="/logout" @click="CloseMenu">Logout</RouterLink>
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
+        </section>
 
-            </template>
+        <!-- Desktop write action pills -->
+        <section class="main-header__section main-header__write-section web-only">
+          <button
+            type="button"
+            @click="handleSavedDraftsClick"
+            class="btn btn--secondary btn--secondary-rounded btn--secondary-white"
+            title="Open Write Studio & saved drafts"
+          >
+            <SvgIcons name="edit" :size="15" />
+            <span>Studio</span>
+          </button>
 
-            <template v-else>
+          <button
+            type="button"
+            class="btn btn--outscribe btn--outscribe-link"
+            @click="handleCreateDraftClick"
+            title="OutScribe a new tale"
+          >
+            OutScribe
+          </button>
 
-              <RouterLink to="/login" title="Login" @click="CloseMenu">Login</RouterLink>
+           <div class="divider-multi divider-multi--link mobile-only"><span></span></div>
+        </section>
+      </div>
+    </nav>
 
-              <RouterLink to="/register" title="Register" @click="CloseMenu">Create Account</RouterLink>
+    <!-- 3. Tablet/Phablet Top-Bar Write Actions (Hidden on small phones via .no-show-phone) -->
+    <section class="main-header__section main-header__write-section mobile-only">
+      <button
+        type="button"
+        @click="handleSavedDraftsClick"
+        class="main-header__studio-link no-show-phone"
+        title="Open Write Studio & saved drafts"
+      >
+        <SvgIcons name="edit" :size="15" />
+        <span>Studio</span>
+      </button>
 
-            </template>
+      <button
+        type="button"
+        class="btn btn--outscribe btn--outscribe-link"
+        @click="handleCreateDraftClick"
+        title="OutScribe a new tale"
+      >
+        OutScribe
+      </button>
+        <button
+        type="button"
+        class="main-header__menu-toggle mobile-only"
+        :class="{ 'main-header__menu-toggle--active': isMenuOpen }"
+        aria-label="Toggle Navigation Menu"
+        :aria-expanded="isMenuOpen"
+        @click="isMenuOpen = !isMenuOpen"
+      >
+        <SvgIcons name="menu" :size="20" />
+      </button>
+    </section>
 
-          </nav>
-
-          <nav class="main-header__user-menu">
-
-            <template v-if="isLoggedIn">
-
-              <RouterLink to="/profile" title="Profile" @click="CloseMenu">Profile</RouterLink>
-
-              <RouterLink to="/timelines" title="Timeline" @click="CloseMenu">Timeline</RouterLink>
-
-              <RouterLink to="/tales/editor" title="Tale Drafts" @click="CloseMenu">Tales</RouterLink>
-
-              <RouterLink to="/insights/editor" title="Insight Drafts" @click="CloseMenu">Insights</RouterLink>
-
-              <RouterLink to="/comments/editor" title="Comment Drafts" @click="CloseMenu">Comments</RouterLink>
-
-            </template>
-
-            <template v-else>
-
-              <p class="login-required-instruction">
-
-                <RouterLink to="/login" title="Login" @click="CloseMenu">Login to view account</RouterLink>
-
-                or
-
-                <RouterLink to="/register" title="Register" @click="CloseMenu">Register in quick steps.</RouterLink>
-
-              </p>
-
-            </template>
-
-          </nav>
-
-        </div>
-
-      </section>
-
-    </div>
-
-  </header>
-
+  </div>
+</header>
 </template>
 
-<style lang="less" scoped>
-   @import "../assets/css/header.less";
+<style scoped lang="less">
+@import "@/assets/css/variables.less";
+
+// Visibility helpers scoped to the 992px breakpoint
+.web-only {
+  @media @phone, @phablet, @tablet {
+    display: none !important;
+  }
+}
+
+.mobile-only {
+  @media @laptop, @desktop {
+    display: none !important;
+  }
+}
+
+.no-show-phone {
+  @media @phone {
+    display: none !important;
+  }
+}
+
+.main-header-wrapper {
+  width: 100%;
+  height: 60px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5001;
+  background-color: @site-background-color;
+}
+
+.main-header {
+  width: @max-width;
+  max-width: calc(100% - 20px); // 1300px
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.95rem;
+
+  @media @phone, @phablet, @tablet {
+    column-gap: 0.4rem;
+  }
+
+  // 1. Left Anchor: Toggle + Logo
+  &__brand-section {
+    display: flex;
+    align-items: center;
+    column-gap: 0.65rem;
+    flex-shrink: 0;
+    min-width: 0;
+
+    @media @phone, @phablet, @tablet {
+      column-gap: 0.45rem;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    column-gap: 1rem;
+    flex-shrink: 0;
+
+    @media @laptop {
+      column-gap: 0.65rem;
+    }
+
+    @media @phone, @phablet, @tablet {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 0;
+      height: calc(100vh - 50px);
+      background-color: @site-background-color;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+
+      &--open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  &__inner-nav {
+    display: flex;
+    align-items: center;
+    column-gap: 1rem;
+    width: 100%;
+
+    @media @phone, @phablet, @tablet {
+      flex-direction: column;
+      align-items: stretch;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.5rem 12px 1.5rem;
+      //border-bottom: 1.6px solid @white-color;
+    }
+  }
+
+  // Sub-groups inside __nav (and mobile top-bar write section)
+  &__section {
+    display: flex;
+    align-items: center;
+    column-gap: 0.85rem;
+    flex-shrink: 0;
+
+    @media @laptop {
+      column-gap: 0.6rem;
+    }
+
+    // Vertical hairline dividers on desktop (> 992px)
+    @media @laptop, @desktop {
+      + .main-header__section {
+        border-left: 1.6px solid @white-color;
+      }
+    }
+
+        @media @laptop {
+          + .main-header__section {
+            padding-left: 0.65rem;
+             
+          }
+        }
+
+           @media @desktop {
+          + .main-header__section {
+            padding-left: 1rem;
+          }
+        }
+
+    // Vertical stacking with horizontal dividers inside mobile drawer
+    @media @phone, @phablet, @tablet {
+      .main-header__nav & {
+        flex-direction: column;
+        align-items: stretch;
+        row-gap: 0.15rem;
+
+       
+      }
+    }
+  }
+
+  // Mobile top-bar write actions (Studio icon + OutScribe pill)
+  &__write-section.mobile-only {
+    column-gap: 0.4rem;
+  }
+
+  // Standard navigation links & buttons
+  &__link {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    color: var(--heading-text-color);
+    color:@white-color;
+    text-decoration: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease;
+    
+    @media @phone, @phablet, @tablet {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.25rem;
+      line-height: 1.3;
+      font-size: 1rem;
+     
+      border-radius: 8px;
+      background-color: @site-link-color;
+      border: 2px solid @site-border-color;
+        svg {
+        width: 24px !important;
+        height: 24px !important;
+        flex-shrink: 0;
+      }
+
+        &.router-link-active {
+          background-color: #e5e5e5;
+          color: @site-background-color;
+          opacity:1;
+        }
+    }
+
+    @media @laptop, @desktop{
+      border-bottom: 3px solid transparent;
+    padding-bottom: 5px;
+
+    &.router-link-active {
+         border-bottom-color: @link-color;
+      }
+    }
+  }
+
+  // Mobile icon + text alignment wrapper
+  &__mobile-label {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.7rem;
+    //color:@white-color;
+
+    svg {
+      flex-shrink: 0;
+     stroke-width: 1.5;
+    }
+  }
+
+    &__menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--heading-text-color);
+    color:@white-color;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  &__brand-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--heading-text-color);
+    color:@white-color;
+    text-decoration: none;
+    flex-shrink: 0;
+
+    & img{
+      width: 24px;
+      height: auto;
+      margin-right: 0.5rem;
+    }
+    
+     & svg {
+        width: auto;
+
+       @media @phone {
+           height: 24px;
+        }
+
+         @media @phablet {
+            height: 24px;
+        }
+
+        @media @largeDevice {
+            height: 26px;
+        }
+    }
+  }
+}
+
+
 </style>

@@ -4,9 +4,11 @@ import { useModalStore } from '@/stores/modalStore'
 import SvgIcons from '@/components/SvgIcons.vue'
 
 // 1. Structural Imports - Forms & Modals mapped precisely to your architectural directories
-import LoginModal from '@/features/gatekeeper/modals/LoginModal.vue'
-import RegisterModal from '@/features/gatekeeper/modals/RegisterModal.vue'
-import ResetModal from '@/features/gatekeeper/modals/ResetModal.vue'
+import LoginModal from '@/features/authentication/modals/LoginModal.vue'
+import RegisterModal from '@/features/authentication/modals/RegisterModal.vue'
+import ResetModal from '@/features/authentication/modals/ResetModal.vue'
+import TagFilterModal from '@/features/tales/modals/TagFilterModal.vue'
+
 import UpdateContactModal from '@/features/identity/modals/UpdateContactModal.vue'
 import UpdateProfileModal from '@/features/identity/modals/UpdateProfileModal.vue'
 import ChangePasswordModal from '@/features/identity/modals/ChangePasswordModal.vue'
@@ -19,47 +21,21 @@ import StructuralAttestationModal from '@/features/authoring/modals/StructuralAt
 import LiabilityAttestationModal from '@/features/authoring/modals/LiabilityAttestationModal.vue'
 import WriterOnboardingModal from '@/features/authoring/modals/WriterOnboardingModal.vue'
 import CreateTaleModal from '@/features/tales/modals/CreateTaleModal.vue'
-import UpdateTaleDetailModal from '@/features/tales/modals/UpdateTaleDetailModal.vue'
-import UpdateTaleModal from '@/features/tales/modals/UpdateTaleModal.vue'
-import UpdateTaleCountryModal from '@/features/tales/modals/UpdateTaleCountryModal.vue'
-import UpdateTaleRealityCheckModal from '@/features/tales/modals/UpdateTaleRealityCheckModal.vue'
-import UpdateTaleSummaryModal from '@/features/tales/modals/UpdateTaleSummaryModal.vue'
-import UpdateTaleTagsModal from '@/features/tales/modals/UpdateTaleTagsModal.vue'
-import UpdateTaleAddendumModal from '@/features/tales/modals/UpdateTaleAddendumModal.vue'
-import UpdateTalePhotoModal from '@/features/tales/modals/UpdateTalePhotoModal.vue'
-import LaunchTaleModal from '@/features/tales/modals/LaunchTaleModal.vue'
-import DeleteTaleModal from '@/features/tales/modals/DeleteTaleModal.vue'
-import ArchiveTaleModal from '@/features/tales/modals/ArchiveTaleModal.vue'
-import UnarchiveTaleModal from '@/features/tales/modals/UnarchiveTaleModal.vue'
-import TaleDraftFilterModal from '@/features/tales/modals/TaleDraftFilterModal.vue'
+
 import TaleListFilterModal from '@/features/tales/modals/TaleListFilterModal.vue'
 import TaleStatsModal from '@/features/tales/modals/TaleStatsModal.vue'
-import TalePreviewModal from '@/features/tales/modals/TalePreviewModal.vue'
 
-import CreateInsightModal from '@/features/insights/modals/CreateInsightModal.vue'
-import UpdateInsightDetailModal from '@/features/insights/modals/UpdateInsightDetailModal.vue'
-import UpdateInsightModal from '@/features/insights/modals/UpdateInsightModal.vue'
-import UpdateInsightCountryModal from '@/features/insights/modals/UpdateInsightCountryModal.vue'
-import UpdateInsightSummaryModal from '@/features/insights/modals/UpdateInsightSummaryModal.vue'
-import UpdateInsightTagsModal from '@/features/insights/modals/UpdateInsightTagsModal.vue'
-import UpdateInsightAddendumModal from '@/features/insights/modals/UpdateInsightAddendumModal.vue'
-import UpdateInsightPhotoModal from '@/features/insights/modals/UpdateInsightPhotoModal.vue'
-import LaunchInsightModal from '@/features/insights/modals/LaunchInsightModal.vue'
-import DeleteInsightModal from '@/features/insights/modals/DeleteInsightModal.vue'
-import ArchiveInsightModal from '@/features/insights/modals/ArchiveInsightModal.vue'
-import UnarchiveInsightModal from '@/features/insights/modals/UnarchiveInsightModal.vue'
-import InsightDraftFilterModal from '@/features/insights/modals/InsightDraftFilterModal.vue'
-import InsightListFilterModal from '@/features/insights/modals/InsightListFilterModal.vue'
-import InsightStatsModal from '@/features/insights/modals/InsightStatsModal.vue'
-import InsightPreviewModal from '@/features/insights/modals/InsightPreviewModal.vue'
 
 import ContentCommentsModal from '@/features/engagements/modals/ContentCommentsModal.vue'
 import CreateCommentModal from '@/features/engagements/modals/CreateCommentModal.vue'
-import CommentModal from '@/features/engagements/modals/CommentModal.vue'
 import CommentThreadModal from '@/features/engagements/modals/CommentThreadModal.vue'
 import CommentRepliesModal from '@/features/engagements/modals/CommentRepliesModal.vue'
 import ReplyCommentModal from '@/features/engagements/modals/ReplyCommentModal.vue'
 import CommentListFilterModal from '@/features/engagements/modals/CommentListFilterModal.vue'
+import ContentVotesModal from '@/features/engagements/modals/ContentVotesModal.vue'
+import CommentStatsModal from '@/features/engagements/modals/CommentStatsModal.vue'
+import SnapshotDetailModal from '@/features/engagements/modals/SnapshotDetailModal.vue'
+import SnapshotListModal from '@/features/engagements/modals/SnapshotListModal.vue'
 
 import ContentCommentsFilterModal from '@/features/engagements/modals/ContentCommentsFilterModal.vue'
 import DraftCommentsFilterModal from '@/features/engagements/modals/DraftCommentsFilterModal.vue'
@@ -68,20 +44,28 @@ import EngagementCommentsFilterModal from '@/features/engagements/modals/Comment
 import FlagContentModal from '@/features/engagements/modals/FlagContentModal.vue'
 
 import SearchModal from '@/features/global/modals/SearchModal.vue'
+import TagDetailModal from '@/features/tales/modals/TagDetailModal.vue'
 
-import AskQuestionModal from '@/features/support/modals/AskQuestionModal.vue'
 import ProblemDefinitionModal from '@/features/support/modals/ProblemDefinitionModal.vue'
 import TaleDisclaimerModal from '@/features/tales/modals/TaleDisclaimerModal.vue'
 
+import DeleteCommentModal from '@/features/engagements/modals/DeleteCommentModal.vue'
+import ArchiveCommentModal from '@/features/engagements/modals/ArchiveCommentModal.vue'
+import UpdateCommentModal from '@/features/engagements/modals/UpdateCommentModal.vue'
+import UpdateCommentAddendumModal from '@/features/engagements/modals/UpdateCommentAddendumModal.vue'
+
 import WriterFilterModal from '@/features/authoring/modals/WriterFilterModal.vue'
+import HelpTopicsModal from '@/features/support/modals/HelpTopicsModal.vue'
+
+import UserListFilterModal from '@/features/identity/modals/UserListFilterModal.vue'
 
 const modalStore = useModalStore()
 const isExpandModal = ref(false)
 
 // 2. Dynamic Component Dictionary Map (Replaces the large C# @switch block)
 const componentMap: Record<string, any> = {
-  LoginUser: LoginModal,
-  RegisterUser: RegisterModal,
+  Login: LoginModal,
+  Register: RegisterModal,
   ResetPassword: ResetModal,
   UpdateContact: UpdateContactModal,
   UpdateProfile: UpdateProfileModal,
@@ -92,42 +76,16 @@ const componentMap: Record<string, any> = {
   LiabilityAttestation: LiabilityAttestationModal,
   WriterOnboarding: WriterOnboardingModal,
     CreateTale: CreateTaleModal,
-  UpdateTaleDetail: UpdateTaleDetailModal,
-  UpdateTale: UpdateTaleModal,
-  UpdateTaleSummary: UpdateTaleSummaryModal,
-  UpdateTaleCountry: UpdateTaleCountryModal,
-  UpdateTaleRealityCheck: UpdateTaleRealityCheckModal,
-UpdateTaleTags: UpdateTaleTagsModal,
-UpdateTaleAddendum: UpdateTaleAddendumModal,
-UpdateTalePhoto: UpdateTalePhotoModal,
-LaunchTale : LaunchTaleModal,
-DeleteTale: DeleteTaleModal,
-ArchiveTale: ArchiveTaleModal,
-UnarchiveTale: UnarchiveTaleModal,
-TaleDraftFilter: TaleDraftFilterModal,
+
 TaleListFilter: TaleListFilterModal,
 TaleStats: TaleStatsModal,
-TalePreview: TalePreviewModal,
- CreateInsight: CreateInsightModal,
-  UpdateInsightDetail: UpdateInsightDetailModal,
-  UpdateInsight: UpdateInsightModal,
-  UpdateInsightSummary: UpdateInsightSummaryModal,
-  UpdateInsightCountry: UpdateInsightCountryModal,
-UpdateInsightTags: UpdateInsightTagsModal,
-UpdateInsightAddendum: UpdateInsightAddendumModal,
-UpdateInsightPhoto: UpdateInsightPhotoModal,
-LaunchInsight : LaunchInsightModal,
-DeleteInsight: DeleteInsightModal,
-ArchiveInsight: ArchiveInsightModal,
-UnarchiveInsight: UnarchiveInsightModal,
-InsightDraftFilter: InsightDraftFilterModal,
-InsightListFilter: InsightListFilterModal,
-InsightStats: InsightStatsModal,
-InsightPreview: InsightPreviewModal,
+TagFilter: TagFilterModal,
+
 ContentComments: ContentCommentsModal,
 CreateComment: CreateCommentModal,
 CommentListFilter: CommentListFilterModal,
-Comment: CommentModal,
+ContentVotes: ContentVotesModal,
+CommentStats: CommentStatsModal,
 CommentThread: CommentThreadModal,
 CommentReplies: CommentRepliesModal,
 ReplyComment: ReplyCommentModal,
@@ -135,20 +93,28 @@ ContentCommentsFilter: ContentCommentsFilterModal,
 DraftCommentsFilter: DraftCommentsFilterModal,
 EngagementCommentsFilter: EngagementCommentsFilterModal,
 Search: SearchModal,
+TagDetail: TagDetailModal,
 FlagContent: FlagContentModal,
-AskQuestion: AskQuestionModal,
 ProblemDefinition: ProblemDefinitionModal,
 TaleDisclaimer: TaleDisclaimerModal,
+SnapshotDetail: SnapshotDetailModal,
+SnapshotListModal: SnapshotListModal,
 WriterFilter: WriterFilterModal,
 ArchiveProfile: ArchiveProfileModal,
 UnarchiveProfile: UnarchiveProfileModal,
-AppealSuspension: AppealSuspensionModal
+AppealSuspension: AppealSuspensionModal,
+DeleteComment: DeleteCommentModal,
+ArchiveComment: ArchiveCommentModal,
+UpdateComment: UpdateCommentModal,
+UpdateCommentAddendum: UpdateCommentAddendumModal,
+HelpTopics: HelpTopicsModal,
+UserListFilter: UserListFilterModal
 }
 
 // Helper getter to deliver the raw payload directly without flattening
 function getComponentProps(windowItem: any) {
-  // Always returns a stable, consistent root prop wrapper
   return {
+    modalWindowId: windowItem.id,
     payload: windowItem.payload ?? null
   }
 }
@@ -166,12 +132,26 @@ async function onAnimationEnd(windowItem: any) {
     modalStore.remove(windowItem)
   }
 }
+
+// Explicit State Interfaces
+export interface ModalComponentState {
+  isSubmitting: boolean
+}
+
+function handleKeyDown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    modalStore.closeAll()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleKeyDown))
+onUnmounted(() => window.removeEventListener('keydown', handleKeyDown))
+
+
 </script>
 
 <template>
-
   <div id="modal" :class="{ open: modalStore.isOpen }">
-    
     <div 
       class="close-modal-wrapper" 
       :class="{ active: modalStore.isContainerOpen }"
@@ -179,7 +159,6 @@ async function onAnimationEnd(windowItem: any) {
     ></div>
 
     <div class="inner-modal" :class="{ expand: isExpandModal }">
-      
       <template v-if="modalStore.modalStack.length > 0">
         <div 
           v-for="(windowItem, index) in modalStore.modalStack" 
@@ -195,11 +174,11 @@ async function onAnimationEnd(windowItem: any) {
           @animationend="onAnimationEnd(windowItem)"
         >
           
+          <!-- UNIFIED HEADER -->
           <div class="modal-header">
             <div class="inner-modal-header">
-              
               <button class="close" @click="modalStore.closeAll()">
-                <SvgIcons name="back-arrow" />
+                &larr;
                 <span>{{ windowItem.title }}</span>
               </button>
 
@@ -211,33 +190,48 @@ async function onAnimationEnd(windowItem: any) {
                   <SvgIcons :name="isExpandModal ? 'maximize' : 'minimize'" />
                 </button>
 
-                <button class="close" @click="modalStore.cancel()">X</button>
+                <button class="close" @click="modalStore.cancel()">
+                  X
+                </button>
               </div>
-
             </div>
           </div>
 
+          <!-- MODAL BODY -->
+
+          <template v-if="windowItem.headerType === 'editor'">
+
+              <div class="editor-modal-body">
+                <component 
+                  :is="componentMap[windowItem.type]" 
+                  v-bind="getComponentProps(windowItem)"
+                />
+            </div>
+          </template>
+
+          <template v-else>
+            
           <div class="modal-body">
             <div class="inner-modal-body">
-              
-              <component 
-                :is="componentMap[windowItem.type] || componentMap['ModalError']"
-                v-bind="getComponentProps(windowItem)"
-                @success="windowItem.onSuccessCallback ? windowItem.onSuccessCallback() : null"
-              />
-
-              <p class="buffer"></p>
-            </div>
+            <component 
+              :is="componentMap[windowItem.type]" 
+              v-bind="getComponentProps(windowItem)"
+            />
+          </div>
           </div>
 
+          </template>
+
         </div>
+
       </template>
 
     </div>
+
   </div>
+
 </template>
 
 <style lang="less" scoped>
-/* Scoped less styling configurations mapping directly onto your standard layout keys */
 @import "../assets/css/modal.less";
 </style>

@@ -11,13 +11,18 @@ const contentType = ref('tales') // Default targeted search domain
 
 const searchTargets = [
   { label: 'Tales', value: 'tales', routeName: 'TaleLists' },
-  { label: 'Insights', value: 'insights', routeName: 'InsightLists' },
   { label: 'Comments', value: 'comments', routeName: 'CommentLists' },
   { label: 'Writers', value: 'writers', routeName: 'WriterLists' }
 ]
 
 function executeSearch() {
-  const trimmedKeyword = keyword.value.trim()
+
+  // Silent cleanup: trim whitespace, hard-cap to 128 characters
+  const trimmedKeyword = keyword.value.trim().slice(0, 128)
+  
+  // Update local ref to match clean query if needed
+  keyword.value = trimmedKeyword
+
   if (!trimmedKeyword) return
 
   isLoading.value = true
@@ -43,17 +48,9 @@ function executeSearch() {
   
     <form @submit.prevent="executeSearch">
 
-      <fieldset>
-          <input 
-            v-model="keyword" 
-            type="search" 
-            id="Keyword" 
-            class="form-field" 
-            placeholder="-- enter keyword --" 
-          />
-        </fieldset>
+      <fieldset class="no-borders">
 
-        <div class="ticks">
+         <div class="ticks">
       <p v-for="target in searchTargets" 
         :key="target.value" 
         :class="{ 'is-active': contentType === target.value }">
@@ -66,17 +63,29 @@ function executeSearch() {
       />
      <label :For=target.value>{{ target.label }} </label>
     </p>
-      
-      </div>
+  </div>
+
+      </fieldset>
+
+      <fieldset>
+          <input 
+            v-model="keyword" 
+            type="search" 
+            id="Keyword" 
+            class="form-field" 
+            placeholder="Keyword"  
+            maxlength="128"
+          />
+        </fieldset>
 
    <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--primary"  
               :disabled="isLoading"
             :class="{ active:isLoading }"
           >
-            {{ isLoading ? 'Submitting...' : 'Search' }}
+            {{ isLoading ? 'Searching...' : 'Search' }}
           </button>
         </div>
     </form>

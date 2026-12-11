@@ -5,21 +5,33 @@ import {postAsync } from '@/api/apiPostServices'
 import {type GetFavoriteIdsResponse } from '@/features/engagements/types/EngagementTypes.ts'
 
 import { APIError } from '@/api/apiTypes.ts'
-import type {GetHomeContentsResponse} from '../types/GlobalTypes.ts';
+import type {CategoryMetricsDto, GetHomeContentsResponse, TagDetailDto, TagListDto,
+  CountryMetricsDto, WriterStatsDto,
+  GetTagsCountResponse
+} from '../types/GlobalTypes.ts';
 
 import {type TaleListDto, initializeTaleListEngagement} from '@/features/tales/types/TalesTypes.ts'
-import {type InsightListDto, initializeInsightListEngagement} from '@/features/insights/types/InsightsTypes.ts'
 import { useLoginHint } from '@/utils/authHelper'
+import {initializeAccountEngagement } from '@/features/identity/types/IdentityTypes.ts'
+import type { DailyPromptDto } from '@/features/prompting/types/PromptTypes.ts';
 
 export const useHomeStore = defineStore('homeStore', () => {
 
     // State
-      const tales = ref<TaleListDto[]>([]); 
-      const insights = ref<InsightListDto[]>([]); 
-const isLoggedIn = useLoginHint()
+      const recentTales = ref<TaleListDto[]>([]); 
+      const hotTales = ref<TaleListDto[]>([]); 
+      const tags = ref<TagListDto[]>([]); 
+       const dailyPrompt = ref<DailyPromptDto | null>(null); 
+      const categories = ref<CategoryMetricsDto[]>([]); 
+      const countries = ref<CountryMetricsDto[]>([]); 
+      const prolificWriters = ref<WriterStatsDto[]>([]); 
+      const newWriters = ref<WriterStatsDto[]>([]); 
+
+      const isLoggedIn = useLoginHint()
       // 🔒 Keep the controller private/local to this store context
-  let feedController: AbortController | null = null;
-let hydrateController: AbortController | null = null;
+      let feedController: AbortController | null = null;
+      let hydrateController: AbortController | null = null;
+
     // 1. Initial Load Path
     async function loadhomecontents(): Promise<{ success: boolean; error: any | null }> {
     
@@ -41,17 +53,30 @@ let hydrateController: AbortController | null = null;
 
         if (outcome.value) {
         // Ensure data mappings are assigned cleanly to reactive state trackers
-        tales.value = outcome.value.tales || [];
-        insights.value = outcome.value.insights || [];
+        recentTales.value = outcome.value.recentTales || [];
+        hotTales.value = outcome.value.hotTales || [];
+        tags.value = outcome.value.tags || [];
+        categories.value = outcome.value.categories || [];
+        countries.value = outcome.value.countries || [];
+        prolificWriters.value = outcome.value.prolificWriters || [];
+        newWriters.value = outcome.value.newWriters || [];
+        dailyPrompt.value = outcome.value.dailyPrompt || null;
 
-        // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
-        if(tales.value) tales.value = outcome.value.tales.map((item: any) => initializeTaleListEngagement(item));
-             
-        // 🔄 Map and clean the data stream BEFORE it hits the UI state engine
-        if(insights.value) insights.value = outcome.value.insights.map((item: any) => initializeInsightListEngagement(item));
+        // Map Tales 
+        recentTales.value = (outcome.value.recentTales || []).map((item: any) => initializeTaleListEngagement(item));
+        hotTales.value = (outcome.value.hotTales || []).map((item: any) => initializeTaleListEngagement(item));
 
-        // 🚀 Fire-and-Forget Hydration: Notice we do NOT pass outcome.value anymore!
-        //hydratePersonals();
+        // Map Prolific Writers (Preserve WriterStatsDto wrapper & initialize nested creator)
+          prolificWriters.value = (outcome.value.prolificWriters || []).map((writerStats: WriterStatsDto) => ({
+            ...writerStats,
+            creator: initializeAccountEngagement(writerStats.creator)
+          }));
+
+          // Map New Writers (Preserve WriterStatsDto wrapper & initialize nested creator)
+          newWriters.value = (outcome.value.newWriters || []).map((writerStats: WriterStatsDto) => ({
+            ...writerStats,
+            creator: initializeAccountEngagement(writerStats.creator)
+          }));
       }
 
         // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
@@ -77,7 +102,8 @@ let hydrateController: AbortController | null = null;
     // 🛡️ Fix 1: Access the value inside the storage boundary cleanly without wrapper pollution
 
     // 🛡️ Fix 2: Check active store lengths directly rather than transient parameters
-    if (!isLoggedIn.value || (tales.value.length === 0 && insights.value.length === 0)) {
+    if (!isLoggedIn.value || (recentTales.value.length === 0 && hotTales.value.length === 0 
+      && prolificWriters.value.length === 0  && newWriters.value.length === 0)) {
       activateEngagementButtons();
       console.log('[HydratePersonals]: Anonymous user session or empty state feed. Bypassing personalization.');
       return;
@@ -86,8 +112,10 @@ let hydrateController: AbortController | null = null;
     const maxRetries = 2; // Loops: 0, 1, 2 (Total 3 attempts)
    // Map IDs safely straight out of our active tracked collection variables
     const allIds = [
-      ...tales.value.map(t => t.taleId),
-      ...insights.value.map(i => i.insightId)
+      ...recentTales.value.map(t => t.taleId),
+      ...hotTales.value.map(t => t.taleId),
+      ...prolificWriters.value.map(i => i.creator.accountId),
+      ...newWriters.value.map(i => i.creator.accountId)
     ];
 
     for (let i = 0; i <= maxRetries; i++) {
@@ -107,12 +135,20 @@ let hydrateController: AbortController | null = null;
             const favSet = new Set<string>(outcome.value.favoriteIds);
 
             // 🎯 Direct Target: Mutate the tracking targets that the Vue Template is actively listening to
-            tales.value.forEach((tale) => {
+            recentTales.value.forEach((tale) => {
               tale.engagement.isFavorite = favSet.has(tale.taleId);
             });
 
-            insights.value.forEach((insight) => {
-              insight.engagement.isFavorite = favSet.has(insight.insightId);
+              hotTales.value.forEach((tale) => {
+              tale.engagement.isFavorite = favSet.has(tale.taleId);
+            });
+
+              prolificWriters.value.forEach((writer) => {
+              writer.creator.engagement.isFavorite = favSet.has(writer.creator.accountId);
+            });
+            
+              newWriters.value.forEach((writer) => {
+              writer.creator.engagement.isFavorite = favSet.has(writer.creator.accountId);
             });
           }
 
@@ -156,13 +192,84 @@ let hydrateController: AbortController | null = null;
    */
   function activateEngagementButtons() {
     console.log('[HydratePersonals]: Unlocking engagement controls across store models.');
-    tales.value.forEach((tale) => {
+    recentTales.value.forEach((tale) => {
       tale.engagement.isEngagementLoaded = true;
     });
-    insights.value.forEach((insight) => {
-      insight.engagement.isEngagementLoaded = true;
+
+     hotTales.value.forEach((tale) => {
+      tale.engagement.isEngagementLoaded = true;
+    });
+  
+     prolificWriters.value.forEach((writer) => {
+      writer.creator.engagement.isEngagementLoaded = true;
+    });
+      newWriters.value.forEach((writer) => {
+      writer.creator.engagement.isEngagementLoaded = true;
     });
   }
+
+  
+    // 1. Initial Load Path
+  async function loadTag(tagId: string): Promise<{tag: TagDetailDto | null, success: boolean; error: APIError | null }> {
+  
+    try {
+  
+        // Spawn a fresh controller instance for this specific execution pass
+          feedController = new AbortController();
+  
+      // Note: Assuming getAsync is part of your API client layer
+      const outcome = await getAsync<TagDetailDto>(`api/tags/${tagId}`, false, {} as TagDetailDto, feedController.signal);
+  
+      // Consideration 1: Check if any error and immediately return to caller
+      if (outcome.isFailure) {
+        return {tag: null, success: false, error: outcome.error || null };
+      }
+      
+      // Inside profileStore.ts fallback block
+      if (!outcome.value) {
+        
+        // 🎯 Instantiate your exact class blueprint with matching parameters
+        const error = new APIError(
+          404,
+          'Not Found!',
+          'Sorry. Sorry. We could not find the tag you requested. It may have been removed, hidden, or archived.'
+        )
+        
+            return {tag: null, success: false, error: error }
+      }
+  
+      // Success! The caller handles toggling its loading state and grabbing data from the store reactively.
+      return {tag: outcome.value, success: true, error: null };
+  
+    } catch (err: any) {
+      // Fail-safe catch-all wrapper
+      return { 
+        tag: null,
+        success: false, 
+        error: err?.error || new APIError(500, 'Internal Client Error', err.message || 'An unexpected error occurred.') 
+      };
+    }
+  }
+  
+    async function getTagCount(activeDate: string): Promise<number | 0> {
+  
+        try {
+  
+            // Spawn a fresh controller instance for this specific execution pass
+          feedController = new AbortController();
+  
+          // Replace with your actual Axios/Fetch HTTP abstraction layout instance
+          const outcome = await getAsync<GetTagsCountResponse>(`api/tags/count/${activeDate}`, 
+           false, {} as GetTagsCountResponse, feedController.signal);
+
+           if(outcome.isFailure) return 0;
+           else return outcome.value?.talesCounter ?? 0;
+  
+        } catch (HttpRequestException) { return 0}
+  
+  }
+  
+
 
    function abort() {
     if (feedController) {
@@ -177,7 +284,8 @@ let hydrateController: AbortController | null = null;
     }
   }
 
-      return {tales,insights, loadhomecontents, hydratePersonals, abort
+      return {recentTales, hotTales, tags, categories, countries, prolificWriters, newWriters, dailyPrompt,
+        loadhomecontents, hydratePersonals, abort, loadTag, getTagCount
   };
 
 });

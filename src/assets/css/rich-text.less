@@ -1,72 +1,150 @@
 @import "variables.less";
 
-:deep(.shared__rich-text) {
-    margin-bottom: 1rem;
-    
-    /* 1. Skip paragraphs that are empty or only contain a <br> */
-    & p:not(:empty):first-of-type::first-letter,
-    & div:not(:empty):first-of-type::first-letter {
-        font-size: 1.5rem; /* Bold and Large */
-        line-height: 1.8rem; /* Keeps the text flow tight */
-        padding: 0 3px;
-        font-family: 'Serif', Georgia, Times; /* Fiction looks best in Serif */
-        font-weight: 600;
-    }
-    /* 2. Specialized fix for Quill's <p><br></p> structure */
-    & p:has(br):first-child::first-letter {
-        all: unset; /* Don't apply drop cap to a line break */
-    }
+// ============================================================================
+// BASE RICH TEXT CONTAINER
+// ============================================================================
+:deep(.rich-text) {
+  width: 100%;
+  color: var(--text-color);
+  transition: color 0.3s ease, background-color 0.3s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 
-    & h1, h2, h3, h4, h5, h6 {
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: 14px;
-        line-height: 18px;
-        margin: 15px 0;
-        text-align: left;
-    }
+  // Base Fallback Typography (Default: Comments / Micro-copy)
+   font-family: @font-family;
+   color:var(--body-text-color);
 
-    & p {
-        margin-top: 1rem;
+  // Headings
+  h1, h2, h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+    text-align: left;
+    color:var(--heading-text-color);
+  }
 
-        &:first-child {
-            margin-top: 0;
-        }
+  h1:not(:first-child), h2:not(:first-child), h3:not(:first-child){
+    margin-top: 1.5rem;
+  }
 
-        &:has(br:only-child) {
-            margin-bottom: 0; /* Kill the margin for empty lines */
-            line-height: 1; /* Collapse the height */
-        }
+  h1 { 
+    font-size: clamp(1.5rem, 5vw, 1.75rem);
+    line-height: 1.35; 
+  }
 
-        & > br {
-            display: none;
-        }
-    }
+  h2 { 
+    font-size: clamp(1.3rem, 5vw, 1.5rem);
+    line-height: 1.3; 
+  } 
 
-    & b,
-    & strong {
-        font-weight: 600;
-    }
+   h3 { 
+    font-size: clamp(1.15rem, 5vw, 1.4rem);
+    line-height: 1.3; 
+  } 
 
-    & i,
-    & em {
-        font-style: italic;
+  // Paragraphs & Block Elements
+  p, div {
+
+    /* Handle Quill / ContentEditable empty lines cleanly */
+    &:has(br:only-child) {
+      margin-bottom: 0.25rem;
+      line-height: 1;
     }
 
-    li {
-        padding-left: 0.75em;           
-        text-indent: -0.75em;  
+    & > br {
+      display: none;
+    }
+  }
+
+  // Inline Formatting
+  b, strong {
+    font-weight: 600;
+  }
+
+  i, em {
+    font-style: italic;
+  }
+
+  a, button{
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  // Lists
+  ul, ol {
+    margin: 0.75rem 0 1rem 1.25rem;
+    padding: 0;
+  }
+
+  ul { 
+    list-style: disc; 
+  }
+
+  ol { 
+    list-style: decimal; 
+  }
+
+  li {
+    margin-bottom: 0.375rem;
+    padding-left: 0.25rem;
+  }
+
+blockquote {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem 1rem 1.5rem;
+    background-color: var(--surface-background-color);
+    border-left: 4px solid var(--surface-border-color);
+    border-radius: 8px;
+    font-style: italic;
+    //color: var(--muted-text-color);
+
+    // Quill wraps blockquote text in <p> tags by default
+    p {
+      margin: 0;
+      line-height: 1.6;
+      font-size: 1.05rem;
     }
 
-    & ol {
-        list-style: decimal;
-        list-style-position: inside;
+    // Handle back-to-back or nested quotes gracefully
+    & + blockquote {
+      margin-top: -0.75rem;
     }
+  }
+}
 
-    & ul {
-        list-style: square;
-        list-style-position: inside;
-    }
+// ============================================================================
+// CONTEXTUAL MODIFIERS
+// ============================================================================
 
-   
+/* 1. LONG-FORM STORY CANVAS (750px Reading Measure) */
+:deep(.rich-text--tale) {
+  font-size: 1.1rem;
+  line-height: 1.5; 
+
+  p, div, li {
+    margin-bottom: 1.5rem; 
+  }
+}
+
+/* 2. COMMENT THREADS & COMPACT INPUTS */
+:deep(.rich-text--comment) {
+  font-size: 0.95rem;
+  line-height: 1.3;
+
+  p, div, li {
+    margin-bottom: 0.5rem;
+  }
+}
+
+:deep(.rich-text--faq) {
+ font-size: 1.1rem;
+  line-height: 1.5; 
+
+  p, div, li {
+    margin-bottom: 1.5rem; 
+  }
 }

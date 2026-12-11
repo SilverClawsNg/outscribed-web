@@ -1,10 +1,17 @@
-import type { ContentType, ActivityType, Category, AccountStatus, ContactType, Country, TaleStatus, InsightStatus,
-SortType, GeneralSortType, VoteType, CommentStatus, LimitedContentType, FlagType
+import type { ContentType, ActivityType, Category, AccountStatus, ContactType, Country, TaleStatus, 
+SortType, GeneralSortType, ReactionType, CommentStatus, LimitedContentType, FlagType,
+TagSortType,
+PromptSortType
  } from '@/utils/enumHelper'
   
-  export const VoteTypeDescriptions: Record<VoteType, string> = {
+  export const ReactionTypeDescriptions: Record<ReactionType, string> = {
   Upvote: 'Upvote',
   Downvote: 'Downvote',
+  TransformedPerspective: 'Transformed my perspective',
+  ExposesReality: 'Exposes crucial realities',
+  SparksDebate: 'Sparks necessary debate',
+  MissedCriticalContext: 'Missed critical context',
+  LacksRealWorldRelevance: 'Lacks real-world relevance',
   None: 'None'
 } as const;
 
@@ -14,9 +21,22 @@ SortType, GeneralSortType, VoteType, CommentStatus, LimitedContentType, FlagType
   MostViewed: 'By Views',
   MostCommented: 'By Comments/Replies',
   MostFlagged: 'By Flags',
-  MostUpvoted: 'By Votes',
+  MostRecommended: 'By Votes',
   MostFavorited: 'By Saves',
   MostShared: 'By Shares'
+} as const;
+
+export const TagSortTypeDescriptions: Record<TagSortType, string> = {
+  MostRecent: 'Newest',
+  LeastRecent: 'Oldest',
+  MostPopular: 'Most Popular',
+  Alphabeutical: 'Alphabeutical Order'
+} as const;
+  
+export const PromptSortTypeDescriptions: Record<PromptSortType, string> = {
+  MostRecent: 'Newest',
+  LeastRecent: 'Oldest',
+  MostPopular: 'Most Popular'
 } as const;
   
   export const GeneralSortTypeDescriptions: Record<GeneralSortType, string> = {
@@ -50,9 +70,9 @@ export const CommentStatusClass: Record<CommentStatus, string> = {
   HiddenByModeration: 'Hidden',
   HiddenByAdmin: 'Suspended',
   CertifiedByAdmin: 'Certified',
-  ArchivedByAdmin: 'Archived By Admin',
-  ActiveToArchivedByCreator: 'Active -> Archived By Me',
-  CertifiedToArchivedByCreator: 'Certified -> Archived By me'
+  ArchivedByAdmin: 'Admin-Archived',
+  ActiveToArchivedByCreator: 'Self-Archived',
+  CertifiedToArchivedByCreator: 'Self-Archived'
 } as const;
 
   export const TaleStatusDescriptions: Record<TaleStatus, string> = {
@@ -61,42 +81,23 @@ export const CommentStatusClass: Record<CommentStatus, string> = {
   HiddenByModeration: 'Hidden',
   HiddenByAdmin: 'Suspended',
   CertifiedByAdmin: 'Certified',
-  ArchivedByAdmin: 'Archived By Admin',
-  LaunchedToArchivedByCreator: 'Active -> Archived By Me',
-  CertifiedToArchivedByCreator: 'Archived'
+  ArchivedByAdmin: 'Admin-Archived',
+  LaunchedToArchivedByCreator: 'Self-Archived',
+  CertifiedToArchivedByCreator: 'Self-Archived'
 } as const;
-
-  export const InsightStatusDescriptions: Record<InsightStatus, string> = {
-  Created: 'Created',
-  LaunchedByCreator: 'Published',
-  HiddenByModeration: 'Hidden',
-  HiddenByAdmin: 'Suspended',
-  CertifiedByAdmin: 'Certified',
-  ArchivedByAdmin: 'Archived By Admin',
-  LaunchedToArchivedByCreator: 'Active -> Archived By Me',
-  CertifiedToArchivedByCreator: 'Certified -> Archived By me'
-} as const;
-
-export const InsightStatusClass: Record<InsightStatus, string> = {
-  Created: 'info',
-  LaunchedByCreator: 'info',
-  HiddenByModeration: 'warning',
-  HiddenByAdmin: 'warning',
-  CertifiedByAdmin: 'info',
-  ArchivedByAdmin: 'danger',
-  LaunchedToArchivedByCreator: 'danger',
-  CertifiedToArchivedByCreator: 'danger'
-} as const;
-
 
   export const ContactTypeDescriptions: Record<ContactType, string> = {
   Email: 'Email',
   Facebook: 'Facebook',
   Twitter: 'Twitter',
   LinkedIn: 'LinkedIn',
-  CopyLink: 'Copy Link'
+  CopyLink: 'Copy Link',
+  Instagram: 'Instagram',
+  TikTok: 'TikTok',
+  WhatsApp: 'Whatsapp',
+  Website: 'Website',
+  Telephone: 'Phone Number'
 } as const;
-
 
   export const AccountStatusDescriptions: Record<AccountStatus, string> = {
   Active: 'Active',
@@ -106,8 +107,18 @@ export const InsightStatusClass: Record<InsightStatus, string> = {
   SelfArchived: 'Self Archived'
 } as const;
 
+export const AccountStatusClass: Record<AccountStatus, string> = {
+  Active: 'info',
+  HiddenByModeration: 'warning',
+  SuspendedByAdmin: 'warning',
+  BannedByAdmin: 'danger',
+  SelfArchived: 'warning',
+} as const;
+
   export const CategoryDescriptions: Record<Category, string> = {
   Tributuary: 'Tributuary',
+  Reflections: 'Reflections',
+  DoomsDay: 'Dooms Day',
   PoliticsGovernance: 'Politics & Government',
   SportsGaming: 'Sports & Gaming',
   ScienceTechnology: 'Science & Technology',
@@ -124,10 +135,88 @@ export const InsightStatusClass: Record<InsightStatus, string> = {
   Miscellaneous : 'Miscellaneous'
 } as const;
 
+
+  export const CategoryClasses: Record<Category, string> = {
+  Tributuary: 'tributuary',
+  Reflections: 'reflections',
+  DoomsDay: 'dooms-day',
+  PoliticsGovernance: 'politics-government',
+  SportsGaming: 'sports-gaming',
+  ScienceTechnology: 'science-technology',
+  Education: 'education',
+  BusinessEconomy : 'business-economy',
+  ArtsEntertainment : 'arts-entertainment',
+  MedicineHealthcare: 'medicine-healthcare',
+  LawOrder: 'law-order',
+  SocietalNormsValues: 'societal-norms-values',
+  HistoryCulture: 'history-culture',
+  EnvironmentClimate : 'environment-climate',
+  ReligionSpirituality: 'religion-spirituality',
+  FamilyRelationships: 'family-relationships',
+  Miscellaneous : 'miscellaneous'
+} as const;
+
+// Ensure the relative path below matches where THIS file lives relative to src/assets/images/categories/
+export function resolveCategoryBackground(category: string): string {
+  return new URL(`../assets/images/categories/${category}.jpg`, import.meta.url).href
+}
+
+export const CategorySummaries: Record<Category, string> = {
+  Tributuary:
+    'Write a tale that imagines how a living person may be remembered generations from now, celebrating their achievements, character, and legacy.',
+
+  Reflections:
+    'Write a tale that reimagines a personal experience, lesson, mistake, or turning point through characters, alternate outcomes, or new perspectives.',
+
+  DoomsDay:
+    'Write a tale that imagines what could happen if a policy, decision, trend, or system is taken to its extreme conclusion.',
+
+  PoliticsGovernance:
+    'Write a tale that explores alternative political decisions, leadership choices, public policies, or ways a society might be governed.',
+
+  SportsGaming:
+    'Write a tale that reimagines the rules, culture, strategy, or future of sports, esports, and competitive games.',
+
+  ScienceTechnology:
+    'Write a tale that explores alternative technologies, scientific theories, discoveries, or futures shaped by innovation.',
+
+  Education:
+    'Write a tale that imagines alternative ways people learn, teach, discover talent, and prepare for life.',
+
+  BusinessEconomy:
+    'Write a tale that explores alternative workplaces, markets, economic systems, or approaches to trade and entrepreneurship.',
+
+  ArtsEntertainment:
+    'Write a tale that reimagines how art, media, entertainment, and culture could be created, distributed, or experienced.',
+
+  MedicineHealthcare:
+    'Write a tale that explores alternative healthcare systems, medical breakthroughs, patient experiences, or futures shaped by medicine.',
+
+  LawOrder:
+    'Write a tale that imagines alternative court rulings, legal interpretations, justice systems, or approaches to public safety.',
+
+  SocietalNormsValues:
+    'Write a tale that challenges social conventions by imagining alternative cultural values, traditions, or ways of living.',
+
+  HistoryCulture:
+    'Write a tale that connects the dots between historical mysteries, reimagines pivotal events, or explores what might have happened differently.',
+
+  EnvironmentClimate:
+    'Write a tale that imagines alternative environmental futures, climate outcomes, conservation efforts, or approaches to sustainability.',
+
+  ReligionSpirituality:
+    'Write a tale that explores alternative spiritual journeys, interpretations of faith, moral questions, or visions of purpose.',
+
+  FamilyRelationships:
+    'Write a tale that reimagines friendships, romances, family dynamics, or the choices that shape relationships.',
+
+  Miscellaneous:
+    'Write a tale that explores an unusual idea, alternative reality, unanswered question, or possibility that does not fit another category.',
+} as const;
+
 export const ContentTypeDescriptions: Record<ContentType, string> = {
   Account: 'Account',
   Tale: 'Tales',
-  Insight: 'Insights',
   Comment: 'Comments',
   Authoring : 'Authoring',
   Role : 'Roles',
@@ -136,8 +225,7 @@ export const ContentTypeDescriptions: Record<ContentType, string> = {
 
 
 export const LimitedContentTypeDescriptions: Record<LimitedContentType, string> = {
-  Tale: 'Tales',
-  Insight: 'Insights'
+  Tale: 'Tales'
  
 } as const;
 
@@ -170,7 +258,7 @@ export const ActivityTypeDescriptions: Record<ActivityType, string> = {
    AccountMilestoned_Account : 'Milestone Reached',
    AccountSelfArchived_Account: 'Account Self Archived',
    AccountSelfUnarchived_Account: 'Account Self Unarchived',
-    AccountSuspensionAppealed_Account: 'Account Suspension Appealed',
+  AccountSuspensionAppealed_Account: 'Account Suspension Appealed',
 
   // Role
    RoleAssigned_Role : 'Role Assigned',
@@ -206,28 +294,6 @@ export const ActivityTypeDescriptions: Record<ActivityType, string> = {
    TaleCertified_Tale : 'Tale Certified',
    TaleMilestoned_Tale : 'Tale Milestoned',
 
-  // Insight
-   InsightCreated_Insight : 'Insight Created',
-   InsightLaunched_Insight : 'Insight Published',
-   InsightLaunched : 'Insight Published',
-   InsightUpdated_Insight : 'Insight Updated',
-   InsightSelfArchived_Insight : 'Insight Self Archived',
-   InsightSelfUnarchived_Insight : 'Insight Self Unarchived',
-   InsightSummaryUpdated_Insight : 'Insight Summary Updated',
-   InsightDetailUpdated_Insight : 'Insight Details Updated',
-   InsightCountryUpdated_Insight : 'Insight Country Updated',
-   InsightPhotoUpdated_Insight : 'Insight Photo Updated',
-   InsightArchived_Insight : 'Insight Admin Archived',
-   InsightAddendumUpdated_Insight : 'Insight Addendum Updated',
-   InsightTagged_Insight : 'Insight Tagged',
-   InsightUntagged_Insight : 'Insight Untagged',
-   InsightSelfDeleted_Insight : 'Insight Deleted',
-   InsightCertified_Insight : 'Insight Certfiied',
-   InsightSuspended_Insight : 'Insight Admin Suspended',
-   InsightModerated_Insight : 'Insight Community Suspended',
-   InsightMilestoned_Insight : 'Insight Milestoned',
-   InsightHasEngagement_Insight: 'Insight Engaged',
-
   // Comment
    Commented_Comment : 'Commented',
    Replied_Comment : 'Replied',
@@ -253,12 +319,13 @@ export const ActivityTypeDescriptions: Record<ActivityType, string> = {
 
 // Mapping from code → description
 export const CountryDescriptions: Record<Country, string> = {
+  ZZ: 'Global',
   AF: 'Afghanistan',
   AL: 'Albania',
   DZ: 'Algeria',
   AD: 'Andorra',
   AO: 'Angola',
-  AG: 'Antigua and Barbuda',
+  AG: 'Antigua & Barbuda',
   AR: 'Argentina',
   AM: 'Armenia',
   AU: 'Australia',
@@ -274,7 +341,7 @@ export const CountryDescriptions: Record<Country, string> = {
   BJ: 'Benin',
   BT: 'Bhutan',
   BO: 'Bolivia',
-  BA: 'Bosnia and Herzegovina',
+  BA: 'Bosnia & Herzegovina',
   BW: 'Botswana',
   BR: 'Brazil',
   BN: 'Brunei',
@@ -399,12 +466,12 @@ export const CountryDescriptions: Record<Country, string> = {
   RO: 'Romania',
   RU: 'Russia',
   RW: 'Rwanda',
-  KN: 'Saint Kitts and Nevis',
+  KN: 'Saint Kitts & Nevis',
   LC: 'Saint Lucia',
-  VC: 'Saint Vincent and the Grenadines',
+  VC: 'Saint Vincent & the Grenadines',
   WS: 'Samoa',
   SM: 'San Marino',
-  ST: 'Sao Tome and Principe',
+  ST: 'Sao Tome & Principe',
   SA: 'Saudi Arabia',
   SN: 'Senegal',
   RS: 'Serbia',
@@ -431,7 +498,7 @@ export const CountryDescriptions: Record<Country, string> = {
   TL: 'Timor-Leste',
   TG: 'Togo',
   TO: 'Tonga',
-  TT: 'Trinidad and Tobago',
+  TT: 'Trinidad & Tobago',
   TN: 'Tunisia',
   TR: 'Turkey',
   TM: 'Turkmenistan',
@@ -451,3 +518,23 @@ export const CountryDescriptions: Record<Country, string> = {
   ZM: 'Zambia',
   ZW: 'Zimbabwe'
 } as const
+
+export function CountryFlags(code: Country): string {
+  // Handle special cases like 'ZZ' or missing codes gracefully
+  if (!code || code === 'ZZ' || code.length !== 2) {
+    return '🌐'; // Fallback globe icon for global/unknown
+  }
+
+  const upperCode = code.toUpperCase();
+  
+  // Offset between ASCII uppercase letters and Unicode Regional Indicator Symbols
+  const OFFSET = 127397; 
+
+  try {
+    return [...upperCode]
+      .map(char => String.fromCodePoint(char.charCodeAt(0) + OFFSET))
+      .join('');
+  } catch {
+    return '🏳️';
+  }
+}

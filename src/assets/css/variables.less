@@ -1,70 +1,296 @@
+
+
 @font-family: "Gotham", sans-serif;
 @font-family: 'Trebuchet MS';
-@font-family: -apple-system, Nunito, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
-/*@font-family: 'Palatino Linotype';*/
+@font-family: 'Palatino Linotype';
 @font-family: "Cormorant Garamond";
-@font-family: Rubik, Rubik-bold-fallback, Arial, sans-serif;
+
+
+@font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+@font-family-serif: "Georgia", "Cambria", "Times New Roman", Times, serif;
+@font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+@font-family: SF Pro Display, SF Pro Icons, Helvetica Neue, Helvetica, Arial, sans-serif;
+
+@font-family: TNYAdobeCaslonPro, Times New Roman, Times, serif;
+@font-family-heading: IrvinHeadingPro, Helvetica Neue, Helvetica, Arial, sans-serif;
 @font-family: TNYAdobeCaslonPro, Times New Roman, Times, serif;
 
-@base-font-size: 18px;
-@base-line-height: 1.3rem;
+@font-family: Satoshi Bold, Arial, sans-serif;
+@font-family: 'Trebuchet MS', 'Fira Sans','Lucida Grande', 'Lucida Sans Unicode', 'Helvetica Neue', Arial, sans-serif;
+
+
+@base-font-size: 15px;
+@base-line-height: 1.4rem;
+
+
+
+ 
+@font-family: Rubik, Rubik-bold-fallback, Arial, sans-serif;
+ @font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+
+// 1. Font Family Stacks
+@font-heading: SF Pro Display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+@font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+@font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+// 2. Base Rem Ratios (Default Browser Base = 16px)
+// 100% = 16px = 1rem | 93.75% = 15px = 1rem | 106.25% = 17px = 1rem
+@html-font-scale-desktop: 100%;    // 1rem = 16px
+@html-font-scale-mobile: 93.75%;  // 1rem = 15px (Slightly tighter for narrow mobile screens)
+
+// 3. Editorial Text Scale (Applied in rems)
+@text-xs:    0.75rem;   // ~12px
+@text-sm:    0.875rem;  // ~14px
+@text-base:  1rem;      // ~16px (UI & Form Inputs)
+@text-prose: 1.1875rem; // ~19px (Long-form reading measure for story body)
+@text-lg:    1.25rem;   // ~20px
+@text-xl:    1.5rem;    // ~24px
+@text-2xl:   2rem;      // ~32px
+@text-title: 2.5rem;    // ~40px (Story Title)
+
+// 4. Line Heights
+@line-height-tight: 1.2;
+@line-height-ui:    1.5;
+@line-height-prose: 1.75; // Generous tracking for 750px prose reading
+
 
 @white-color: #FFFFFF;
+@black-color: #09080D;
 @black-color: #000000;
+@gold-color: #ffaa00;
+
 @black-alt-color: rgba(0,0,0,0.5);
 
-@header-background-color: #0D2D4D;
-@header-background-color: #172562;
-@header-box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+@gold-color: #eab308;
+@silver-color: #94a3b8;
+@bronze-color: #d97706;
 
 @form-text-color: #777777;
 
-@link-color: #036792;
-@link-alt-color: #12A4E2;
+@link-color: #9ECEE5;
 
-@link-color: #214567;
-@link-alt-color: #3C5F81;
+@link-color: #4f39f6;
+@link-alt-color: #432dd7; 
 
-/*@link-color: #0B2C4D;
-@link-alt-color: #1F4467;
+@link-color: #4f519a;
+@link-color: #1e2069;
 
-@link-color: #12A4E2;
-@link-alt-color: #049BDD;*/
+@link-color: #052962;
+@link-alt-color: #093478;
 
-@link-color: #1B3BE3;
-@link-alt-color: #3F59EA;
+@link-color: #023140;
 
-@link-color:#214567;
-@link-alt-color: #3C5F81;
+@link-color:#0b48aa;
+@link-alt-color:  #1f5fc7; 
+
+@link-alt-color:#2135fc;
+@link-color:  #4a5bfc; 
+
+
+@link-color: #0063f8; 
+@link-alt-color: #0054cc;
+
+@link-color:  #1387c2; 
+@link-alt-color:#12a4e2;
+
+@link-color:  #0b57d0; 
+@link-alt-color:#286ad1;
+
+
+@link-color:  #0070c6; 
+@link-alt-color:#286ad1;
+
+
+@link-color:  #1f3250; 
+@link-border-color:#051125;
+@link-background-color:#10203a;
+@link-light-color: #eef0f2;
+
+
+
+@link-color:  #094765; 
+@link-border-color:#012638;
+@link-background-color:#033750;
+@link-light-color: #eef0f2;
+
+
+@link-color:  #146ef5; 
+
+@link-color:  #0589c9; 
+@link-border-color:#012638;
+@link-background-color:#033750;
+
+@site-background-color: #033750;
+
+
+@site-background-color: #0d2d4d;
+
+@site-background-color: #033750;
+@site-border-color:#012638;
+@site-link-color:#094765;
+
 
 @red-color: #C9153A;
 @red-alt-color: #DB3D5C;
 
+@danger-color: #dc2626;
 
-@danger-color: #F44336;
-
-@danger-color: #F8D7DA;
-@warning-color: #FFF3CD;
+@warning-color: #d97706;
 @success-color: #D4EDD9;
 @info-color: #D1ECF1;
 @fatal-color: #F44336;
 
+@warning-hover-color: #b45309;
+@danger-hover-color: #b91c1c;
+
+@twitter-color: #1da1f2;
+@facebook-color: #1877f2;
+@linkedin-color: #0a66c2;
+@instagram-color: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+@whatsapp-color: #25d366;
+@email-color: #ea4335;      /* Vibrant Coral/Red */
+@phone-color: #00b894;      /* Modern Teal */
+@website-color: #6c5ce7;    /* Modern Indigo */
+
+// OutScribed Logo Ribbon Spectrum
+@logo-green:  #05a660; // Emerald top ribbon
+@logo-red:    #e61d38; // Vivid crimson top-right fold
+@logo-purple: #8b1e8b; // Rich violet mid-left curve
+@logo-orange: #f26522; // Sunset orange mid-right ribbon
+@logo-yellow: #ffcc00; // Warm golden base ribbon
+
+
+// --- Success (Green) ---
+@success-background-color:      #d1e7dd; // Ultra-light green background
+@success-border-color:  #badbcc; // Light green border
+@success-text-color:    #0f5132; // Deep green text (for contrast)
+
+// --- Danger / Error (Red) ---
+@danger-background-color:       #f8d7da; // Ultra-light red background
+@danger-border-color:   #f5c2c7; // Light red border
+@danger-text-color:     #842029; // Deep red text (for contrast)
+
+// --- Warning (Yellow) ---
+@warning-background-color:      #fff3cd; // Ultra-light yellow background
+@warning-border-color:  #ffecb5; // Light yellow border
+@warning-text-color:    #664d03; // Deep yellow/brown text (for contrast)
+
+@box-background-color:#0d2d4d;
+
+/* ==========================================================================
+   CATEGORY COLOR TOKENS (Background, Border, Text)
+   ========================================================================== */
+
+// 1. Tributuary — solemn gold / memorial
+@tributuary-background-color: #fbf6e9;
+@tributuary-border-color: #e2d4a8;
+@tributuary-text-color: #6b5420;
+
+// 2. Reflections — soft violet (inward, contemplative)
+@reflections-background-color: #f6f0fa;
+@reflections-border-color: #d4c2e8;
+@reflections-text-color: #5c2d7a;
+
+// 3. DoomsDay — ash / charcoal warning (not pure red)
+@dooms-day-background-color: #f4f2f3;
+@dooms-day-border-color: #c8c0c4;
+@dooms-day-text-color: #3d2a32;
+
+// 4. Politics & Governance — deep civic teal
+@politics-government-background-color: #e8f4f3;
+@politics-government-border-color: #a8d0cc;
+@politics-government-text-color: #0f4f4a;
+
+// 5. Sports & Gaming — energetic field green
+@sports-gaming-background-color: #eaf8f0;
+@sports-gaming-border-color: #9fd9b8;
+@sports-gaming-text-color: #0a5c38;
+
+// 6. Science & Technology — cool lab cyan
+@science-technology-background-color: #e8f7fb;
+@science-technology-border-color: #9fd4e4;
+@science-technology-text-color: #0a5a6e;
+
+// 7. Education — chalk indigo
+@education-background-color: #eef0fb;
+@education-border-color: #b8bfe8;
+@education-text-color: #2a3380;
+
+// 8. Business & Economy — ledger slate / steel
+@business-economy-background-color: #eef2f5;
+@business-economy-border-color: #b8c5d0;
+@business-economy-text-color: #1e3a4f;
+
+// 9. Arts & Entertainment — magenta / stage light (logo purple family, distinct from Reflections)
+@arts-entertainment-background-color: #fceef6;
+@arts-entertainment-border-color: #e5b0d0;
+@arts-entertainment-text-color: #7a1f5c;
+
+// 10. Medicine & Healthcare — clinical mint
+@medicine-healthcare-background-color: #eafaf6;
+@medicine-healthcare-border-color: #a5d9cc; // fix typo below
+@medicine-healthcare-text-color: #0d5c4d;
+
+// 11. Law & Order — formal navy (deeper than History blue)
+@law-order-background-color: #eceff6;
+@law-order-border-color: #b0b9d4;
+@law-order-text-color: #1a2744;
+
+// 12. Societal Norms & Values (Provided)
+@societal-norms-values-background-color: #fdecea;
+@societal-norms-values-border-color: #e4e1d9;
+@societal-norms-values-text-color: #8b2020;
+
+// 13. History & Culture (Provided)
+@history-culture-background-color: #e3edfb;
+@history-culture-border-color: #b0d0ed;
+@history-culture-text-color: #0d4e8a;
+
+// 14. Environment & Climate (Provided)
+@environment-climate-background-color: #fef3e2;
+@environment-climate-border-color: #dac9ad;
+@environment-climate-text-color: #7a4a08;
+
+// 15. Religion & Spirituality — incense / warm amethyst
+@religion-spirituality-background-color: #f8f0f5;
+@religion-spirituality-border-color: #d9b8cc;
+@religion-spirituality-text-color: #5a2048;
+
+// 16. Family & Relationships — soft rose (warmer/lighter than Societal reds)
+@family-relationships-background-color: #fff0f3;
+@family-relationships-border-color: #ecc0c8;
+@family-relationships-text-color: #8a3040;
+
+// 17. Miscellaneous — neutral warm gray
+@miscellaneous-background-color: #f5f4f2;
+@miscellaneous-border-color: #d2cfc9;
+@miscellaneous-text-color: #3f3c38;
+
+
+
 
 @box-shadow: 0 0 8px rgba(0,123,255,0.25);
 
-@phone: ~ "only screen and (max-width : 619.98px)";
-@phablet: ~ "only screen and (min-width: 620px) and (max-width: 768.98px)";
-@tablet: ~ "only screen and (min-width: 769px) and (max-width: 990.98px)";
-@laptop: ~ "only screen and (min-width: 991px) and (max-width: 1299.98px)";
-@desktop: ~ "only screen and (min-width: 1300px)";
+@phone:   ~"only screen and (max-width: 599.99px)";
+@phablet: ~"only screen and (min-width: 600px) and (max-width: 767.99px)";
+@tablet:  ~"only screen and (min-width: 768px) and (max-width: 991.99px)";
+@laptop:  ~"only screen and (min-width: 992px) and (max-width: 1299.99px)";
+@desktop: ~"only screen and (min-width: 1300px)";
 
-@smallDevice: ~ "only screen and (max-width : 768.98px)";
-@largeDevice: ~ "only screen and (min-width : 769px)";
+@smallDevice: ~"only screen and (max-width: 767.99px)";
+@largeDevice: ~"only screen and (min-width: 768px)";
+
+//@smallDevice: ~ "only screen and (max-width : 767px)";
+//@largeDevice: ~ "only screen and (min-width : 768px)";
 
 @shadow-color: rgba(0, 0, 0, 0.1);
 @max-width: 1300px;
 @mid-width: 750px;
+@mod-width: 650px;
 @min-width: 450px;
+
 
 .box-shadow(@x: 0, @y: 0, @blur: 5px, @color: @shadow-color) {
     box-shadow: @x @y @blur @color;
@@ -74,15 +300,3 @@
 .transition(@property: all, @duration: 0.3s, @timing: ease) {
     transition: @property @duration @timing;
 }
-
-@background-color: @white-color;
-@hero-background-color: #F8F8F8;
-@text-color: @black-color;
-@muted-text-color: #080614;
-@border-color: #E0E0E0;
-@border-color: #D3D3D3;
-@skeleton-shimmer-color: @white-color;
-@skeleton-background-color: #E9E9E8;
-@loading-background-color: rgba(255,255,255,0.5);
-@date-text-color: #4B4A4A;
-@modal-background-color: rgba(0, 0, 0, 0.08);

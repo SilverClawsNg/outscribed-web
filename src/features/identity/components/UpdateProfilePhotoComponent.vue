@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, Teleport } from 'vue'
 import SvgIcons from '@/components/SvgIcons.vue'
 import { computed } from 'vue'
-import { useProfileStore } from '../stores/ProfileStore' // 🚀 Import Profile Store
+import { useProfileStore } from '../stores/ProfileStore'
 import { mediaHelper } from '@/utils/mediaHelper'
 import type { UpdatePhotoRequest } from '../types/IdentityTypes'
+import ImageCropper from '@/components/ImageCropper.vue'
 
-const profileStore = useProfileStore() // 💡 Instantiate Store
+const profileStore = useProfileStore()
 const profile = computed(() => profileStore.profile!)
 
 // --- ⚙️ COMPONENT STATE ---
 const photoUrl = ref<string | null>(null)
+const rawImageSource = ref<string | null>(null)
+const showCropper = ref(false)
+const isDraggingOver = ref(false) // 👈 Track drag state for visual styling
   
 // --- INITIALIZE FORM DATA FROM STORE ---
 const formData = ref<UpdatePhotoRequest>({
@@ -22,89 +26,56 @@ const formData = ref<UpdatePhotoRequest>({
 function reset() {
   formData.value.base64String = ''
   photoUrl.value = null
+  rawImageSource.value = null
+  showCropper.value = false
   profileStore.uploadStatus = null
   profileStore.uploadError = null
 }
 
-/**
- * 📸 CLIENT-SIDE IMAGE PROCESSING & RESIZING PIPELINE
- */
-async function displayPhotoUpload(event: Event) {
+// 📂 Core file processor shared between file input and drag-and-drop
+function processFile(file: File) {
+  if (!file.type.startsWith('image/')) {
+    profileStore.uploadError = 'Please upload a valid image file.'
+    return
+  }
 
+  const reader = new FileReader()
+  reader.readAsDataURL(file)
+  reader.onload = () => {
+    rawImageSource.value = reader.result as string
+    showCropper.value = true
+  }
+}
+
+function handleFileSelection(event: Event) {
   const target = event.target as HTMLInputElement
   if (!target.files || target.files.length === 0) return
 
-  profileStore.uploadStatus = 'Loading'
-  profileStore.uploadError = null
-
   const file = target.files[0]
+  if (!file) return
 
-if (file == null) {
-    profileStore.uploadError = 'File cannot exceed 3mb'
-    profileStore.uploadStatus = 'Error'
-    return
-  }
+  target.value = ''
+  processFile(file)
+}
 
-  const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase()
-  const contentType = file.type.toLowerCase()
-  const fileSizeInMB = file.size / (1024 * 1024)
+// 🖱️ Drag and Drop Event Handlers
+function handleDrop(event: DragEvent) {
+  isDraggingOver.value = false
+  if (!event.dataTransfer?.files || event.dataTransfer.files.length === 0) return
 
-  // 1. VALIDATION CHECKS
-  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.avif']
-  const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-
-  if (!validExtensions.includes(fileExtension) || !validTypes.includes(contentType)) {
-    profileStore.uploadError = 'Only JPG, PNG, WebP, or Avif files are allowed'
-    profileStore.uploadStatus = 'Error'
-    return
-  }
-
-  if (fileSizeInMB > 3) {
-    profileStore.uploadError = 'File cannot exceed 3mb'
-    profileStore.uploadStatus = 'Error'
-    return
-  }
-
-  try {
-   // 2. READ RAW IMAGE TO BASE64
-    const base64Result = await convertToBase64(file)
-
-     // For local UI preview pane display
-    photoUrl.value = base64Result
-
-    // Strip metadata prefix for the raw backend Base64 string transfer requirement
-    formData.value.base64String = base64Result.split(',')[1] ?? ''
-
-    // Pass the actual content type so .NET can compute the extension dynamically
-    formData.value.contentType = contentType 
-
-    profileStore.uploadStatus = 'Uploaded'
-  } catch (err) {
-    profileStore.uploadError = 'An error occurred during upload processing.'
-    profileStore.uploadStatus = 'Error'
-  } finally {
-    // Clear input value so the change event triggers even if selecting the same file consecutively
-    target.value = ''
+  const file = event.dataTransfer.files[0]
+  if (file) {
+    processFile(file)
   }
 }
 
-
-/**
- * 🎛️ HELPER: Simple FileReader Promise
- */
-function convertToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = (error) => reject(error)
-  })
+function handleCropComplete(cropResult: { base64String: string; contentType: string; dataUrl: string }) {
+  showCropper.value = false
+  photoUrl.value = cropResult.dataUrl
+  formData.value.base64String = cropResult.base64String
+  formData.value.contentType = cropResult.contentType
+  profileStore.uploadStatus = 'Uploaded'
 }
-
-
-/**
- * 🚀 DISPATCH COMPRESSED PAYLOAD TO MUTATION MONOLITH
- */
 
 async function upload() {
   if (!formData.value.base64String) {
@@ -112,59 +83,35 @@ async function upload() {
     profileStore.uploadError = 'Upload an image before submitting'
     return
   }
-
   profileStore.uploadProfilePhoto(formData.value)
-}
-
-/**
- * 🎛️ HELPER: Standard Canvas Downscaler
- */
-function resizeImage(file: File, maxWidth: number, maxHeight: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = (event) => {
-      const img = new Image()
-      img.src = event.target?.result as string
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        let width = img.width
-        let height = img.height
-
-        // Maintain exact aspect ratio bounds
-        if (width > height) {
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width)
-            width = maxWidth
-          }
-        } else {
-          if (height > maxHeight) {
-            width = Math.round((width * maxHeight) / height)
-            height = maxHeight
-          }
-        }
-
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        ctx?.drawImage(img, 0, 0, width, height)
-
-        // Export as optimized low-weight JPEG
-        resolve(canvas.toDataURL('image/jpeg', 0.85))
-      }
-      img.onerror = (err) => reject(err)
-    }
-    reader.onerror = (err) => reject(err)
-  })
 }
 </script>
 
 <template>
 
-  <div class="photo-preview">
+ <!-- Teleport extracts the cropper out of the side modal and mounts it directly under <body> -->
+    <Teleport to="body">
+      <ImageCropper
+        v-if="showCropper"
+        :image-source="rawImageSource"
+        :target-width="250"
+        :target-height="250"
+        aspect-ratio-label="Profile Photo (250 × 250)"
+        @crop-complete="handleCropComplete"
+        @cancel="showCropper = false"
+      />
+    </Teleport>
+
+  <div 
+    class="photo-preview"
+    :class="{ 'is-dragging': isDraggingOver }"
+    @dragover.prevent="isDraggingOver = true"
+    @dragleave.prevent="isDraggingOver = false"
+    @drop.prevent="handleDrop"
+  >
     
-    <div v-if="profileStore.uploadStatus === 'Loading'" class="wrapper">
-      <p class="loader"></p>
+    <div v-if="profileStore.uploadStatus === 'Loading'" class="loader small" aria-label="Loading profile">
+      <p class="loader__dot"></p>
     </div>
 
     <div v-else-if="profileStore.uploadStatus === 'Uploaded'" class="wrapper">
@@ -182,14 +129,16 @@ function resizeImage(file: File, maxWidth: number, maxHeight: number): Promise<s
       </div>
     </template>
 
+    <p class="lines"></p>
+
     <label class="small">
       
-      <input type="file" accept="image/jpeg,image/png" @change="displayPhotoUpload" style="display: none;" />
+    <input type="file" accept="image/*" @change="handleFileSelection" style="display: none;" />
 
       <img v-if="photoUrl" :src="photoUrl" alt="Staged Preview" />
       <img v-else-if="profile.photo" :src="mediaHelper.getUrl(profile.photo, 'profiles') || undefined" alt="Profile Photo" />
       <span v-else class="placeholder">
-         <SvgIcons name="placeholder"  />
+         <SvgIcons name="user" :size="60" />
         <span class="placeholder-text">No Photo!</span>
       </span>
 
@@ -197,6 +146,8 @@ function resizeImage(file: File, maxWidth: number, maxHeight: number): Promise<s
         <SvgIcons name="edit" />
       </span>
     </label>
+
+     <p class="lines"></p>
 
   </div>
 
@@ -207,7 +158,148 @@ function resizeImage(file: File, maxWidth: number, maxHeight: number): Promise<s
 
 
 <style lang="less" scoped>
-/* You can safely drop your layout timeline.less or unique home rules down here */
-@import "@/assets/css/photo-preview.less";
+@import "@/assets/css/variables.less";
+
+.photo-preview {
+    width: 100%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    position: relative;
+
+    & .wrapper {
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 100%;
+    }
+
+
+    & label {
+        cursor: pointer;
+        display: block;
+        width: 120px;
+            height: 120px;
+            position: relative;
+            background-color: var(--surface-background-color);
+            border: 2px solid var(--background-color);
+            border-radius: 100%;
+
+            & img {
+                border-radius: 100%;
+                
+            }
+
+            .edit-badge {
+                position: absolute;
+                bottom: 5px; /* Distance from bottom */
+                right: 5px; /* Distance from right */
+                z-index: 100;
+                width: 32px;
+                height: 32px;
+                background-color: var(--background-color);
+                color: var(--text-color);
+                border-radius: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                border: 2px solid var(--border-color);
+
+                &:hover {
+                    transform: scale(1.1);
+                    transition: transform 0.2s ease-in-out;
+                }
+            }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        & img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            border-radius: 100%;
+            z-index: 2;
+        }
+
+        &:hover {
+             box-shadow: var(--box-shadow);
+        }
+
+        & .placeholder {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color:var(--muted-text-color);
+
+            &:hover {
+
+              opacity:0.65;
+
+                & .placeholder-text {
+                   opacity:0.65;
+                }
+
+            }
+
+            & .placeholder-text {
+                
+            }
+
+        }
+    }
+
+    & .small-button-holder {
+        height: 40px;
+        display: flex;
+        column-gap: 0.5rem;
+
+        & button {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            column-gap: 1rem;
+            font-size: 30px;
+            font-weight: 500;
+            background-color: var(--background-color);
+            border-radius: 4px;
+            /*  color: @white-color;
+
+            & svg.fill path {
+                fill: @white-color;
+            }*/
+
+            &:hover {
+                box-shadow: var(--box-shadow);
+            }
+        }
+    }
+}
+
+
+    .photo-preview-error{
+        text-align:center;
+         font-style: italic;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    }
 
 </style>

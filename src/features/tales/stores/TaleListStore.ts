@@ -9,6 +9,7 @@ import { useLoginHint } from '@/utils/authHelper'
 import { setStoredAnchor } from '@/utils/anchorStorage';
 import {type TaleListDto, type GetTaleListResponse, initializeTaleListEngagement} from '../types/TalesTypes.ts';
 
+
 // Native JS Set wrapper implementation shortcut
 class HashSetOrSet extends Set<string> {}
 
@@ -48,7 +49,7 @@ let feedController: AbortController | null = null;
     baseRoute.value = apiUrl;
   }
   
-  function resetState() {
+  function reset() {
     tales.value = [];
     markAsAuthorized.value = false;
     isFetchingMore.value = false;
@@ -58,11 +59,12 @@ let feedController: AbortController | null = null;
      loadMoreError.value = null;
      baseRoute.value = 'api/tales';
   }
-
   
 
 // 1. Initial Load Path
 async function loadTales(apiPathWithFilters: string, isAuthorized: boolean): Promise<{ success: boolean; error: APIError | null }> {
+
+  reset()
 
   try {
 
@@ -123,9 +125,7 @@ async function loadMoreTales() {
   await executeLoadMoreTales();
 
   // 2. Clear out the new batch references immediately after the scroll render cycle
-  if (isLoggedIn.value) {
-    await hydratePersonals(); 
-  }
+  await hydratePersonals(); 
 }
 
   // 2. Infinite Scroll Path (LoadMore)
@@ -264,9 +264,12 @@ async function loadMoreTales() {
 
       } catch (HttpRequestException) {/* Network drops are always retry-worthy */}
 
-      // ⏱️ Exponential Backoff Calculation: 1000ms * (i + 1) -> 1s, then 2s
-      const delayDuration = 1000 * (i + 1);
-      await new Promise((resolve) => setTimeout(resolve, delayDuration));
+          if (i < maxRetries) {
+            // ⏱️ Exponential Backoff Calculation: 1000ms * (i + 1) -> 1s, then 2s
+            const delayDuration = 1000 * (i + 1);
+            await new Promise((resolve) => setTimeout(resolve, delayDuration));
+          }
+    
     }
 
     // 🛡️ All failsafe attempts exhausted. Unlock buttons to prevent locking up the UI experience.
@@ -301,11 +304,13 @@ async function loadMoreTales() {
       hydrateController = null;
       console.log('[Store]: Requests successfully canceled.');
     }
+
+    reset()
   }
 
   return {
     tales, isFetchingMore, loadMoreError,hasNext, pointer, baseRoute,
-    hydratePersonals, activateEngagementButtons, setBaseRoute, loadTales, loadMoreTales, resetState, abort
+    hydratePersonals, activateEngagementButtons, setBaseRoute, loadTales, loadMoreTales, abort
   };
 
 });

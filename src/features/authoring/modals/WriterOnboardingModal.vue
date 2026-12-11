@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { ref, watch, computed, onBeforeMount } from 'vue'
 import { useAuthoringStore } from '../stores/AuthoringStore'
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore'
+import { useAuthenticationStore } from '@/features/authentication/stores/AuthenticationStore'
 import { useModalStore } from '@/stores/modalStore'
 import { CountrySelectItems } from '@/utils/selectItemHelper'
 import { useFormProgress } from '@/composables/useFormProgress'
 import type { WriterOnboardingRequest } from '../types/AuthoringTypes'
 import { getValidCountry } from '@/utils/validators'
-import { postAsync } from '@/api/apiPostServices'
-import { APIError } from '@/api/apiTypes'
 import FormProgress from '@/components/FormProgress.vue'
+import HelpIcon from '@/components/HelpIcon.vue'
+import Login from '@/features/authentication/components/LoginComponent.vue'
 
 const authoringStore = useAuthoringStore()
 const modalStore = useModalStore()
-const authStore = useAuthStore()
+const authStore = useAuthenticationStore()
 
 const { progressState, startLoading, setSuccess, setWarning, setError, resetProgress } = useFormProgress()
 
@@ -21,7 +21,7 @@ const { progressState, startLoading, setSuccess, setWarning, setError, resetProg
 // Give it a strict type so your v-models benefit from IDE autocomplete
 const formData = ref<WriterOnboardingRequest>({
       confirm: false,
-      country: '-1'
+      //country: '-1'
 })
 
 onBeforeMount(() => {
@@ -36,7 +36,7 @@ const formSubmitted = ref(false)
 // 2. Pure, derivative validation state. No tracking refs, no manual clearing.
 const validationErrors = computed(() => {
 
-  const parsedCountry = getValidCountry(formData.value.country);
+  //const parsedCountry = getValidCountry(formData.value.country);
 
   return {
     structural: !authoringStore.structureAcknowledged
@@ -47,9 +47,7 @@ const validationErrors = computed(() => {
       ? 'Read & confirm the liability attestation' 
       : '',
 
-      country: !parsedCountry
-      ? 'Please select a country.' 
-      : ''
+     
   }
 })
 
@@ -116,28 +114,24 @@ async function handleFinalOnboardingSubmit() {
 
   <div class="form-container">
 
-    <h2>Unlock your creative dashboard workspace.</h2>
+        <div class="form-header">
+    
+         <h2>Before publishing your first tale on OutScribed, please acknowledge our structural guidelines and liability terms.</h2>
+        <HelpIcon topic="OnboardWriter" />
+    </div>
+
 
   <FormProgress :progress="progressState" />
 
-      <fieldset :disabled="progressState.type === 'Loading'">
-         <select v-model="formData.country" class="form-field">
-            <option value="-1">-- select country --</option>
-            
-            <option v-for="item in CountrySelectItems" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </option>
-          </select>
-      </fieldset>
-
-        <span v-if="formSubmitted && validationErrors.country" class="validation-message">
-        {{ validationErrors.country }}
-      </span>
-
-       <div class="ticks read-only-check" @click="modalStore.push('StructuralAttestation', 'Structure Attestation')">
+    <div class="form-container">
+      
+       <div class="ticks read-only-check">
         <input id="structure" type="checkbox" :checked="authoringStore.structureAcknowledged" disabled />
-        <label for="structure">I confirm that I have read and understood the OutScribed Story Structure
- guidelines. I will apply these principles when creating and publishing tales.</label>
+        <p>
+          I confirm that I have read and understood the  <label for="structure"  @click="modalStore.push('StructuralAttestation', 'Structure Attestation')">OutScribed Story Structure
+          guidelines. </label> I will apply these principles when creating and publishing tales.
+        </p>
+       
       </div>
               <span v-if="formSubmitted && validationErrors.structural" class="validation-message">
         {{ validationErrors.structural }}
@@ -153,9 +147,11 @@ async function handleFinalOnboardingSubmit() {
           {{ validationErrors.liability }}
         </span>
 
+    </div>
+
     <div class="action-footer">
       <button 
-        class="btn primary" 
+        class="btn btn--primary"  
         :disabled="!authoringStore.isFullyCertified || progressState.type === 'Loading'"
         @click="handleFinalOnboardingSubmit"
       >

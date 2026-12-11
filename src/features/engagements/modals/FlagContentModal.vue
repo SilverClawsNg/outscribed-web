@@ -9,6 +9,7 @@ import { useEngagement } from '@/composables/useEngagement';
 import { getValidFlagType } from '@/utils/validators'; 
 
 import { useModalStore } from '@/stores/modalStore'
+import HelpIcon from '@/components/HelpIcon.vue'
 
 // --- INITIALIZE STORES ---
 const engage = useEngagement()
@@ -125,13 +126,19 @@ async function handleFormSubmission() {
 
      <div class="form-container">
 
-    <h2>Why are we taking this {{ engageable.contentType.toLowerCase() }} down?</h2>
+        <div class="form-header">
+    
+        <h2>Why are we taking this {{ engageable.contentType.toLowerCase() }} down?</h2>
 
+        <HelpIcon topic="FlagContent" />
+
+    </div>
+    
     <FormProgress :progress="progressState" />
 
     <form @submit.prevent="handleFormSubmission" autocomplete="off">
 
-        <fieldset :disabled="progressState.type === 'Loading'">
+        <fieldset class="no-borders" :disabled="progressState.type === 'Loading'">
           <div class="ticks">
              <p>
               <input 
@@ -231,7 +238,7 @@ async function handleFormSubmission() {
    <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--primary"  
               :disabled="progressState.type === 'Loading'"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Report' }}
@@ -242,8 +249,6 @@ async function handleFormSubmission() {
 
 </template>
 
-<style scoped>
-/* 🌟 Import Quill's native core and bubble theme styles directly from node_modules */
+<style lang="less" scoped>
 @import "@/assets/css/form-input.less";
-
 </style>

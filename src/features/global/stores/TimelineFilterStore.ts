@@ -4,15 +4,16 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { getValidContentType, getValidGeneralSortType, getValidActivityType
 } from '@/utils/validators';
+import { getStoredAnchor, type TypeLabel } from '@/utils/anchorStorage';
+
 
 export const useTimelineFilterStore = defineStore('timelineFilter', () => {
-  
+
  // --- 1. STATE DEFINITIONS ---
   const sort = ref<string | null>(null)
   const contenttype = ref<string | null>(null)
   const activity = ref<string | null>(null)
   
-  const keyword = ref<string | null>(null)
   const isprivate = ref<string | null>(null)
   const isbroadcast = ref<string | null>(null)
   const broadcasterid = ref<string | null>(null)
@@ -41,7 +42,6 @@ export const useTimelineFilterStore = defineStore('timelineFilter', () => {
     contenttype.value = '-1'
     activity.value = '-1'
     
-    keyword.value = ''
     isprivate.value = ''
     isbroadcast.value = ''
     broadcasterid.value = ''
@@ -89,11 +89,6 @@ export const useTimelineFilterStore = defineStore('timelineFilter', () => {
       isbroadcast.value = parseBoolean(queryParameters.isbroadcast)
    }
 
-   if(queryParameters.keyword){
-    // 🎯 Category B: Text Inputs & Identity Flags (Retain clean null profiles)
-    keyword.value = parseString(queryParameters.keyword)
-   }
-
     if(queryParameters.broadcasterid){
        broadcasterid.value = parseString(queryParameters.broadcasterid)
     }
@@ -115,7 +110,6 @@ function getAsDictionary(): Record<string, string> {
     sort: sort.value,
     contenttype: contenttype.value,
     activity: activity.value,
-    keyword: keyword.value,
     isprivate: isprivate.value,
     isbroadcast: isbroadcast.value,
     broadcasterid: broadcasterid.value,
@@ -153,7 +147,7 @@ function getAsDictionary(): Record<string, string> {
   return cleanQuery
 }
   // 3. Build API url string
-  function buildApiPath(baseRoute: string, overridePointer?: string | null, anchor?: string | null): string {
+  function buildApiPath(baseRoute: string, overridePointer?: string | null, overrideAnchor?: string | null): string {
     const urlParams = new URLSearchParams();
 
     if (sort.value && sort.value !== '-1') 
@@ -177,21 +171,30 @@ function getAsDictionary(): Record<string, string> {
     if (broadcaster.value  && broadcaster.value.trim() !== '') 
       urlParams.append('broadcaster', broadcaster.value);
 
-    if (keyword.value && keyword.value.trim() !== '') 
-      urlParams.append('keyword', keyword.value);
-
     const currentPointer = overridePointer ? String(overridePointer) : String(pointer.value);
     urlParams.append('pointer', currentPointer);
 
-     if (anchor) 
-      urlParams.append('anchor', anchor);
+    let resolvedAnchor: string | null = null;
+
+  if (overrideAnchor) {
+    // Explicit override passed (e.g., fetching Page 2+ for ANY feed: public or private)
+    resolvedAnchor = overrideAnchor;
+  } else{
+    // Initial load (Page 1) for a PRIVATE list: pull from localStorage fallback
+    resolvedAnchor = localStorage.getItem('timeline:anchor');
+  }
+  // Note: Initial load (Page 1) for PUBLIC lists (activeType === null) will remain null.
+
+  if (resolvedAnchor) {
+    urlParams.append('anchor', resolvedAnchor);
+  }
 
     const queryString = urlParams.toString();
     return queryString ? `${baseRoute}?${queryString}` : baseRoute;
   }
 
   return {
-    sort, contenttype, activity, isprivate, isbroadcast, broadcasterid, broadcaster, keyword, pointer,
+    sort, contenttype, activity, isprivate, isbroadcast, broadcasterid, broadcaster, pointer,
     reset, rehydrate, getAsDictionary, buildApiPath
   };
 });

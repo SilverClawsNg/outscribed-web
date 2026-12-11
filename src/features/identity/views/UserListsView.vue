@@ -24,33 +24,66 @@ const loadingError = ref<APIError | null>(null)
 const wasCleaned = ref(false)
 
 // --- ROUTE OPTIONS ---
-const relationType = computed(() => route.params.relationType as string || '')
+const relationType = computed(() => ((route.params.relationType as string) || '').toLowerCase())
 const creatorUsername = computed(() => route.params.creatorUsername as string || '')
 
 const currentPath = encodeURIComponent(route.fullPath)
 
+// --- Determine route validity ---
+const isValidType = computed(() => {
+  if (!relationType.value) return true // Base feed route
+  return ['followers', 'follows'].includes(relationType.value)
+})
 
-const apiUrl = ref('')
-const pageTitle = ref('')
+// Authorized ONLY when viewing "My" relational feeds (has relationType, but no creatorUsername)
+const isAuthorized = computed(() => Boolean(relationType.value) && !creatorUsername.value)
 
-if (!relationType.value && !creatorUsername.value) {
-  apiUrl.value = 'api/users'
-  pageTitle.value = 'Browse Users'
-  console.log('[UsersViews]: relationType and creatorUsername null...');
-} else {
-  const type = relationType.value.toLowerCase()
-  if (!['followers', 'follows'].includes(type)) {
-    router.push('/404')
-  } else {
-    apiUrl.value = creatorUsername.value
-      ? `api/users/${creatorUsername.value}/${type}`
-      : `api/users/${type}`
+const apiUrl = computed(() => {
+  if (!relationType.value && !creatorUsername.value) {
+    return 'api/users'
+  } 
+  
+  if (!isValidType.value) return ''
+  
+  return creatorUsername.value
+    ? `api/users/${creatorUsername.value}/${relationType.value}`
+    : `api/users/${relationType.value}`
 
-    pageTitle.value = creatorUsername.value
-      ? `${creatorUsername.value}'s ${relationType.value}`
-      : `My ${relationType.value}`
+})
+
+const pageTitle = computed(() => {
+  if (!relationType.value && !creatorUsername.value) {
+    return 'Browse Users'
   }
-}
+  
+  return creatorUsername.value
+    ? `${creatorUsername.value}'s ${relationType.value}`
+    : `My ${relationType.value}`
+})
+
+// --- Watch Route Changes ---
+watch(
+  () => route.fullPath,
+  async (newPath, oldPath) => {
+    if (newPath === oldPath) return
+
+    loadingError.value = null
+
+    if (!isValidType.value) {
+      router.push('/404')
+      return
+    }
+
+    userFilterStore.setActiveType(
+      'user',
+      isAuthorized.value ? relationType.value : null
+    )
+
+    await initPage() // fetch only; apiUrl/pageTitle already correct
+  },
+  { immediate: true }
+)
+ 
 
 // --- DEFINE PAGE FUNCTIONS ---
 function redirectToLogin() {
@@ -81,9 +114,6 @@ async function initPage() {
     return
   }
 
-  // 1. Hydrate the Filter Store using the current active route parameters
-  //userFilterStore.rehydrate(route.query);
-
   // 2. Build the targeted API request endpoint string from those validated details
   // 🛡️ Fix 4: Changed 'filterStore' to your actual variable 'userFilterStore'
   const cleanApiPath = userFilterStore.buildApiPath(apiUrl.value);
@@ -92,7 +122,7 @@ async function initPage() {
   userStore.setBaseRoute(apiUrl.value)
 
   // 3. Fetch from store
-  const { success, error } = await userStore.loadUsers(cleanApiPath)
+  const { success, error } = await userStore.loadUsers(cleanApiPath, isAuthorized.value)
 
   if (!success) {
     if (error) {
@@ -116,17 +146,6 @@ async function initPage() {
   }
 }
 
-// --- MOUNT PAGE ---
-onMounted(async () => {
-  await initPage();
-})
-
-// Watch for browser navigation query parameters changing (Handles back/forward buttons cleanly)
-watch(() => route.query, () => {
-  loadingError.value = null
-  initPage();
-}, { deep: true });
-
 
 // inside your HomeView.vue
 onUnmounted(() => {
@@ -139,9 +158,9 @@ onUnmounted(() => {
   
   <template v-if="isLoading">
 
-    <div class="loader-container">
-      <p class="loader"></p>
-    </div>
+   <div class="loader" role="status" aria-label="Loading users">
+  <p class="loader__dot"></p>
+</div>
 
   </template>
 
@@ -149,36 +168,35 @@ onUnmounted(() => {
 
     <PageStatusMessage 
       :title="loadingError.title || 'Error Loading Lists'" 
-      :message="loadingError.detail || 'An unexpected error occurred.'">
+      :message="loadingError.detail || 'An unexpected error occurred.'"
+       icon="warning"
+      :is-standalone="true">
         <template v-if="loadingError.status == 401" #actions>
-        <button class="btn primary" @click="redirectToLogin">Login</button>
+        <button class="btn btn--primary"  @click="redirectToLogin">Login</button>
       </template>
+        <template v-else-if="loadingError.definition" #actions>
+           <button class="btn btn--primary"  @click="modalStore.push('ProblemDefinition', 'Problem Detail', loadingError)"  >
+            More Details
+          </button>
+        </template>
     </PageStatusMessage>
 
   </template>
 
-
    <template v-else>
-   
-      <div class="shared__page-title">
-        <h1>Users</h1>
-      <template v-if="pageTitle">
-          <p :class="{ at: creatorUsername }">
-            {{ pageTitle }}
-          </p>
-        </template>
-        <button class="btn primary" @click="modalStore.push('UserListFilter', 'Filter Lists')">Filter</button>
-      </div>
 
-      <template v-if="wasCleaned">
-     <div class="shared__content-warning">
-       <span class="icon">⚠️</span>
-      <p>
-      Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the
-      <button @click="modalStore.push('UserListFilter', 'Filter Lists')">filter</button> link to filter correctly.
-      </p>
-      
-     </div>
+      <header class="section-header section-header--max">
+        <h1 :class="{ at: creatorUsername }">  {{ pageTitle }}</h1>
+        <button class="btn btn--secondary"  @click="modalStore.push('UserListFilter', 'Filter Lists')">Filter</button>
+    </header>
+
+       <template v-if="wasCleaned">
+      <PageStatusMessage 
+              title="Invalid Filters Removed!" 
+              message="Some filter values in the URL were invalid and removed. We are showing the best matching results. Use the filter button above to filter correctly."
+              icon="warning" 
+              :is-bordered="true"
+            />
     </template>
 
   <template v-if="userStore.users && userStore.users.length > 0">
@@ -189,9 +207,8 @@ onUnmounted(() => {
         :error="userStore.loadMoreError"
         @load-more="userStore.loadMoreUsers"
         @retry="userStore.loadMoreUsers">
-
         
-  <div class="shared__container">
+  <div class="container">
 
       <UserListComponent 
         v-for="user in userStore.users" 
@@ -205,10 +222,12 @@ onUnmounted(() => {
   </template>
 
   <template v-else>
-    <PageStatusMessage
-      title="No Content!"
-      message="No users was found matching your search filters.">
-    </PageStatusMessage>
+   <PageStatusMessage
+      title="No User Found!"
+      message="We did not find any user matching your search filters."
+      icon="inbox"
+      :is-standalone="true"
+      />
   </template>
   </template>
 

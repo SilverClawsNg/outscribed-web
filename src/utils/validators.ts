@@ -1,10 +1,12 @@
 import type{ Country, Category, SortType, ContentType, TaleStatus, ActivityType, GeneralSortType,
-  VoteType, InsightStatus, CommentStatus, FlagType, LimitedContentType
+  ReactionType, CommentStatus, FlagType, LimitedContentType,
+  TagSortType
  } from '@/utils/enumHelper'
 import { CountryDescriptions,  CategoryDescriptions, SortTypeDescriptions, ContentTypeDescriptions,
-  TaleStatusDescriptions, ActivityTypeDescriptions, GeneralSortTypeDescriptions, VoteTypeDescriptions,
-  InsightStatusDescriptions, CommentStatusDescriptions, FlagTypeDescriptions,
-  LimitedContentTypeDescriptions
+  TaleStatusDescriptions, ActivityTypeDescriptions, GeneralSortTypeDescriptions, ReactionTypeDescriptions,
+  CommentStatusDescriptions, FlagTypeDescriptions,
+  LimitedContentTypeDescriptions,
+  TagSortTypeDescriptions
  } from '@/utils/descriptors'
 
 /**
@@ -66,20 +68,6 @@ export function getValidTaleStatus(code: string | null | undefined): TaleStatus 
 }
 
 // 🌟 FIX: Find the correct PascalCase value case-insensitively
-export function getValidInsightStatus(code: string | null | undefined): InsightStatus | null {
-  if (!code || code === '-1') return null
-
-  const keys = Object.keys(InsightStatusDescriptions) as InsightStatus[]
-  
-  // Look for the element where the lowercase strings align perfectly
-  const matchedKey = keys.find(key => key.toLowerCase() === code.toLowerCase())
-  
-  // Returns 'Account' (PascalCase) even if the browser sent 'account' (lowercase)
-  return matchedKey || null
-}
-
-
-// 🌟 FIX: Find the correct PascalCase value case-insensitively
 export function getValidCommentStatus(code: string | null | undefined): CommentStatus | null {
   if (!code || code === '-1') return null
 
@@ -105,6 +93,19 @@ export function getValidSortType(code: string | null | undefined): SortType | nu
   return matchedKey || null
 }
 
+
+// 🌟 FIX: Find the correct PascalCase value case-insensitively
+export function getValidTagSortType(code: string | null | undefined): TagSortType | null {
+  if (!code || code === '-1') return null
+
+  const keys = Object.keys(TagSortTypeDescriptions) as TagSortType[]
+  
+  // Look for the element where the lowercase strings align perfectly
+  const matchedKey = keys.find(key => key.toLowerCase() === code.toLowerCase())
+  
+  // Returns 'Account' (PascalCase) even if the browser sent 'account' (lowercase)
+  return matchedKey || null
+}
 
 // 🌟 FIX: Find the correct PascalCase value case-insensitively
 export function getValidGeneralSortType(code: string | null | undefined): GeneralSortType | null {
@@ -146,10 +147,10 @@ export function getValidCountry(code: string | null | undefined): Country | null
 }
 
 // 🌟 FIX: Find the correct PascalCase value case-insensitively
-export function getValidVoteType(code: string | null | undefined): VoteType | null {
+export function getValidReactionType(code: string | null | undefined): ReactionType | null {
   if (!code || code === '-1') return null
 
-  const keys = Object.keys(VoteTypeDescriptions) as VoteType[]
+  const keys = Object.keys(ReactionTypeDescriptions) as ReactionType[]
   
   // Look for the element where the lowercase strings align perfectly
   const matchedKey = keys.find(key => key.toLowerCase() === code.toLowerCase())

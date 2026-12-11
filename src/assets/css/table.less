@@ -8,98 +8,102 @@
    padding: 1rem 0;
 }
 
-
 .table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; // Sleek scrollbar for Firefox
+  scrollbar-color: var(--border-color) transparent;
+
+  // Custom subtle scrollbar for WebKit browsers
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+  }
+
+  table {
     width: 100%;
-    overflow-x: auto; // The magic line for horizontal scrolling
-    -webkit-overflow-scrolling: touch; // Smooth scrolling on iOS
-    max-width: 100%;
-    /*   height: 500px;
-    overflow-y: auto;*/
+    border-collapse: collapse;
+    white-space: nowrap;
+    text-align: left;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
 
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        white-space: nowrap; // Prevents text from wrapping, forcing the scroll
-        border-top: 2px solid var(--border-color);
+    thead {
+      tr {
+        height: 48px;
         border-bottom: 1px solid var(--border-color);
+      }
 
-        thead {
-
-            & tr {
-                border-bottom: 2px solid var(--border-color);
-            }
-
-            th {
-                padding: 15px 15px 15px 0;
-                text-align: left;
-                font-size: 0.9rem;
-                font-weight: 600;
-                position: sticky;
-                top: 0;
-                z-index: 10;
-                box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1);
-            }
-        }
-
-        tbody {
-
-            tr {
-                border-bottom: 1px solid var(--border-color);
-                transition: background-color 0.2s ease;
-                cursor: pointer;
-                height: 60px;
-
-                &.skeleton {
-                    border-bottom: 2px solid var(--background-color);
-                }
-                /* Focus-visible only triggers for keyboard users */
-                &[role="button"]:hover,
-                &:focus-visible {
-                    //box-shadow: 0 0 8px rgba(0,123,255,0.25); /* Subtle highlight */
-                }
-
-                &[role="button"]:hover,
-                &:focus-visible {
-                    color: red;
-                    background-color: var(--hero-background-color);
-                }
-
-                &.viewed {
-                    color: red;
-                }
-
-                td {
-                    padding: 15px 15px 15px 0;
-                    font-size: 0.9rem;
-
-                    & span.box {
-                        width: 100%;
-                        height: 100%;
-                        display: flex;
-                        border-radius: 4px;
-                        font-weight: 600;
-                        justify-content: center;
-                        padding: 0.1rem 0.2rem;
-
-                        &.fatal {
-                            background-color: @fatal-color;
-                        }
-
-                        &.error {
-                            background-color: @danger-color;
-                        }
-
-                        &.warning {
-                            background-color: @warning-color;
-                        }
-
-                        &.info {
-                            background-color: @info-color;
-                        }
-                    }
-                }
-            }
-        }
+      th {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-color);
+        padding: 0 1rem;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: var(--background-color); // Prevents text bleed on sticky scroll
+      }
     }
+
+    tbody {
+      tr {
+        height: 56px;
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.15s ease, color 0.15s ease;
+        outline: none;
+
+        // Interactive States
+        &[role="button"],
+        &.is-clickable {
+          cursor: pointer;
+
+          &:hover {
+            background-color: var(--light-background-color);
+            color:@link-color;
+          }
+        }
+
+        // Keyboard Focus State
+        &:focus-visible {
+          outline: 2px solid @logo-purple;
+          outline-offset: -2px;
+          background-color: var(--light-background-color);
+        }
+
+        // Viewed / Visited Row State
+        &.viewed {
+          background-color: var(--light-background-color);
+          c
+          
+          td {
+            
+          }
+        }
+
+        td {
+          padding: 0.85rem 1rem;
+          color: var(--text-color);
+          vertical-align: middle;
+
+          // Target specific numeric columns if needed
+          &.col-numeric {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+          }
+        }
+      }
+    }
+  }
 }

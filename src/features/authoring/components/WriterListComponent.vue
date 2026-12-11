@@ -1,24 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useAuthStore } from '@/features/gatekeeper/stores/gatekeeperStore'
 import { useModalStore } from '@/stores/modalStore'
-import SvgIcons from '@/components/SvgIcons.vue'
-import { useWriterListStore } from '../stores/WriterListStore';
 import { useEngagement } from '@/composables/useEngagement';
 
-import { formatCounts, truncateText } from '@/utils/stringHelpers'
 import { toRelativeTime, toShortDate } from '@/utils/dateExtensions'
 import { getEngagementMetadata } from '@/features/engagements/types/EngagementTypes'
 import { type WriterListDto } from '../types/AuthoringTypes';
-import { CategoryDescriptions, CountryDescriptions } from '@/utils/descriptors'
+import PageStatusMessage from '@/components/PageStatusMessage.vue'
+import { formatCounts } from '@/utils/stringHelpers'
 
-// 2. Setup Shared Store Hooks
-const authStore = useAuthStore()
+// Setup Shared Store Hooks
 const modalStore = useModalStore()
 const engage = useEngagement()
-
-const writerStore = useWriterListStore();
 
 // Declare compile-time parameter contract boundaries
 interface Props {
@@ -33,85 +27,213 @@ const uiMeta = computed(() => getEngagementMetadata(props.writer.creator.engagem
 </script>
 
 <template>
- 
-   <article class="writer-lists__card">
+  
+  <article class="writer-card">
 
-<section class="writer-lists__writer-details">
-  <h1 class="writer-lists__writer-details-title">
-         <button title="Creator Profile" class="at" @click="modalStore.push('Profile', 'Profile', writer.creator.accountId)">
-          {{ writer.creator.username }}
-        </button>
-      </h1>
-        <div class="writer-lists__writer-details-metadata">
-          <span>  <SvgIcons name="clock" /> Onboarded  {{ toShortDate(writer.onboardedAt) }}</span>
-                <span>  <SvgIcons name="globe" />   
-                  <RouterLink :to="`/writers?country=${writer.country}`">
-            {{ CountryDescriptions[writer.country] }}
-          </RouterLink></span>
+      <div class="user-card">
+
+          <h3 class="user-card__title">
+
+          <button 
+            type="button"
+            class="user-card__title--username at" 
+            @click="modalStore.push('Profile', 'Profile', writer.creator.accountId)"
+          >
+            {{ writer.creator.username }}
+          </button>
+
+          </h3>
+
+          <time class="user-card__date""><span>OutScribing </span>since {{ toShortDate(writer.onboardedAt) }}</time>
+
+              <div class="user-card__actions">
+
+                    <button 
+                        type="button" 
+                        class="btn btn--secondary"
+                        :title="writer.creator.engagement.isFavorite ? 'Remove From Favorites' : 'Add To Favorites'"
+                        :disabled="uiMeta.isFavoriteDisabled"
+                        @click="engage.favorite(writer.creator.engagement)"
+                      >
+                      {{ uiMeta.favoriteAltText }}
+                      </button>
+                     <RouterLink 
+                        :to="`/tales?username=${writer.creator.username}`" 
+                       class="user-card__metric-link"
+                        :class="{ 'disabled': writer.creator.talesCount === 0 }"
+                        title="Filter Tales"
+                      >
+                        <span class="user-card__metric-value">{{ formatCounts(writer.creator.talesCount) }}</span>
+                        <span class="user-card__metric-label">Tales&rarr;</span>
+                      </RouterLink>
+
+              </div>
 
       </div>
-         <div class="writer-lists__writer-details-actions">
 
-      <button title="Creator Profile" @click="modalStore.push('Profile', 'Profile', writer.creator.accountId)">
-         <SvgIcons name="user" />   Profile
-       </button>
+      <template v-if="writer.latestTale">
 
-        <button 
-        @click="engage.favorite(writer.creator.engagement)"
-        :title="writer.creator.engagement.isFavorite ? 'Remove From Saves' : 'Add To Favorites'"
-        :disabled="uiMeta.isFavoriteDisabled">
-        <SvgIcons name="bookmark" /> {{ uiMeta.favoriteAltText }}
-      </button>
+      <div class="tale-card">
 
-      </div>
-       <div class="writer-lists__writer-details-links">
-
-     <RouterLink :to="`/tales?username=${writer.creator.username}`" class="btn secondary" title="Tales">
-        <span class="value">{{ formatCounts(writer.creator.talesCount) }}</span> 
-        <span class="field">Tales</span>
-      </RouterLink>
-      <RouterLink :to="`/insights?username=${writer.creator.username}`" class="btn secondary" title="Insights">
-        <span class="value">{{ formatCounts(writer.creator.insightsCount) }}</span> 
-        <span class="field">Insights</span>
-      </RouterLink>
-      <RouterLink :to="`/comments?username=${writer.creator.username}`" class="btn secondary" title="Comments">
-        <span class="value">{{ formatCounts(writer.creator.commentsCount) }}</span> 
-        <span class="field">Comments</span>
-      </RouterLink>
-
- </div>
-
-</section>
-
- <section class="writer-lists__latest-content-container">
-
-  <template v-if="writer.latestTale">
-  <RouterLink class="writer-lists__latest-content" :to="`/tale/${writer.latestTale.slug}`">
-      <h2 class="writer-lists__latest-content-title">
-          {{writer.latestTale.title}}
-      </h2>
-      <p class="writer-lists__latest-content-date">
-        {{ toRelativeTime(writer.latestTale.createdAt) }}
+           <h3 class="tale-card__title">
+        <RouterLink :to="`/tale/${writer.latestTale.slug}`">{{ writer.latestTale.title }}</RouterLink>
+      </h3>
+      <p class="tale-card__summary">
+        {{ writer.latestTale.summary.length > 500 ? writer.latestTale.summary.substring(0, 500) + '...' : writer.latestTale.summary }}
       </p>
-      <section class="writer-lists__latest-content-summary">
-          <div>
-              {{truncateText(writer.latestTale.summary, 250)}}
-              <span>Continue Reading</span>
+        <div class="tale-card__meta">
+            
+            <time>{{ toRelativeTime(writer.latestTale.createdAt) }}</time>
+           
           </div>
-      </section>
-  </RouterLink>
-  </template>
+            <footer class="tale-card__footer">
+            <RouterLink  class="tale-card__footer--read" :to="`/tale/${writer.latestTale.slug}`">Read&rarr;</RouterLink>
+           
+          </footer>
 
-   <template v-else>
-    <p class="shared_no-content">A problem occured while retrieving the writer's latest tale'</p>
-  </template>
+    </div>
 
-</section>
+       </template>
+
+      <template v-else>
+          <PageStatusMessage 
+              title="No Published Tale!" 
+              message="We could not retrieve the latest tale for this writer."
+              icon="broken-chain" 
+            />
+      </template>
 
   </article>
- 
+
 </template>
 
 <style lang="less" scoped>
-@import "@/assets/css/writer-lists.less";
+@import "@/assets/css/variables.less";
+@import "@/assets/css/user-card.less";
+
+.writer-card {
+  width: 100%;
+height: auto;
+ border-radius: 21px;
+ display: flex;
+ flex-direction: column;
+  border: 1px solid var(--surface-border-color);
+  
+
+  .user-card{
+      background-color: var(--surface-background-color);
+        border-radius: 21px 21px 0 0;
+        border-bottom: 1px solid var(--surface-border-color);
+
+        width: 100%;
+        height: auto;
+        padding: 1rem;
+
+        
+  &__title {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+     font-size: 1.5rem;
+
+
+  }
+
+  
+&__date{
+  color:var(--muted-text-color);
+  font-size: 0.9rem;
+
+  & span{
+    font-style: italic;
+  }
+}
+
+
+  &__metrics {
+    display: flex;
+    gap: 0.75rem;
+    
+  }
+
+  &__metric-link {
+   display: inline-flex;
+    align-items: center;
+    column-gap: 0.25rem;
+  }
+
+  &__metric-value {
+    font-weight: 700;
+  }
+
+  &__metric-label {
+    font-weight: 400;
+    
+  }
+
+  &__actions{
+    display: flex;
+    column-gap: 1rem;
+     margin-top: 1.5rem;
+
+  }
+  }
+    
+
+ .tale-card{
+  padding: 1rem 0.5rem;
+  border-radius: 0 0 21px 21px;
+  flex-grow: 1;
+         min-height: 250px;
+         display: flex;
+  flex-direction: column;
+
+
+  &__title{
+    font-weight:700;
+    margin-bottom: 0.5rem;
+   font-size:1.2rem;
+    line-height: 1.4rem;
+
+  }
+
+  &__summary{
+    
+    margin-bottom: 0.5rem;
+  }
+
+  &__meta{
+    font-size:0.9rem;
+    line-height: 1.5rem;
+
+    &--spaced{
+      margin-right: 0.25rem
+    }
+  }
+  
+  &__footer {
+    display: flex;
+    justify-content: flex-start;
+    align-items:center;
+    column-gap: 0.75rem;
+    width: 100%;
+    margin-top: 1rem;
+    font-weight: normal;
+     font-size: 0.9rem;
+     margin-top: auto;
+    
+  &--read {
+     background-color: var(--background-color);
+     border:1px solid var(--border-color);
+     padding: 0.5rem 0.75rem;
+     border-radius: 99999px;
+   
+      &:hover {
+        background-color: var(--surface-background-color);
+        border-color: var(--surface-border-color);
+      }
+    }
+   }
+ }
+}
+
 </style>

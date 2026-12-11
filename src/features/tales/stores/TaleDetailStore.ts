@@ -1,13 +1,11 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { getAsync } from '@/api/apiGetServices'
 import {postAsync } from '@/api/apiPostServices'
 import {type CommentPageListDto } from '@/features/engagements/types/EngagementTypes.ts'
-import { type InsightLatestListDto } from '@/features/insights/types/InsightsTypes' // 🎯 Import your clean semantics
 import {initializeAccountEngagement } from '@/features/identity/types/IdentityTypes.ts'
 
 import { APIError } from '@/api/apiTypes.ts'
-import { useTaleListFilterStore } from './TaleListFilterStore.ts'
 import { useLoginHint } from '@/utils/authHelper'
 
 import {type TaleDetailDto, type GetTaleDetailPersonalizeResponse, type GetTalePageEnrichmentResponse, 
@@ -17,7 +15,6 @@ export const useTaleDetailStore = defineStore('taleDetail', () => {
   
   // State
     const tale = ref<TaleDetailDto | null>(null);
-    const latestInsights = ref<InsightLatestListDto[]>([]);
     const latestComments = ref<CommentPageListDto[]>([]);
 
     const isLoggedIn = useLoginHint()
@@ -37,6 +34,8 @@ async function loadTale(taleId: string): Promise<{ success: boolean; error: APIE
 
   try {
 
+ console.log(`loading outside tale: ${taleId}`);
+
     reset()
 
       // Spawn a fresh controller instance for this specific execution pass
@@ -44,6 +43,8 @@ async function loadTale(taleId: string): Promise<{ success: boolean; error: APIE
 
     // Note: Assuming getAsync is part of your API client layer
     const outcome = await getAsync<TaleDetailDto>(`api/tales/${taleId}`, false, {} as TaleDetailDto, feedController.signal);
+
+     console.log(`loading inside tale: ${taleId}`);
 
     // Consideration 1: Check if any error and immediately return to caller
     if (outcome.isFailure) {
@@ -92,6 +93,8 @@ async function loadTale(taleId: string): Promise<{ success: boolean; error: APIE
 // 1. Initial Load Path
 async function loadArchivedTale(taleId: string): Promise<{ success: boolean; error: APIError | null }> {
 
+   reset()
+   
   try {
 
       // Spawn a fresh controller instance for this specific execution pass
@@ -178,7 +181,7 @@ async function loadArchivedTale(taleId: string): Promise<{ success: boolean; err
            
             tale.value.engagement.isFavorite = outcome.value.isFavorite
             tale.value.engagement.hasFlagged = outcome.value.hasFlagged
-            tale.value.engagement.myVote = outcome.value.myVote
+            tale.value.engagement.myReaction = outcome.value.myReaction
 
             tale.value.creator.engagement.isFavorite = outcome.value.iscreatorFavorite
           }
@@ -211,6 +214,8 @@ async function loadArchivedTale(taleId: string): Promise<{ success: boolean; err
 
   async function enrichTale() {
 
+          console.warn(`tHere is a tale inside store: enrichment: ${tale.value?.taleId}`);
+
  
       try {
 
@@ -226,7 +231,6 @@ async function loadArchivedTale(taleId: string): Promise<{ success: boolean; err
 
   if (outcome.value && tale.value != null) {
     // 🎯 FIX: Shift from PascalCase to match the lowercase log footprints
-    latestInsights.value = outcome.value.insights || []
     latestComments.value = outcome.value.comments || []
     hydrateTaleEngagement(tale.value.engagement, outcome.value.stats);
 
@@ -307,7 +311,6 @@ async function recordView() {
 
   function reset() {
     tale.value = null
-    latestInsights.value = []
     latestComments.value = []
     abort()
   }
@@ -333,10 +336,12 @@ async function recordView() {
       recordController = null;
       console.log('[Store]: Requests successfully canceled via recordController.');
     }
+
   }
 
   return {
-    tale, hasLoadedEnrichment, latestInsights, latestComments, loadTale, loadArchivedTale, enrichTale, recordView, reset, abort
+    tale, hasLoadedEnrichment, latestComments, loadTale, loadArchivedTale, enrichTale, 
+    recordView, reset
   };
 
 });

@@ -106,7 +106,7 @@ onMounted(() => {
 
     <form @submit.prevent="handleFormSubmission">
 
-         <fieldset :disabled="progressState.type === 'Loading'">
+         <fieldset class="no-borders" :disabled="progressState.type === 'Loading'">
       <div class="ticks">
 
   <input 
@@ -126,7 +126,7 @@ onMounted(() => {
         <div class="button-holder">
           <button 
             type="submit" 
-            class="btn primary" 
+            class="btn btn--primary"  
             :disabled="progressState.type === 'Loading'"
           >
             {{ progressState.type === 'Loading' ? 'Submitting...' : 'Archive Profile' }}
